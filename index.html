@@ -739,6 +739,9 @@
         </button>
 
         <div class="topbar-actions">
+          <button id="astha-auth-btn" type="button" class="btn btn-outline btn-sm">লগইন</button>
+          <button id="astha-header-signout" type="button" class="btn btn-outline btn-sm" hidden>লগআউট</button>
+
           <button id="open-goal-btn" type="button" class="btn btn-soft btn-sm" title="আপনার লক্ষ্য ও আগ্রহ নির্ধারণ করুন">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
             <span class="hide-xs">আমার লক্ষ্য</span>
@@ -3004,11 +3007,10 @@
     const submit=document.getElementById('astha-auth-submit');
     const toggle=document.getElementById('astha-auth-toggle');
     const signout=document.getElementById('astha-auth-signout');
+    const headerSignout=document.getElementById('astha-header-signout');
     let supabase=null, session=null, profile=null, mode='login', ready=false;
-    const authBtn=document.createElement('button');
-    authBtn.id='astha-auth-btn'; authBtn.type='button'; authBtn.textContent='লগইন';
+    const authBtn=document.getElementById('astha-auth-btn');
     const actions=document.querySelector('.topbar-actions');
-    if(actions) actions.prepend(authBtn);
     function showAuth(){layer.hidden=false;message.textContent='';document.getElementById('astha-auth-password').value='';}
     function hideAuth(){layer.hidden=true;}
     function setMessage(s,good){message.textContent=s||'';message.style.color=good?'#23734f':'#9b3d32';}
@@ -3018,8 +3020,10 @@
         const {data,error}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
         if(!error) profile=data;
       }
-      authBtn.textContent=user?(user.email||'অ্যাকাউন্ট'):'লগইন';
+      authBtn.textContent=user?'আমার অ্যাকাউন্ট':'লগইন';
+      authBtn.title=user?(user.email||'অ্যাকাউন্ট'):'আস্থায় লগইন করুন';
       signout.hidden=!user;
+      if(headerSignout) headerSignout.hidden=!user;
       toggle.hidden=!!user;
       form.hidden=!!user;
       document.getElementById('astha-auth-title').textContent=user?'অ্যাকাউন্ট':'আস্থায় প্রবেশ';
@@ -3062,11 +3066,16 @@
       }catch(err){setMessage(err.message||'লগইন করা যায়নি।');}
       finally{submit.disabled=false;submit.textContent=mode==='login'?'লগইন':'অ্যাকাউন্ট তৈরি করুন';}
     });
-    signout.addEventListener('click',async()=>{
+    async function doSignOut(){
+      if(!supabase) return;
       const {error}=await supabase.auth.signOut();
-      if(error){setMessage(error.message);return;}
-      await refreshUser(null);showAuth();setMessage('লগআউট সম্পন্ন হয়েছে।',true);
-    });
+      if(error){showAuth();setMessage(error.message);return;}
+      await refreshUser(null);
+      hideAuth();
+      authBtn.textContent='লগইন';
+    }
+    signout.addEventListener('click',doSignOut);
+    if(headerSignout) headerSignout.addEventListener('click',doSignOut);
     document.addEventListener('click',e=>{
       const tab=e.target.closest('.nav-tab');
       if(tab && /journal|জার্নাল/i.test(tab.textContent) && !requireLogin()){
