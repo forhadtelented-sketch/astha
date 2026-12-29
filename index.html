@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আস্থা (ASTHA) — সময় কাটুক অর্থপূর্ণভাবে</title>
+  <meta name="description" content="আস্থা একটি আধুনিক, goal-oriented বাংলা সোশ্যাল প্ল্যাটফর্ম—যেখানে বিনোদন, জ্ঞান, গল্প, কুইজ, সংবাদ ও বাস্তবমুখী দিকনির্দেশনা একসাথে পাওয়া যায়।" />
+  <meta name="theme-color" content="#0f5c4d" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5c4d'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23faf8f4' font-family='serif' font-size='34' font-weight='700'%3E%E0%A6%86%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f6f1;
+      --surface: #ffffff;
+      --surface-alt: #f1ede4;
+      --border: #e3dcd0;
+      --border-soft: #eee9de;
+      --text: #1b2228;
+      --text-muted: #5a646e;
+      --primary: #0f5c4d;
+      --primary-soft: rgba(15, 92, 77, 0.09);
+      --primary-fg: #ffffff;
+      --accent: #b8561e;
+      --accent-soft: rgba(184, 86, 30, 0.1);
+      --success: #16794f;
+      --success-soft: rgba(22, 121, 79, 0.1);
+      --warning: #b5740c;
+      --warning-soft: rgba(181, 116, 12, 0.11);
+      --danger: #b42318;
+      --danger-soft: rgba(180, 35, 24, 0.09);
+      --info: #225c86;
+      --info-soft: rgba(34, 92, 134, 0.09);
+      --shadow-sm: 0 2px 8px rgba(27, 34, 40, 0.04);
+      --shadow-lg: 0 18px 42px rgba(27, 34, 40, 0.14);
+      --radius: 14px;
+      --radius-sm: 9px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #101417;
+      --surface: #171d22;
+      --surface-alt: #1f272e;
+      --border: #2a343d;
+      --border-soft: #222b33;
+      --text: #eef2f5;
+      --text-muted: #98a4b0;
+      --primary: #3ab795;
+      --primary-soft: rgba(58, 183, 149, 0.13);
+      --primary-fg: #081a15;
+      --accent: #e5935f;
+      --accent-soft: rgba(229, 147, 95, 0.14);
+      --success: #45c48c;
+      --success-soft: rgba(69, 196, 140, 0.14);
+      --warning: #e0ad48;
+      --warning-soft: rgba(224, 173, 72, 0.14);
+      --danger: #f07167;
+      --danger-soft: rgba(240, 113, 103, 0.14);
+      --info: #6ab0e0;
+      --info-soft: rgba(106, 176, 224, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Hind Siliguri", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .serif { font-family: "Noto Serif Bengali", Georgia, "Times New Roman", serif; margin: 0; }
+    p { margin: 0; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    img, video { max-width: 100%; display: block; }
+    .hidden { display: none !important; }
+    .muted { color: var(--text-muted); }
+    .small { font-size: 12.5px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 14px; }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      background: none; border: none; padding: 0; cursor: pointer; text-align: left; min-width: 0;
+    }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--primary); color: var(--primary-fg);
+      font-family: "Noto Serif Bengali", serif; font-weight: 700; font-size: 21px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 19px; font-weight: 700; line-height: 1.2; color: var(--text); }
+    .brand-tagline { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+    @media (min-width: 640px) { .brand-tagline { max-width: none; } }
+
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .nav-strip {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+      padding: 0 0 9px;
+    }
+    .nav-strip::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      background: transparent; border: 1px solid transparent;
+      color: var(--text-muted); font-size: 13px; font-weight: 500;
+      padding: 5px 11px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-tab:hover { background: var(--surface); color: var(--text); }
+    .nav-tab.active {
+      background: var(--primary-soft); color: var(--primary);
+      border-color: var(--primary); font-weight: 600;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; transition: opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn svg, .icon-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .btn-danger:hover { border-color: var(--danger); }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .icon-btn:hover, .icon-btn.active { border-color: var(--primary); color: var(--primary); }
+    .hide-xs { display: none; }
+    @media (min-width: 640px) { .hide-xs { display: inline; } }
+
+    /* Layout Shell */
+    .layout {
+      display: grid; grid-template-columns: 1fr; gap: 22px;
+      padding: 18px 0 56px;
+    }
+    @media (min-width: 980px) {
+      .layout { grid-template-columns: 270px minmax(0, 1fr); align-items: start; }
+    }
+
+    /* Sidebar */
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 980px) { .sidebar { position: sticky; top: 112px; } }
+    .side-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .side-card h3 { font-size: 15.5px; }
+    .goal-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 999px;
+      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+    }
+    .chip-primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; font-weight: 600; }
+    .chip-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+    .chip-success { background: var(--success-soft); color: var(--success); border-color: transparent; font-weight: 600; }
+    .chip-warning { background: var(--warning-soft); color: var(--warning); border-color: transparent; font-weight: 600; }
+    .chip-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; font-weight: 600; }
+    .chip-info { background: var(--info-soft); color: var(--info); border-color: transparent; font-weight: 600; }
+
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .mini-stat {
+      background: var(--bg); border: 1px solid var(--border-soft);
+      border-radius: 9px; padding: 8px 4px;
+    }
+    .mini-stat strong { display: block; font-size: 17px; color: var(--primary); line-height: 1.2; }
+    .mini-stat span { font-size: 11.5px; color: var(--text-muted); }
+
+    .mindful-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+    .mindful-fill { height: 100%; width: 0%; background: var(--success); transition: width 0.3s ease; }
+
+    /* Main Column */
+    .main-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .intro-banner {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 640px) {
+      .intro-banner { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .intro-banner h2 { font-size: 20px; line-height: 1.35; }
+    .intro-banner p { font-size: 13.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .toolbar {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .search-wrap { position: relative; flex: 1; }
+    .search-wrap svg {
+      width: 15px; height: 15px; color: var(--text-muted);
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%); pointer-events: none;
+    }
+    .search-input, .field-input, .field-select, .field-textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface); padding: 8px 12px; font-size: 13.5px; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input { padding-left: 34px; }
+    .search-input:focus, .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--primary); }
+    .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar-right select { width: auto; min-width: 140px; }
+
+    /* Feed Cards */
+    .feed-list { display: flex; flex-direction: column; gap: 16px; }
+    .post-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px;
+      transition: border-color 0.16s ease;
+      animation: fadeUp 0.22s ease-out;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .post-card:hover { border-color: var(--border); }
+    .post-card.type-story { background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%); }
+    .post-card.type-card { border-left: 4px solid var(--primary); }
+    .post-card.type-news { border-left: 4px solid var(--info); }
+    .post-card.type-puzzle { border-left: 4px solid var(--accent); }
+
+    .post-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .post-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .post-id-meta { font-size: 11.5px; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, monospace; }
+    .post-title { font-size: 19px; line-height: 1.4; color: var(--text); }
+    @media (min-width: 640px) { .post-title { font-size: 20.5px; } }
+    .post-body { font-size: 14.5px; line-height: 1.75; color: var(--text); }
+    .post-body p + p { margin-top: 8px; }
+    .post-body ul, .post-body ol { margin: 6px 0; padding-left: 20px; }
+    .post-body blockquote {
+      margin: 8px 0; padding: 8px 14px; border-left: 3px solid var(--primary);
+      background: var(--bg); color: var(--text-muted); border-radius: 0 8px 8px 0;
+    }
+
+    .post-media {
+      border-radius: 10px; overflow: hidden; border: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+    }
+    .post-media img { width: 100%; max-height: 360px; object-fit: cover; }
+    .post-media video { width: 100%; max-height: 380px; background: #000; }
+    .post-art-cover { height: 155px; width: 100%; }
+
+    /* Type-specific interactive components */
+    .quiz-options, .poll-options { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .quiz-opt {
+      text-align: left; width: 100%; padding: 10px 14px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 14px; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .quiz-opt .opt-key {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .quiz-opt.correct { border-color: var(--success); background: var(--success-soft); }
+    .quiz-opt.wrong { border-color: var(--danger); background: var(--danger-soft); }
+    .quiz-explain {
+      margin-top: 8px; padding: 11px 14px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border-soft); font-size: 13.5px;
+    }
+
+    .poll-opt {
+      position: relative; width: 100%; text-align: left;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); padding: 10px 14px; cursor: pointer;
+      overflow: hidden;
+    }
+    .poll-opt:hover { border-color: var(--primary); }
+    .poll-opt.voted { border-color: var(--primary); font-weight: 600; }
+    .poll-bar {
+      position: absolute; inset: 0 auto 0 0;
+      background: var(--primary-soft); transition: width 0.35s ease; z-index: 0;
+    }
+    .poll-opt-content {
+      position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 10px; font-size: 14px;
+    }
+
+    .carousel-box {
+      border: 1px solid var(--border); border-radius: 11px;
+      background: var(--bg); overflow: hidden;
+    }
+    .carousel-slide { padding: 20px; min-height: 132px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+    .carousel-slide h4 { margin: 0; font-size: 16.5px; font-family: "Noto Serif Bengali", serif; color: var(--primary); }
+    .carousel-slide p { font-size: 14px; color: var(--text); }
+    .carousel-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; border-top: 1px solid var(--border-soft); background: var(--surface);
+    }
+    .carousel-dots { display: flex; gap: 5px; align-items: center; }
+    .carousel-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: var(--border); border: none; padding: 0; cursor: pointer;
+    }
+    .carousel-dot.active { width: 18px; background: var(--primary); }
+
+    .reveal-box { display: flex; flex-direction: column; gap: 8px; }
+    .reveal-content {
+      padding: 11px 14px; border-radius: 9px;
+      background: var(--bg); border: 1px dashed var(--border); font-size: 14px;
+    }
+
+    .moral-box {
+      padding: 10px 14px; border-radius: 9px;
+      background: var(--primary-soft); color: var(--text); font-size: 13.5px;
+    }
+
+    .infographic-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;
+    }
+    .info-tile {
+      background: var(--bg); border: 1px solid var(--border-soft);
+      border-radius: 10px; padding: 12px; text-align: center;
+    }
+    .info-tile strong { display: block; font-size: 20px; color: var(--primary); line-height: 1.25; }
+    .info-tile span { font-size: 12.5px; color: var(--text-muted); }
+
+    .interactive-steps { display: flex; flex-direction: column; gap: 8px; }
+    .interactive-steps label {
+      display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+      padding: 9px 12px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border-soft);
+      font-size: 13.5px;
+    }
+    .interactive-steps input { margin-top: 4px; accent-color: var(--primary); width: 15px; height: 15px; flex-shrink: 0; }
+    .interactive-steps span.done { text-decoration: line-through; color: var(--text-muted); }
+
+    .news-source-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 9px; background: var(--info-soft); font-size: 12.5px;
+    }
+
+    .post-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag-btn {
+      font-size: 12px; padding: 2px 8px; border-radius: 6px;
+      border: 1px solid var(--border-soft); background: var(--bg);
+      color: var(--text-muted); cursor: pointer;
+    }
+    .tag-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+    .post-actions {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--border-soft);
+    }
+    .action-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 9px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 500;
+      cursor: pointer;
+    }
+    .act-btn:hover { background: var(--bg); color: var(--text); }
+    .act-btn.active { color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+    .act-btn svg { width: 15px; height: 15px; }
+
+    /* Inline Comments & Notes drawer */
+    .post-drawer {
+      margin-top: 6px; padding: 12px 14px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border-soft);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .comment-item {
+      padding: 7px 10px; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border-soft); font-size: 13px;
+    }
+    .comment-meta { font-size: 11.5px; color: var(--text-muted); margin-bottom: 2px; }
+    .inline-form { display: flex; gap: 8px; }
+
+    /* E-Shop Grid */
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .shop-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 12px;
+    }
+    .shop-price { font-size: 17px; font-weight: 700; color: var(--primary); }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface); border: 1px dashed var(--border);
+      border-radius: var(--radius); padding: 38px 20px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(16, 20, 23, 0.68); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 10px;
+      overflow-y: auto;
+    }
+    .modal {
+      width: 100%; max-width: 640px; max-height: 92vh;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+      animation: fadeUp 0.18s ease-out;
+    }
+    .modal-xl { max-width: 1040px; }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .modal-head h2 { font-size: 19px; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .modal-foot {
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg); flex-shrink: 0;
+    }
+
+    /* Owner Panel Tabs & Table */
+    .owner-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .stat-box {
+      background: var(--bg); border: 1px solid var(--border-soft);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .stat-box strong { display: block; font-size: 22px; color: var(--primary); line-height: 1.2; }
+    .stat-box span { font-size: 12px; color: var(--text-muted); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+    th { background: var(--bg); font-weight: 600; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .field-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) { .field-grid.cols-2 { grid-template-columns: 1fr 1fr; } .field-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+    .mono-area { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.5; }
+
+    .notice {
+      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; line-height: 1.6;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
+    }
+    .notice-warn { background: var(--warning-soft); border-color: var(--warning); color: var(--text); }
+    .notice-ok { background: var(--success-soft); border-color: var(--success); color: var(--text); }
+    .notice-err { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 80; background: var(--text); color: var(--bg);
+      padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-lg); max-width: 90vw; text-align: center;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 20px 0; font-size: 12.5px; color: var(--text-muted);
+    }
+    .footer-inner { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 640px) { .footer-inner { flex-direction: row; justify-content: space-between; align-items: center; } }
+
+    /* Option pills in goal modal */
+    .pick-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pick-btn {
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    .pick-btn.selected { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-inner">
+        <button id="brand-home-btn" type="button" class="brand" aria-label="আস্থা হোম">
+          <span class="brand-logo" aria-hidden="true">আ</span>
+          <span>
+            <h1 class="brand-title">আস্থা (ASTHA)</h1>
+            <p class="brand-tagline">সময় কাটুক অর্থপূর্ণভাবে।</p>
+          </span>
+        </button>
+
+        <div class="topbar-actions">
+          <button id="open-goal-btn" type="button" class="btn btn-soft btn-sm" title="আপনার লক্ষ্য ও আগ্রহ নির্ধারণ করুন">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+            <span class="hide-xs">আমার লক্ষ্য</span>
+          </button>
+
+          <button id="open-owner-btn" type="button" class="btn btn-outline btn-sm" title="ওনার কন্টেন্ট ম্যানেজার">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span class="hide-xs">ওনার প্যানেল</span>
+          </button>
+
+          <button id="theme-toggle-btn" type="button" class="icon-btn" title="লাইট / ডার্ক মোড" aria-label="থিম পরিবর্তন">
+            <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="main-nav" class="nav-strip" aria-label="প্রধান নেভিগেশন"></nav>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="container layout">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="side-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <h3>আমার লক্ষ্য ও আগ্রহ</h3>
+          <button id="side-edit-goal-btn" type="button" class="btn btn-outline btn-sm">পরিবর্তন</button>
+        </div>
+        <p id="side-goal-summary" class="small muted"></p>
+        <div id="side-goal-chips" class="goal-chips"></div>
+      </div>
+
+      <div class="side-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <h3>আজকের অর্থপূর্ণ সময়</h3>
+          <span id="mindful-time-label" class="small muted">০ / ১৫ মিনিট</span>
+        </div>
+        <div class="mindful-bar"><div id="mindful-fill" class="mindful-fill"></div></div>
+        <p id="mindful-note" class="small muted">অপ্রয়োজনীয় স্ক্রলিং নয়—প্রতিদিনের লক্ষ্য অনুযায়ী অল্প সময় কাটিয়েই এগিয়ে যান।</p>
+        <div class="mini-stats">
+          <div class="mini-stat"><strong id="stat-liked">০</strong><span>পছন্দ</span></div>
+          <div class="mini-stat"><strong id="stat-quiz">০</strong><span>কুইজ</span></div>
+          <div class="mini-stat"><strong id="stat-saved">০</strong><span>সংরক্ষিত</span></div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h3>অ্যাকাউন্ট ও ভূমিকা (MVP ডেমো)</h3>
+        <select id="demo-role-select" class="field-select" aria-label="ডেমো ভূমিকা">
+          <option value="user">সাধারণ ব্যবহারকারী (User)</option>
+          <option value="creator">অনুমোদিত ক্রিয়েটর (Preview)</option>
+        </select>
+        <p id="role-desc" class="small muted"></p>
+        <div id="creator-hint" class="hidden">
+          <button id="creator-open-owner-btn" type="button" class="btn btn-soft btn-sm" style="width:100%;">পাবলিশিং ডেমো / ওনার প্যানেল</button>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h3>স্বচ্ছতা ও MVP নোট</h3>
+        <p class="small muted">
+          এটি একটি একক-ফাইল <strong>Local MVP ডেমো</strong>। সব কনটেন্ট, লাইক, কমেন্ট, কুইজ ও নোট আপনার ব্রাউজারের LocalStorage-এ থাকে। প্রোডাকশন সংস্করণের জন্য ব্যাকএন্ড ডাটাবেস ও সার্ভার-সাইড Auth অ্যাডাপ্টার প্রস্তুত রাখা হয়েছে।
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Feed Column -->
+    <main class="main-col">
+      <div id="section-banner" class="intro-banner">
+        <div>
+          <h2 id="banner-title">আপনার জন্য সাজানো ফিড</h2>
+          <p id="banner-desc">সময় কাটান আনন্দে, আর নিজের অজান্তেই এগিয়ে যান জ্ঞান, অভ্যাস ও ইতিবাচকতার দিকে।</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+          <button id="banner-goal-btn" type="button" class="btn btn-outline btn-sm">লক্ষ্য সেট করুন</button>
+          <button id="banner-owner-btn" type="button" class="btn btn-primary btn-sm">+ কনটেন্ট ইম্পোর্ট</button>
+        </div>
+      </div>
+
+      <div id="feed-toolbar" class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="feed-search" type="search" class="search-input" placeholder="কনটেন্ট, ট্যাগ বা বিষয় খুঁজুন..." />
+        </div>
+        <div class="toolbar-right">
+          <select id="feed-type-filter" class="field-select" aria-label="কনটেন্টের ধরন">
+            <option value="all">সব ধরন</option>
+          </select>
+          <span id="feed-count" class="small muted">০টি পোস্ট</span>
+        </div>
+      </div>
+
+      <div id="active-tag-bar" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="small muted">ট্যাগ ফিল্টার:</span>
+        <span id="active-tag-label" class="chip chip-primary"></span>
+        <button id="clear-tag-btn" type="button" class="btn btn-outline btn-sm">বাতিল</button>
+      </div>
+
+      <div id="feed-container" class="feed-list"></div>
+      <div id="shop-container" class="hidden"></div>
+
+      <div id="feed-empty" class="empty-state hidden">
+        <h3>কোনো কনটেন্ট পাওয়া যায়নি</h3>
+        <p class="small muted">অন্য কোনো শব্দ দিয়ে খুঁজুন অথবা ফিল্টার পরিষ্কার করুন।</p>
+        <button id="reset-filters-btn" type="button" class="btn btn-outline btn-sm">সব কনটেন্ট দেখুন</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>আস্থা (ASTHA)</strong> · সময় কাটুক অর্থপূর্ণভাবে।</div>
+      <div>Schema: <code>astha-content-v1</code> · Local MVP (Backend &amp; AI Adapter Ready)</div>
+    </div>
+  </footer>
+
+  <!-- Goal / Personalization Modal -->
+  <div id="goal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="goal-modal-title">আমার লক্ষ্য ও AI Personalization (প্রস্তুতি)</h2>
+        <button id="goal-close-btn" type="button" class="icon-btn" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="small muted">আপনি যা অর্জন করতে চান ও যে বিষয়ে আগ্রহী তা নির্বাচন করুন—<strong>আমার ফিড</strong> সাথে সাথে সে অনুযায়ী সাজিয়ে দেবে। ভবিষ্যতে এখানে AI কথোপকথন যুক্ত করা হবে।</p>
+
+        <div class="field">
+          <label>আপনার প্রধান লক্ষ্য (১ বা একাধিক)</label>
+          <div id="goal-options" class="pick-grid"></div>
+        </div>
+
+        <div class="field">
+          <label for="goal-challenge-input">বর্তমানে কোন সমস্যা বা দুর্বলতায় কাজ করতে চান? (যেমন: Algebra, সময় ব্যবস্থাপনা, ইংরেজি)</label>
+          <input id="goal-challenge-input" type="text" class="field-input" placeholder="উদাহরণ: মনোযোগ ধরে রাখা, গণিত বা বাজেট তৈরি..." />
+        </div>
+
+        <div class="field-grid cols-2">
+          <div class="field">
+            <label for="goal-time-select">প্রতিদিন কত সময় দিতে চান?</label>
+            <select id="goal-time-select" class="field-select">
+              <option value="10">১০ মিনিট (দ্রুত শেখা)</option>
+              <option value="15">১৫ মিনিট (ব্যালেন্সড)</option>
+              <option value="30">৩০ মিনিট (গভীর অনুশীলন)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="goal-stage-select">আপনার বর্তমান অবস্থান</label>
+            <select id="goal-stage-select" class="field-select">
+              <option value="student">শিক্ষার্থী</option>
+              <option value="professional">চাকরিজীবী / ফ্রিল্যান্সার</option>
+              <option value="entrepreneur">উদ্যোক্তা / ব্যবসায়ী</option>
+              <option value="lifelong">নতুন কিছু শিখতে আগ্রহী</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="goal-cancel-btn" type="button" class="btn btn-outline">বাতিল</button>
+        <button id="goal-save-btn" type="button" class="btn btn-primary">আমার ফিড সাজান</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner PIN Auth Modal -->
+  <div id="owner-pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h2 id="pin-modal-title">ওনার প্যানেল প্রবেশ</h2>
+        <button id="pin-close-btn" type="button" class="icon-btn" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <form id="pin-form" class="modal-body">
+        <div class="notice notice-warn">
+          <strong>নিরাপত্তা নোট (MVP):</strong> এটি একক-ফাইল ব্রাউজার ডেমো। সাধারণ ব্যবহারকারীকে ওনার প্যানেল থেকে আলাদা রাখতে পাসকি চেক রাখা হয়েছে (ডিফল্ট পাসকি: <code>astha2026</code>)। আসল প্রোডাকশনে সার্ভার-সাইড Auth ও RBAC বাধ্যতামূলক।
+        </div>
+        <div class="field">
+          <label for="owner-pin-input">ওনার পাসকি লিখুন</label>
+          <input id="owner-pin-input" type="password" class="field-input" autocomplete="off" required placeholder="পাসকি দিন..." />
+        </div>
+        <p id="owner-pin-error" class="small hidden" style="color:var(--danger);font-weight:600;"></p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="pin-cancel-btn" type="button" class="btn btn-outline">বাতিল</button>
+          <button type="submit" class="btn btn-primary">প্রবেশ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Owner Panel Modal -->
+  <div id="owner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="owner-modal-title">
+    <div class="modal modal-xl">
+      <div class="modal-head">
+        <div>
+          <h2 id="owner-modal-title">আস্থা — ওনার কন্টেন্ট ম্যানেজার</h2>
+          <p class="small muted">HTML/JSON প্যাকেজ আপলোড ও পেস্ট, ডুপ্লিকেট ID শনাক্তকরণ, প্রিভিউ, ইম্পোর্ট, এডিট ও ব্যাকআপ</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="owner-logout-btn" type="button" class="btn btn-outline btn-sm">লক করুন</button>
+          <button id="owner-close-btn" type="button" class="icon-btn" aria-label="বন্ধ করুন">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="owner-tabs" class="owner-tabs">
+          <button type="button" data-otab="import" class="nav-tab active">ইম্পোর্ট (HTML / JSON)</button>
+          <button type="button" data-otab="manage" class="nav-tab">কনটেন্ট তালিকা</button>
+          <button type="button" data-otab="editor" class="nav-tab">+ নতুন / এডিট</button>
+          <button type="button" data-otab="stats" class="nav-tab">পরিসংখ্যান ও ব্যাকআপ</button>
+          <button type="button" data-otab="spec" class="nav-tab">স্ট্যান্ডার্ড ফরম্যাট</button>
+        </div>
+
+        <!-- TAB 1: IMPORT -->
+        <section id="otab-import" class="otab-pane" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="notice">
+            একটি HTML বা JSON ফাইলে ৫০, ১০০ বা তার বেশি কনটেন্ট থাকলেও প্ল্যাটফর্ম প্রতিটি কনটেন্টকে <strong>আলাদা পোস্ট</strong> হিসেবে ইম্পোর্ট করবে। <strong>একই ID</strong> থাকলে আপডেট করবে এবং <strong>নতুন ID</strong> হলে নতুন পোস্ট হিসেবে যুক্ত করবে—পুরোনো কোনো কনটেন্ট মুছবে না। সব <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code> ও ক্ষতিকর অ্যাট্রিবিউট স্বয়ংক্রিয়ভাবে স্যানিটাইজ করা হয়।
+          </div>
+
+          <div class="field-grid cols-2">
+            <div class="field">
+              <label for="html-file-input">১. HTML Content Package আপলোড (<code>.html</code>)</label>
+              <input id="html-file-input" type="file" accept=".html,.htm,text/html" class="field-input" />
+            </div>
+            <div class="field">
+              <label for="json-file-input">২. JSON Content Package আপলোড (<code>.json</code>)</label>
+              <input id="json-file-input" type="file" accept=".json,application/json" class="field-input" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+              <label for="paste-import-area" style="margin:0;">৩. সরাসরি HTML বা JSON কোড পেস্ট করুন</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="load-sample-html-btn" type="button" class="btn btn-soft btn-sm">নমুনা HTML প্যাকেজ লোড</button>
+                <button id="load-sample-json-btn" type="button" class="btn btn-outline btn-sm">নমুনা JSON লোড</button>
+                <button id="clear-paste-btn" type="button" class="btn btn-outline btn-sm">মুছুন</button>
+              </div>
+            </div>
+            <textarea id="paste-import-area" rows="8" class="field-textarea mono-area" placeholder="এখানে সম্পূর্ণ HTML Content Package অথবা JSON কোড পেস্ট করুন..."></textarea>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button id="preview-import-btn" type="button" class="btn btn-primary">প্রিভিউ ও যাচাই করুন</button>
+            <button id="confirm-import-btn" type="button" class="btn btn-soft hidden">সব বৈধ কনটেন্ট ইম্পোর্ট করুন</button>
+            <span id="import-status-msg" class="small muted"></span>
+          </div>
+
+          <div id="import-preview-wrap" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div id="import-summary-banner" class="notice notice-ok"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>অবস্থা</th>
+                    <th>ধরন</th>
+                    <th>ক্যাটাগরি</th>
+                    <th>শিরোনাম</th>
+                  </tr>
+                </thead>
+                <tbody id="import-preview-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MANAGE -->
+        <section id="otab-manage" class="otab-pane hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field-grid cols-3">
+            <input id="owner-search-input" type="search" class="field-input" placeholder="ID, শিরোনাম বা ট্যাগ খুঁজুন..." />
+            <select id="owner-cat-filter" class="field-select"><option value="all">সব ক্যাটাগরি</option></select>
+            <select id="owner-status-filter" class="field-select">
+              <option value="all">সব স্ট্যাটাস</option>
+              <option value="published">প্রকাশিত (Published)</option>
+              <option value="draft">খসড়া (Draft / Unpublished)</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>শিরোনাম</th>
+                  <th>ক্যাটাগরি</th>
+                  <th>ধরন</th>
+                  <th>স্ট্যাটাস</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="owner-manage-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: EDITOR -->
+        <section id="otab-editor" class="otab-pane hidden">
+          <form id="editor-form" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field-grid cols-3">
+              <div class="field">
+                <label for="ed-id">Unique ID *</label>
+                <input id="ed-id" type="text" class="field-input" required placeholder="ASTHA-0033" />
+              </div>
+              <div class="field">
+                <label for="ed-type">Content Type</label>
+                <select id="ed-type" class="field-select"></select>
+              </div>
+              <div class="field">
+                <label for="ed-category">ক্যাটাগরি</label>
+                <select id="ed-category" class="field-select"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="ed-title">শিরোনাম *</label>
+              <input id="ed-title" type="text" class="field-input" required placeholder="পোস্টের শিরোনাম লিখুন" />
+            </div>
+
+            <div class="field">
+              <label for="ed-body">মূল লেখা / প্রশ্ন / সারাংশ *</label>
+              <textarea id="ed-body" rows="4" class="field-textarea" required placeholder="বিস্তারিত বিবরণ লিখুন..."></textarea>
+            </div>
+
+            <div class="field-grid cols-3">
+              <div class="field">
+                <label for="ed-tags">ট্যাগ (কমা দিয়ে)</label>
+                <input id="ed-tags" type="text" class="field-input" placeholder="জ্ঞান, শেখা, বিজ্ঞান" />
+              </div>
+              <div class="field">
+                <label for="ed-status">স্ট্যাটাস</label>
+                <select id="ed-status" class="field-select">
+                  <option value="published">Published (প্রকাশিত)</option>
+                  <option value="draft">Draft (অপ্রকাশিত)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ed-order">Display Order</label>
+                <input id="ed-order" type="number" class="field-input" value="1" />
+              </div>
+            </div>
+
+            <div class="field-grid cols-3">
+              <div class="field">
+                <label for="ed-image">Image URL (ঐচ্ছিক)</label>
+                <input id="ed-image" type="url" class="field-input" placeholder="https://..." />
+              </div>
+              <div class="field">
+                <label for="ed-video">Video URL (ঐচ্ছিক)</label>
+                <input id="ed-video" type="url" class="field-input" placeholder="https://...mp4" />
+              </div>
+              <div class="field">
+                <label for="ed-date">প্রকাশের তারিখ</label>
+                <input id="ed-date" type="date" class="field-input" />
+              </div>
+            </div>
+
+            <div class="field-grid cols-2">
+              <div class="field">
+                <label for="ed-source">সংবাদসূত্র / লেখক (News/Story)</label>
+                <input id="ed-source" type="text" class="field-input" placeholder="যেমন: দ্য ডেইলি স্টার" />
+              </div>
+              <div class="field">
+                <label for="ed-source-url">মূল লিংক (News)</label>
+                <input id="ed-source-url" type="url" class="field-input" placeholder="https://..." />
+              </div>
+            </div>
+
+            <div class="field-grid cols-2">
+              <div class="field">
+                <label for="ed-options">Quiz / Poll অপশন (প্রতি লাইনে একটি)</label>
+                <textarea id="ed-options" rows="3" class="field-textarea" placeholder="অপশন ১&#10;অপশন ২&#10;অপশন ৩&#10;অপশন ৪"></textarea>
+              </div>
+              <div class="field">
+                <label for="ed-answer">সঠিক উত্তর ইনডেক্স (0 থেকে শুরু, Quiz)</label>
+                <input id="ed-answer" type="number" min="0" class="field-input" placeholder="0" />
+                <label for="ed-explanation" style="margin-top:8px;">ব্যাখ্যা / শিক্ষণীয় বার্তা / উত্তর (Quiz/Story/Puzzle)</label>
+                <input id="ed-explanation" type="text" class="field-input" placeholder="ব্যাখ্যা বা সমাধান লিখুন" />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button id="ed-reset-btn" type="button" class="btn btn-outline">নতুন ফর্ম</button>
+              <button type="submit" class="btn btn-primary">সংরক্ষণ করুন</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB 4: STATS & BACKUP -->
+        <section id="otab-stats" class="otab-pane hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div id="owner-stats-grid" class="stat-grid"></div>
+
+          <div class="field-grid cols-2">
+            <div class="side-card">
+              <h3>কনটেন্ট ব্যাকআপ ও এক্সপোর্ট</h3>
+              <p class="small muted">আপনার সব কনটেন্ট স্ট্যান্ডার্ড ফরম্যাটে ডাউনলোড করে রাখুন।</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="export-json-btn" type="button" class="btn btn-primary btn-sm">JSON ব্যাকআপ (.json)</button>
+                <button id="export-html-btn" type="button" class="btn btn-outline btn-sm">HTML প্যাকেজ (.html)</button>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <h3>ওনার পাসকি ও রিসেট (ডেমো)</h3>
+              <div class="inline-form">
+                <input id="new-pin-input" type="password" class="field-input" placeholder="নতুন পাসকি (কমপক্ষে ৪ অক্ষর)" />
+                <button id="save-pin-btn" type="button" class="btn btn-outline btn-sm">বদলান</button>
+              </div>
+              <button id="reset-demo-data-btn" type="button" class="btn btn-danger btn-sm">ডিফল্ট ডেমো ডেটা ফিরিয়ে আনুন</button>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <h3>ক্যাটাগরি অনুযায়ী পরিসংখ্যান</h3>
+            <div id="owner-cat-breakdown" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: STANDARD FORMAT -->
+        <section id="otab-spec" class="otab-pane hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="notice">
+            ভবিষ্যতে যেকোনো AI-কে শুধু বলুন: <strong>“আস্থার জন্য নিচের standard HTML ফরম্যাটে ১০০টি নতুন কনটেন্ট তৈরি করো।”</strong> তারপর সেই ফাইল এখানে আপলোড বা পেস্ট করলেই সব আলাদা পোস্ট হিসেবে যুক্ত হবে।
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button id="copy-ai-prompt-btn" type="button" class="btn btn-primary btn-sm">AI Prompt কপি করুন</button>
+          </div>
+          <pre id="spec-code-block" class="notice mono-area" style="overflow-x:auto;white-space:pre-wrap;margin:0;"></pre>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. CONFIG & BACKEND-READY ADAPTERS
+       *    Replace StorageAdapter / AuthAdapter / PersonalizationAdapter with
+       *    REST/Supabase/Firebase calls when upgrading to production.
+       * ========================================================================= */
+      const ASTHA_CONFIG = {
+        schemaVersion: 'astha-content-v1',
+        htmlSchemaVersion: 'astha-html-v1',
+        defaultPin: 'astha2026',
+        storageKeys: {
+          contents: 'astha_mvp_contents_v1',
+          userState: 'astha_mvp_user_v1',
+          theme: 'astha_mvp_theme_v1',
+          pinHash: 'astha_mvp_pin_hash_v1'
+        }
+      };
+
+      const memFallback = {};
+      const StorageAdapter = {
+        get(key, fallback) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (e) {
+            return memFallback[key] !== undefined ? memFallback[key] : fallback;
+          }
+        },
+        set(key, val) {
+          try { window.localStorage.setItem(key, JSON.stringify(val)); }
+          catch (e) { memFallback[key] = val; }
+        }
+      };
+
+      // Simple deterministic hash fallback when SubtleCrypto isn't available on file://
+      async function hashSecret(str) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('astha:' + str));
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return 'fnv:' + (h >>> 0).toString(16);
+      }
+
+      const AuthAdapter = {
+        sessionUnlocked: false,
+        async verifyOwnerPin(pin) {
+          const savedHash = StorageAdapter.get(ASTHA_CONFIG.storageKeys.pinHash, null);
+          const target = savedHash || (await hashSecret(ASTHA_CONFIG.defaultPin));
+          return (await hashSecret(pin)) === target;
+        },
+        async updateOwnerPin(newPin) {
+          StorageAdapter.set(ASTHA_CONFIG.storageKeys.pinHash, await hashSecret(newPin));
+        }
+      };
+
+      // Future AI Personalization Adapter hook
+      const PersonalizationAdapter = {
+        scorePost(post, profile) {
+          if (!profile) return 0;
+          let score = 0;
+          const goals = profile.goals || [];
+          const catToGoal = {
+            'জ্ঞান': ['knowledge', 'study'],
+            'জীবন ও উন্নয়ন': ['growth', 'habits'],
+            'গল্প ও অনুপ্রেরণা': ['inspiration', 'growth'],
+            'কুইজ ও চ্যালেঞ্জ': ['study', 'fun'],
+            'বিনোদন': ['fun'],
+            'সংবাদ': ['news']
+          };
+          (catToGoal[post.category] || []).forEach((g) => { if (goals.includes(g)) score += 3; });
+          const challenge = (profile.challenge || '').trim().toLowerCase();
+          if (challenge) {
+            const text = `${post.title} ${post.body} ${(post.tags || []).join(' ')}`.toLowerCase();
+            challenge.split(/[\s,]+/).filter((w) => w.length >= 2).forEach((word) => {
+              if (text.includes(word)) score += 5;
+            });
+          }
+          if (profile.dailyMinutes <= 10 && ['card', 'quiz', 'poll', 'puzzle'].includes(post.type)) score += 2;
+          return score;
+        }
+      };
+
+      window.ASTHA_ADAPTERS = { StorageAdapter, AuthAdapter, PersonalizationAdapter };
+
+      /* =========================================================================
+       * 2. SECURITY & SANITIZATION (DOMParser allowlist, zero script execution)
+       * ========================================================================= */
+      const ASTHA_SANITIZER = {
+        escapeHtml(str) {
+          return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        },
+        safeUrl(url) {
+          const s = String(url || '').trim();
+          if (!s) return '';
+          try {
+            const u = new URL(s);
+            if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+          } catch (e) {}
+          return '';
+        },
+        stripUnsafeHtml(raw) {
+          const doc = new DOMParser().parseFromString(String(raw || ''), 'text/html');
+          doc.querySelectorAll('script,iframe,object,embed,style,link,meta,base,svg,form').forEach((el) => el.remove());
+          const ALLOWED = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'CODE', 'H3', 'H4']);
+          function cleanNode(node) {
+            if (node.nodeType === 3) return ASTHA_SANITIZER.escapeHtml(node.nodeValue);
+            if (node.nodeType !== 1) return '';
+            const inner = Array.from(node.childNodes).map(cleanNode).join('');
+            if (ALLOWED.has(node.tagName)) {
+              const t = node.tagName.toLowerCase();
+              return t === 'br' ? '<br>' : `<${t}>${inner}</${t}>`;
+            }
+            return inner;
+          }
+          return Array.from(doc.body.childNodes).map(cleanNode).join('').trim();
+        },
+        plainText(raw) {
+          const doc = new DOMParser().parseFromString(String(raw || ''), 'text/html');
+          doc.querySelectorAll('script,style,iframe,object,embed').forEach((el) => el.remove());
+          return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+      };
+
+      /* =========================================================================
+       * 3. CONSTANTS & HELPERS
+       * ========================================================================= */
+      const BN_NUM = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      const toBn = (v) => String(v).replace(/\d/g, (d) => BN_NUM[Number(d)]);
+
+      const NAV_SECTIONS = [
+        { key: 'my-feed', label: 'আমার ফিড' },
+        { key: 'জ্ঞান', label: 'জ্ঞান' },
+        { key: 'জীবন ও উন্নয়ন', label: 'জীবন ও উন্নয়ন' },
+        { key: 'গল্প ও অনুপ্রেরণা', label: 'গল্প ও অনুপ্রেরণা' },
+        { key: 'বিনোদন', label: 'বিনোদন' },
+        { key: 'কুইজ ও চ্যালেঞ্জ', label: 'কুইজ ও চ্যালেঞ্জ' },
+        { key: 'সংবাদ', label: 'সংবাদ' },
+        { key: 'e-shop', label: 'ই-শপ' },
+        { key: 'saved', label: 'সংরক্ষিত' }
+      ];
+
+      const CATEGORIES = ['জ্ঞান', 'জীবন ও উন্নয়ন', 'গল্প ও অনুপ্রেরণা', 'বিনোদন', 'কুইজ ও চ্যালেঞ্জ', 'সংবাদ'];
+      const CATEGORY_ALIASES = {
+        'knowledge': 'জ্ঞান', 'জ্ঞান': 'জ্ঞান',
+        'life': 'জীবন ও উন্নয়ন', 'growth': 'জীবন ও উন্নয়ন', 'life & growth': 'জীবন ও উন্নয়ন', 'জীবন': 'জীবন ও উন্নয়ন', 'জীবন ও উন্নয়ন': 'জীবন ও উন্নয়ন',
+        'story': 'গল্প ও অনুপ্রেরণা', 'stories': 'গল্প ও অনুপ্রেরণা', 'inspiration': 'গল্প ও অনুপ্রেরণা', 'গল্প': 'গল্প ও অনুপ্রেরণা', 'গল্প ও অনুপ্রেরণা': 'গল্প ও অনুপ্রেরণা',
+        'entertainment': 'বিনোদন', 'fun': 'বিনোদন', 'বিনোদন': 'বিনোদন',
+        'quiz': 'কুইজ ও চ্যালেঞ্জ', 'challenge': 'কুইজ ও চ্যালেঞ্জ', 'কুইজ': 'কুইজ ও চ্যালেঞ্জ', 'কুইজ ও চ্যালেঞ্জ': 'কুইজ ও চ্যালেঞ্জ',
+        'news': 'সংবাদ', 'সংবাদ': 'সংবাদ'
+      };
+
+      const CONTENT_TYPES = {
+        text: { label: 'লেখা', badge: 'chip-primary' },
+        image: { label: 'ছবি', badge: 'chip-info' },
+        video: { label: 'ভিডিও', badge: 'chip-accent' },
+        card: { label: 'এডু কার্ড', badge: 'chip-primary' },
+        carousel: { label: 'ক্যারোসেল', badge: 'chip-info' },
+        quiz: { label: 'কুইজ', badge: 'chip-warning' },
+        poll: { label: 'পোল', badge: 'chip-info' },
+        puzzle: { label: 'ধাঁধা', badge: 'chip-accent' },
+        story: { label: 'গল্প', badge: 'chip-success' },
+        news: { label: 'সংবাদ', badge: 'chip-info' },
+        infographic: { label: 'ইনফোগ্রাফিক', badge: 'chip-primary' },
+        interactive: { label: 'ইন্টারেক্টিভ', badge: 'chip-success' }
+      };
+
+      const GOAL_CHOICES = [
+        { key: 'study', label: 'পড়াশোনা ও দক্ষতা' },
+        { key: 'growth', label: 'আত্মনিয়ন্ত্রণ ও অভ্যাস' },
+        { key: 'knowledge', label: 'বিজ্ঞান ও জ্ঞান' },
+        { key: 'inspiration', label: 'অনুপ্রেরণা ও গল্প' },
+        { key: 'news', label: 'যাচাইকৃত সংবাদ' },
+        { key: 'fun', label: 'বিনোদন ও ব্রেন গেম' }
+      ];
+
+      function normalizeCategory(raw) {
+        const key = String(raw || '').trim().toLowerCase();
+        return CATEGORY_ALIASES[key] || (CATEGORIES.includes(raw) ? raw : 'জ্ঞান');
+      }
+
+      function normalizeItem(raw, fallbackIdx) {
+        if (!raw || typeof raw !== 'object') return null;
+        const id = ASTHA_SANITIZER.plainText(raw.id || '').trim();
+        const title = ASTHA_SANITIZER.plainText(raw.title || '').trim();
+        const bodyRaw = typeof raw.body === 'string' ? raw.body.trim() : '';
+        if (!title) return null;
+        const type = CONTENT_TYPES[raw.type] ? raw.type : 'text';
+        const tags = Array.isArray(raw.tags)
+          ? raw.tags.map((t) => ASTHA_SANITIZER.plainText(t)).filter(Boolean)
+          : String(raw.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+        return {
+          id: id || `ASTHA-TMP-${fallbackIdx}`,
+          _missingId: !id,
+          type,
+          category: normalizeCategory(raw.category),
+          title,
+          body: bodyRaw ? ASTHA_SANITIZER.stripUnsafeHtml(bodyRaw) : title,
+          image: ASTHA_SANITIZER.safeUrl(raw.image),
+          video: ASTHA_SANITIZER.safeUrl(raw.video),
+          tags,
+          createdAt: ASTHA_SANITIZER.plainText(raw.createdAt || new Date().toISOString().slice(0, 10)),
+          status: raw.status === 'draft' ? 'draft' : 'published',
+          order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : fallbackIdx,
+          source: ASTHA_SANITIZER.plainText(raw.source || ''),
+          sourceUrl: ASTHA_SANITIZER.safeUrl(raw.sourceUrl || ''),
+          options: Array.isArray(raw.options) ? raw.options.map((o) => ASTHA_SANITIZER.plainText(o)).filter(Boolean) : [],
+          answer: raw.answer !== undefined && raw.answer !== '' ? Number(raw.answer) : 0,
+          explanation: ASTHA_SANITIZER.plainText(raw.explanation || ''),
+          moral: ASTHA_SANITIZER.plainText(raw.moral || ''),
+          hint: ASTHA_SANITIZER.plainText(raw.hint || ''),
+          solution: ASTHA_SANITIZER.plainText(raw.solution || ''),
+          slides: Array.isArray(raw.slides) ? raw.slides.map((s) => ({
+            heading: ASTHA_SANITIZER.plainText(s.heading || ''),
+            text: ASTHA_SANITIZER.plainText(s.text || '')
+          })).filter((s) => s.heading || s.text) : [],
+          stats: Array.isArray(raw.stats) ? raw.stats.map((s) => ({
+            value: ASTHA_SANITIZER.plainText(s.value || ''),
+            label: ASTHA_SANITIZER.plainText(s.label || '')
+          })).filter((s) => s.value || s.label) : [],
+          steps: Array.isArray(raw.steps) ? raw.steps.map((s) => ASTHA_SANITIZER.plainText(s)).filter(Boolean) : [],
+          artTheme: ASTHA_SANITIZER.plainText(raw.artTheme || '')
+        };
+      }
+
+      /* =========================================================================
+       * 4. STANDARD CONTENT PACKAGE PARSER (JSON + HTML v1 + Semantic Articles)
+       * ========================================================================= */
+      const ASTHA_PARSER = {
+        parseInput(rawText) {
+          const text = String(rawText || '').trim();
+          if (!text) return { error: 'কোনো কোড বা ফাইল পাওয়া যায়নি।' };
+
+          let items = [];
+          let detectedFormat = '';
+
+          // 1) Pure JSON
+          if (text.startsWith('{') || text.startsWith('[')) {
+            try {
+              const parsed = JSON.parse(text);
+              const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.contents) ? parsed.contents : null);
+              if (!list) return { error: 'JSON-এ "contents" অ্যারে পাওয়া যায়নি।' };
+              items = list;
+              detectedFormat = parsed.format || 'JSON';
+            } catch (e) {
+              return { error: 'JSON ফরম্যাটে সিনট্যাক্স ত্রুটি: ' + e.message };
+            }
+          } else {
+            // 2) HTML Package parsed safely inside inert DOMParser
+            const doc = new DOMParser().parseFromString(text, 'text/html');
+            const jsonScript = doc.querySelector('script[id="astha-content-data"], script[type="application/json"]');
+
+            if (jsonScript) {
+              try {
+                const parsed = JSON.parse(jsonScript.textContent.trim());
+                const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.contents) ? parsed.contents : null);
+                if (list && list.length) {
+                  items = list;
+                  detectedFormat = 'HTML Embedded JSON (' + (parsed.format || 'astha-content-v1') + ')';
+                }
+              } catch (e) {
+                return { error: 'HTML-এর ভেতরের JSON ডেটা ত্রুটিপূর্ণ: ' + e.message };
+              }
+            }
+
+            // 3) Semantic HTML <article class="astha-post" data-id="...">
+            if (!items.length) {
+              const postEls = doc.querySelectorAll('article.astha-post, [data-astha-post], article[data-id]');
+              if (postEls.length) {
+                detectedFormat = 'Semantic HTML (astha-post)';
+                postEls.forEach((el, idx) => {
+                  const titleEl = el.querySelector('.astha-title, h1, h2, h3');
+                  const bodyEl = el.querySelector('.astha-body, p');
+                  const imgEl = el.querySelector('img');
+                  const vidEl = el.querySelector('video source, video');
+                  const optEls = el.querySelectorAll('.astha-options li, [data-option]');
+                  const slideEls = el.querySelectorAll('.astha-slide');
+                  const stepEls = el.querySelectorAll('.astha-steps li');
+                  const statEls = el.querySelectorAll('.astha-stat');
+                  const srcEl = el.querySelector('.astha-source a, a[data-source]');
+                  items.push({
+                    id: el.getAttribute('data-id') || '',
+                    type: el.getAttribute('data-type') || 'text',
+                    category: el.getAttribute('data-category') || 'জ্ঞান',
+                    title: titleEl ? titleEl.textContent : `পোস্ট ${idx + 1}`,
+                    body: bodyEl ? bodyEl.innerHTML : el.textContent,
+                    image: imgEl ? imgEl.getAttribute('src') : (el.getAttribute('data-image') || ''),
+                    video: vidEl ? vidEl.getAttribute('src') : (el.getAttribute('data-video') || ''),
+                    tags: el.getAttribute('data-tags') || '',
+                    createdAt: el.getAttribute('data-date') || new Date().toISOString().slice(0, 10),
+                    status: el.getAttribute('data-status') || 'published',
+                    order: el.getAttribute('data-order') || (idx + 1),
+                    source: el.getAttribute('data-source') || (srcEl ? srcEl.textContent : ''),
+                    sourceUrl: el.getAttribute('data-source-url') || (srcEl ? srcEl.getAttribute('href') : ''),
+                    options: Array.from(optEls).map((o) => o.textContent),
+                    answer: el.getAttribute('data-answer') || 0,
+                    explanation: el.getAttribute('data-explanation') || (el.querySelector('.astha-explanation')?.textContent || ''),
+                    moral: el.getAttribute('data-moral') || (el.querySelector('.astha-moral')?.textContent || ''),
+                    hint: el.getAttribute('data-hint') || (el.querySelector('.astha-hint')?.textContent || ''),
+                    solution: el.getAttribute('data-solution') || (el.querySelector('.astha-solution')?.textContent || ''),
+                    slides: Array.from(slideEls).map((s) => ({
+                      heading: s.querySelector('h3,h4,strong')?.textContent || '',
+                      text: s.querySelector('p')?.textContent || s.textContent
+                    })),
+                    stats: Array.from(statEls).map((s) => ({
+                      value: s.querySelector('strong,b')?.textContent || '',
+                      label: s.querySelector('span')?.textContent || ''
+                    })),
+                    steps: Array.from(stepEls).map((s) => s.textContent)
+                  });
+                });
+              }
+            }
+
+            // 4) Fallback generic <article> / <section>
+            if (!items.length) {
+              const blocks = doc.querySelectorAll('article, section');
+              if (blocks.length) {
+                detectedFormat = 'Generic HTML Sections';
+                blocks.forEach((el, idx) => {
+                  const h = el.querySelector('h1, h2, h3');
+                  if (!h) return;
+                  items.push({
+                    id: `ASTHA-IMP-${String(idx + 1).padStart(4, '0')}`,
+                    type: 'text',
+                    category: 'জ্ঞান',
+                    title: h.textContent,
+                    body: el.innerHTML
+                  });
+                });
+              }
+            }
+          }
+
+          if (!items.length) {
+            return { error: 'কোনো বৈধ কনটেন্ট শনাক্ত করা যায়নি। "স্ট্যান্ডার্ড ফরম্যাট" ট্যাব দেখে সঠিক HTML বা JSON প্যাকেজ ব্যবহার করুন।' };
+          }
+
+          const existingIds = new Set(state.contents.map((c) => c.id));
+          const seenInBatch = new Set();
+          const normalized = [];
+
+          items.forEach((raw, idx) => {
+            const item = normalizeItem(raw, idx + 1);
+            if (!item) {
+              normalized.push({ valid: false, reason: 'শিরোনাম অনুপস্থিত', rawId: raw?.id || `#${idx + 1}`, item: null });
+              return;
+            }
+            if (item._missingId) {
+              item.id = generateNextId(idx);
+            }
+            const dupInBatch = seenInBatch.has(item.id);
+            seenInBatch.add(item.id);
+            const willUpdate = existingIds.has(item.id);
+            delete item._missingId;
+            normalized.push({
+              valid: !dupInBatch,
+              action: dupInBatch ? 'duplicate' : (willUpdate ? 'update' : 'new'),
+              reason: dupInBatch ? 'প্যাকেজের ভেতরে একই ID একাধিকবার' : '',
+              item
+            });
+          });
+
+          return { format: detectedFormat, rows: normalized };
+        }
+      };
+
+      /* =========================================================================
+       * 5. INITIAL SEED CONTENT (32 original Bangla posts across 12 types)
+       * ========================================================================= */
+      const SEED_CONTENTS = [
+        // --- KNOWLEDGE (6) ---
+        {
+          id: 'ASTHA-0001', type: 'card', category: 'জ্ঞান', artTheme: 'science', order: 1, status: 'published', createdAt: '2026-12-29',
+          title: 'মস্তিষ্ক কীভাবে নতুন তথ্য দীর্ঘমেয়াদে মনে রাখে?',
+          body: '<p>শুধু বারবার পড়ে যাওয়া নয়—<strong>Active Recall</strong> (না দেখে মনে করার চেষ্টা) এবং <strong>Spaced Repetition</strong> (নির্দিষ্ট বিরতিতে পুনরাবৃত্তি) মস্তিষ্কের স্মৃতিশক্তিকে বহুগুণ শক্তিশালী করে।</p><blockquote>যে বিষয়টি আপনি নিজের ভাষায় কাউকে বোঝাতে পারেন, সেটিই আপনার প্রকৃত জ্ঞান।</blockquote>',
+          tags: ['বিজ্ঞান', 'শেখা', 'স্মৃতিশক্তি', 'পড়াশোনা'], explanation: 'পড়ার পর বই বন্ধ করে ৩টি মূল পয়েন্ট লিখুন।'
+        },
+        {
+          id: 'ASTHA-0002', type: 'carousel', category: 'জ্ঞান', order: 2, status: 'published', createdAt: '2026-12-29',
+          title: 'অ্যালজেব্রা ও গণিত ভয় দূর করার ৪টি সহজ ধাপ',
+          body: '<p>আগামীকাল পরীক্ষা হোক বা বেসিক ঝালাই—অ্যালজেব্রা মুখস্থ না করে নিচের ধাপগুলোতে বুঝলে দ্রুত সমাধান করা যায়।</p>',
+          slides: [
+            { heading: 'ধাপ ১: চলক মানে একটি অজানা বাক্স', text: 'x বা y দেখে ভয় পাবেন না—একে শুধু একটি খালি বাক্স ভাবুন যার ভেতরে লুকানো সংখ্যাটি আপনাকে খুঁজে বের করতে হবে।' },
+            { heading: 'ধাপ ২: সমান চিহ্ন মানে দাঁড়িপাল্লা', text: 'বাম পাশে যা যোগ বা বিয়োগ করবেন, ডান পাশেও ঠিক তা-ই করতে হবে—তাহলেই দাঁড়িপাল্লা সমান থাকবে।' },
+            { heading: 'ধাপ ৩: উল্টো নিয়মে সমাধান', text: 'x-এর সাথে কিছু যোগ থাকলে বিয়োগ করুন, গুণ থাকলে ভাগ করুন—লক্ষ্য একটাই: x-কে একা করে দেওয়া।' },
+            { heading: 'ধাপ ৪: উত্তর যাচাই করুন', text: 'প্রাপ্ত মানটি আবার মূল সমীকরণে বসিয়ে দেখুন দুই পাশ মেলে কি না। ১০ সেকেন্ডেই নিশ্চিত হবেন!' }
+          ],
+          tags: ['গণিত', 'Algebra', 'পড়াশোনা', 'পরীক্ষা']
+        },
+        {
+          id: 'ASTHA-0003', type: 'infographic', category: 'জ্ঞান', order: 3, status: 'published', createdAt: '2026-12-28',
+          title: 'এক নজরে ব্যক্তিগত অর্থ ব্যবস্থাপনার ৫০/৩০/২০ নিয়ম',
+          body: '<p>আয় কম হোক বা বেশি—একটি সহজ অনুপাত মেনে চললে মাসের শেষে আর্থিক চাপ অনেকটাই কমে যায়।</p>',
+          stats: [
+            { value: '৫০%', label: 'জরুরি খরচ (ভাড়া, খাবার, বিল)' },
+            { value: '৩০%', label: 'জীবনযাত্রা ও প্রয়োজনীয় শখ' },
+            { value: '২০%', label: 'সঞ্চয় ও দক্ষতায় বিনিয়োগ' },
+            { value: '৩–৬ মাস', label: 'জরুরি তহবিলের লক্ষ্য' }
+          ],
+          tags: ['অর্থনীতি', 'সঞ্চয়', 'বাজেট']
+        },
+        {
+          id: 'ASTHA-0004', type: 'image', category: 'জ্ঞান', artTheme: 'compute', order: 4, status: 'published', createdAt: '2026-12-28',
+          title: '২০২৭-এ কৃত্রিম বুদ্ধিমত্তার সবচেয়ে বড় চ্যালেঞ্জ কী?',
+          body: '<p>AI এখন শুধু সফটওয়্যার নয়—বড় ডেটা সেন্টার চালাতে <strong>উচ্চগতির মেমোরি, নিরবচ্ছিন্ন বিদ্যুৎ ও বিপুল অর্থ</strong> প্রয়োজন। তাই ভবিষ্যতে হালকা ও সাশ্রয়ী AI ব্যবহারের দক্ষতাই সবচেয়ে মূল্যবান হবে।</p>',
+          tags: ['প্রযুক্তি', 'AI', 'ভবিষ্যৎ']
+        },
+        {
+          id: 'ASTHA-0005', type: 'text', category: 'জ্ঞান', order: 5, status: 'published', createdAt: '2026-12-27',
+          title: 'ডানিং-ক্রুগার প্রভাব: আমরা কখন নিজেকে সবচেয়ে বেশি জ্ঞানী ভাবি?',
+          body: '<p>মনোবিজ্ঞানের ভাষায়, কোনো বিষয়ে <strong>খুব কম জানলে</strong> মানুষ অনেক সময় নিজেকে বেশি অভিজ্ঞ মনে করে বসে। কিন্তু গভীরভাবে শেখা শুরু করলেই বোঝা যায় জানার জগতটি কত বিশাল।</p><p>তাই কোনো বিষয়ে চূড়ান্ত মত দেওয়ার আগে আরেকটু প্রশ্ন করা ও শোনা বুদ্ধিমানের লক্ষণ।</p>',
+          tags: ['মনোবিজ্ঞান', 'সচেতনতা', 'জ্ঞান']
+        },
+        {
+          id: 'ASTHA-0006', type: 'video', category: 'জ্ঞান', artTheme: 'solar', order: 6, status: 'published', createdAt: '2026-12-27',
+          title: 'সৌরশক্তি কীভাবে গ্রামের ও শহরের জ্বালানি খরচ কমাচ্ছে',
+          body: '<p>সূর্যের আলো থেকে সরাসরি বিদ্যুৎ বা তাপ তৈরি করে রান্না, সেচ ও আলো জ্বালানোর খরচ কমানোর বাস্তব উদাহরণ বাড়ছে। ওনার প্যানেলে যেকোনো সরাসরি MP4 ভিডিও লিংক যুক্ত করলে এখানে প্লে/পজ প্লেয়ার চালু হবে।</p>',
+          video: '', tags: ['পরিবেশ', 'সৌরশক্তি', 'বিজ্ঞান']
+        },
+
+        // --- LIFE & GROWTH (6) ---
+        {
+          id: 'ASTHA-0007', type: 'interactive', category: 'জীবন ও উন্নয়ন', order: 7, status: 'published', createdAt: '2026-12-29',
+          title: 'আজকের ডিজিটাল শান্তি ও মনোযোগ চেকলিস্ট',
+          body: '<p>ফোন আপনাকে চালাবে, নাকি আপনি ফোনকে চালাবেন? নিচের ৪টি ছোট কাজ আজ থেকেই টিক দিয়ে দেখুন:</p>',
+          steps: [
+            'সকালে ঘুম থেকে ওঠার প্রথম ২০ মিনিট ফোন হাতে না নেওয়া',
+            'অপ্রয়োজনীয় গ্রুপ চ্যাট ও সোশ্যাল নোটিফিকেশন মিউট করা',
+            'কাজের সময় ২৫ মিনিট Pomodoro টাইমার দিয়ে একটি কাজই শেষ করা',
+            'ঘুমানোর ৪৫ মিনিট আগে স্ক্রিন বন্ধ করে আগামীকালের ৩টি কাজ লিখে রাখা'
+          ],
+          tags: ['অভ্যাস', 'মনোযোগ', 'সময় ব্যবস্থাপনা']
+        },
+        {
+          id: 'ASTHA-0008', type: 'card', category: 'জীবন ও উন্নয়ন', order: 8, status: 'published', createdAt: '2026-12-29',
+          title: '২-মিনিটের নিয়ম: গড়িমসি ভাঙার সবচেয়ে সহজ উপায়',
+          body: '<p>বড় কোনো কাজ শুরু করতে আলস্য লাগলে সেটিকে <strong>মাত্র ২ মিনিটের কাজে</strong> নামিয়ে আনুন।</p><p>“১ ঘণ্টা পড়ব” না ভেবে বলুন “২ মিনিটে শুধু বইটা খুলে প্রথম প্যারাগ্রাফ পড়ব।” শুরু করে ফেললেই বাকিটা অনেক সহজ হয়ে যায়।</p>',
+          tags: ['আত্মনিয়ন্ত্রণ', 'অভ্যাস', 'উৎপাদনশীলতা']
+        },
+        {
+          id: 'ASTHA-0009', type: 'text', category: 'জীবন ও উন্নয়ন', order: 9, status: 'published', createdAt: '2026-12-28',
+          title: 'সময় ব্যবস্থাপনার গোপন সত্য: সব কাজ সমান জরুরি নয়',
+          body: '<p>দিনের শুরুতে ১০টি কাজের তালিকা না বানিয়ে সবচেয়ে গুরুত্বপূর্ণ <strong>১টি প্রধান কাজ</strong> (MIT — Most Important Task) ঠিক করুন। বাকি ছোট কাজগুলো পরে করুন।</p><p>এতে দিনের শেষে ক্লান্তির বদলে প্রকৃত সন্তুষ্টি কাজ করবে।</p>',
+          tags: ['সময় ব্যবস্থাপনা', 'লক্ষ্য', 'ক্যারিয়ার']
+        },
+        {
+          id: 'ASTHA-0010', type: 'carousel', category: 'জীবন ও উন্নয়ন', order: 10, status: 'published', createdAt: '2026-12-27',
+          title: 'বাজে চিন্তা ও মানসিক চাপ কমানোর ৩টি বাস্তব কৌশল',
+          body: '<p>মন অস্থির থাকলে নিচের তিনটি ধাপ একে একে অনুসরণ করে দেখুন।</p>',
+          slides: [
+            { heading: '১. ৪-৪-৬ শ্বাসপ্রশ্বাস', text: '৪ সেকেন্ড ধরে নাক দিয়ে শ্বাস নিন, ৪ সেকেন্ড ধরে রাখুন, তারপর ৬ সেকেন্ড ধরে ধীরে ছাড়ুন—৩ বার করলেই হৃদস্পন্দন শান্ত হয়।' },
+            { heading: '২. কাগজে লিখে ফেলুন', text: 'যা নিয়ে দুশ্চিন্তা হচ্ছে তা স্পষ্ট করে লিখুন। এবার আলাদা করে দাগ দিন: কোনটি আপনার নিয়ন্ত্রণে আছে আর কোনটি নেই।' },
+            { heading: '৩. পরবর্তী ১টি ছোট পদক্ষেপ', text: 'পুরো সমস্যার সমাধান আজই দরকার নেই—শুধু এখনই করা যায় এমন ১টি ছোট কাজ বেছে নিন।' }
+          ],
+          tags: ['মানসিক শান্তি', 'জীবন', 'স্বাস্থ্য']
+        },
+        {
+          id: 'ASTHA-0011', type: 'infographic', category: 'জীবন ও উন্নয়ন', order: 11, status: 'published', createdAt: '2026-12-26',
+          title: 'দৈনন্দিন ১৫-১০-৫ শেখার ফর্মুলা',
+          body: '<p>অনেক আর্টিকেল জমানোর বদলে দিনে মাত্র ৩০ মিনিট এই ছন্দে শিখলে আসল দক্ষতা তৈরি হয়।</p>',
+          stats: [
+            { value: '১৫ মিনিট', label: 'মনোযোগ দিয়ে পড়া বা দেখা' },
+            { value: '১০ মিনিট', label: 'নিজের ভাষায় নোট লেখা' },
+            { value: '৫ মিনিট', label: 'বাস্তবে প্রয়োগের পরিকল্পনা' }
+          ],
+          tags: ['শেখা', 'দক্ষতা', 'পড়াশোনা']
+        },
+        {
+          id: 'ASTHA-0012', type: 'text', category: 'জীবন ও উন্নয়ন', order: 12, status: 'published', createdAt: '2026-12-26',
+          title: '‘না’ বলতে শেখা নিজেকে সম্মান করার অংশ',
+          body: '<p>প্রতিটি অপ্রয়োজনীয় অনুরোধে ‘হ্যাঁ’ বললে আসলে আপনি নিজের লক্ষ্য, ঘুম ও গুরুত্বপূর্ণ কাজকে ‘না’ বলছেন। ভদ্রভাবে কিন্তু স্পষ্ট করে সীমারেখা টানতে শিখুন।</p>',
+          tags: ['আত্মউন্নয়ন', 'সম্পর্ক', 'সীমারেখা']
+        },
+
+        // --- STORIES & INSPIRATION (5) ---
+        {
+          id: 'ASTHA-0013', type: 'story', category: 'গল্প ও অনুপ্রেরণা', order: 13, status: 'published', createdAt: '2026-12-29',
+          title: 'কুমারের মাটির পাত্র ও ধৈর্যের শক্তি',
+          body: '<p>এক তরুণ তার শিক্ষককে জিজ্ঞেস করল, “আমি এত চেষ্টা করছি, তবুও দ্রুত ফল পাচ্ছি না কেন?”</p><p>শিক্ষক তাকে একটি কুমারের দোকানে নিয়ে গিয়ে দেখালেন—মাটি বারবার ঘোরানো ও পোড়ানোর পরই কেবল শক্ত ও সুন্দর কলস তৈরি হয়। তাড়াহুড়ো করে আগুন থেকে বের করে নিলে মাটি ভেঙে যায়।</p>',
+          moral: 'শিক্ষা: দৃঢ় চরিত্র ও দক্ষতা তৈরি হতে সময় লাগে—ফলের জন্য অস্থির না হয়ে প্রক্রিয়াকে ভালোবাসুন।',
+          tags: ['গল্প', 'ধৈর্য', 'অনুপ্রেরণা']
+        },
+        {
+          id: 'ASTHA-0014', type: 'story', category: 'গল্প ও অনুপ্রেরণা', order: 14, status: 'published', createdAt: '2026-12-28',
+          title: 'রাতের নাবিক ও ছোট আলোর দিশা',
+          body: '<p>ঘন কুয়াশায় পথ হারানো এক নৌকার যাত্রী বললেন, “এই ছোট লণ্ঠন দিয়ে তো পুরো নদী দেখা যাচ্ছে না!”</p><p>মাঝি হেসে উত্তর দিলেন, “পুরো নদী দেখার দরকার নেই ভাই। সামনে আরও দশ হাত দেখতে পেলেই আমরা এগোতে পারব—এগোলেই পরের দশ হাত নিজেই পরিষ্কার হবে।”</p>',
+          moral: 'শিক্ষা: পুরো ভবিষ্যৎ একসাথে পরিষ্কার না হলেও পরের একটি সঠিক পদক্ষেপ নেওয়াই যথেষ্ট।',
+          tags: ['গল্প', 'আশা', 'জীবন']
+        },
+        {
+          id: 'ASTHA-0015', type: 'story', category: 'গল্প ও অনুপ্রেরণা', order: 15, status: 'published', createdAt: '2026-12-27',
+          title: 'বাঁশগাছের প্রথম চার বছর',
+          body: '<p>চীনা বাঁশের বীজ লাগানোর পর প্রথম চার বছর মাটির ওপর তেমন কিছুই দেখা যায় না। কিন্তু এই পুরো সময়জুড়ে মাটির নিচে তার শিকড় গভীরভাবে ছড়িয়ে পড়ে।</p><p>পঞ্চম বছরে এসে মাত্র কয়েক সপ্তাহেই সেটি আকাশছোঁয়া হয়ে ওঠে।</p>',
+          moral: 'শিক্ষা: আপনার নীরব পরিশ্রম কখনো বৃথা যায় না—সফলতার আগে শিকড় শক্ত হওয়ার সময়টুকু পার করতে হয়।',
+          tags: ['অনুপ্রেরণা', 'পরিশ্রম', 'গল্প']
+        },
+        {
+          id: 'ASTHA-0016', type: 'story', category: 'গল্প ও অনুপ্রেরণা', order: 16, status: 'published', createdAt: '2026-12-26',
+          title: 'দুটি কলসি: ফাটলটাও কখনো আশীর্বাদ হয়',
+          body: '<p>এক জলবাহকের দুটি কলসির একটিতে ছোট্ট ফাটল ছিল, তাই বাড়ি ফিরতে ফিরতে অর্ধেক পানি পড়ে যেত। ফাটা কলসিটি দুঃখ পেয়ে ক্ষমা চাইলে জলবাহক হেসে পথের ধারে তাকাতে বললেন।</p><p>সেখানে সারিবদ্ধ রঙিন ফুল ফুটে ছিল—প্রতিদিন ঝরে পড়া পানিতেই সেগুলো বড় হয়েছিল।</p>',
+          moral: 'শিক্ষা: নিজের দুর্বলতাকে লজ্জার বিষয় না ভেবে কীভাবে তা অন্যের উপকারে লাগে তা দেখুন।',
+          tags: ['গল্প', 'ইতিবাচকতা', 'জীবন']
+        },
+        {
+          id: 'ASTHA-0017', type: 'story', category: 'গল্প ও অনুপ্রেরণা', order: 17, status: 'published', createdAt: '2026-12-25',
+          title: 'লাইব্রেরির পুরোনো ঘড়ি ও এক ঘণ্টার দাম',
+          body: '<p>এক ছাত্র প্রতিদিন আড্ডা দিয়ে বলত, “মাত্র এক ঘণ্টাই তো গেছে!”</p><p>তার অধ্যাপক হিসাব করে দেখালেন, প্রতিদিন ১ ঘণ্টা অযথা নষ্ট করলে বছরে ৩৬৫ ঘণ্টা চলে যায়—যা দিয়ে অনায়াসে একটি নতুন ভাষা, কোডিং বা একটি পূর্ণ দক্ষতা শেখা সম্ভব।</p>',
+          moral: 'শিক্ষা: সময় বড় অঙ্কে নয়—ছোট ছোট এক ঘণ্টার সিদ্ধান্তেই জীবন বদলে দেয়।',
+          tags: ['সময় ব্যবস্থাপনা', 'গল্প', 'সচেতনতা']
+        },
+
+        // --- QUIZ & CHALLENGES (5 Quizzes + 2 Polls) ---
+        {
+          id: 'ASTHA-0018', type: 'quiz', category: 'কুইজ ও চ্যালেঞ্জ', order: 18, status: 'published', createdAt: '2026-12-29',
+          title: 'সাধারণ জ্ঞান কুইজ: পৃথিবীর বায়ুমণ্ডলে কোন গ্যাসের পরিমাণ সবচেয়ে বেশি?',
+          body: 'সঠিক উত্তরটি নির্বাচন করে নিজের জ্ঞান যাচাই করুন।',
+          options: ['অক্সিজেন', 'নাইট্রোজেন', 'কার্বন ডাই-অক্সাইড', 'আর্গন'],
+          answer: 1,
+          explanation: 'পৃথিবীর বায়ুমণ্ডলের প্রায় ৭৮% হলো নাইট্রোজেন এবং প্রায় ২১% অক্সিজেন।',
+          tags: ['কুইজ', 'বিজ্ঞান', 'সাধারণ জ্ঞান']
+        },
+        {
+          id: 'ASTHA-0019', type: 'quiz', category: 'কুইজ ও চ্যালেঞ্জ', order: 19, status: 'published', createdAt: '2026-12-29',
+          title: 'Algebra প্র্যাকটিস: যদি 3x + 5 = 20 হয়, তবে x-এর মান কত?',
+          body: 'মনে মনে সমাধান করে সঠিক উত্তরটি বেছে নিন।',
+          options: ['3', '4', '5', '6'],
+          answer: 2,
+          explanation: '3x = 20 − 5 = 15, তাই x = 15 ÷ 3 = 5। যাচাই: 3(5) + 5 = 20।',
+          tags: ['কুইজ', 'গণিত', 'Algebra', 'পড়াশোনা']
+        },
+        {
+          id: 'ASTHA-0020', type: 'quiz', category: 'কুইজ ও চ্যালেঞ্জ', order: 20, status: 'published', createdAt: '2026-12-28',
+          title: 'ডিজিটাল নিরাপত্তা কুইজ: সবচেয়ে নিরাপদ ২-ফ্যাক্টর পদ্ধতি কোনটি?',
+          body: 'অনলাইন অ্যাকাউন্ট সুরক্ষিত রাখতে কোনটি বেছে নেওয়া উচিত?',
+          options: ['জন্মতারিখ মনে রাখা', 'অথেনটিকেটর অ্যাপ বা পাসকি', 'সব সাইটে একই পাসওয়ার্ড', 'এসএমএস ওটিপি বন্ধুদের সাথে শেয়ার করা'],
+          answer: 1,
+          explanation: 'পাসকি ও অথেনটিকেটর অ্যাপ (যেমন TOTP) ফিশিং ও সিম-সোয়াপ ঝুঁকি অনেকটাই কমিয়ে দেয়।',
+          tags: ['কুইজ', 'সাইবার নিরাপত্তা', 'প্রযুক্তি']
+        },
+        {
+          id: 'ASTHA-0021', type: 'quiz', category: 'কুইজ ও চ্যালেঞ্জ', order: 21, status: 'published', createdAt: '2026-12-28',
+          title: 'অর্থ জ্ঞান কুইজ: একজন মানুষের জরুরি তহবিলে কমপক্ষে কত মাসের খরচ থাকা ভালো?',
+          body: 'হঠাৎ চাকরি বা চিকিৎসার প্রয়োজন মোকাবেলায় আদর্শ নিয়ম কী?',
+          options: ['১৫ দিনের', '১ মাসের', '৩ থেকে ৬ মাসের', '১০ বছরের'],
+          answer: 2,
+          explanation: 'অধিকাংশ আর্থিক পরিকল্পনাবিদ ৩ থেকে ৬ মাসের জরুরি জীবনযাত্রার খরচ আলাদা নিরাপদ তহবিলে রাখার পরামর্শ দেন।',
+          tags: ['কুইজ', 'অর্থনীতি', 'বাজেট']
+        },
+        {
+          id: 'ASTHA-0022', type: 'quiz', category: 'কুইজ ও চ্যালেঞ্জ', order: 22, status: 'published', createdAt: '2026-12-27',
+          title: 'বিজ্ঞান কুইজ: আলোর গতি শূন্যস্থানে প্রতি সেকেন্ডে প্রায় কত?',
+          body: 'সহজ কিন্তু জনপ্রিয় একটি পদার্থবিজ্ঞান প্রশ্ন।',
+          options: ['৩০,০০০ কিমি', '৩,০০,০০০ কিমি', '৩,০০০ কিমি', '১৫,০০,০০০ কিমি'],
+          answer: 1,
+          explanation: 'শূন্যস্থানে আলোর গতি সেকেন্ডে প্রায় ২,৯৯,৭৯২ কিমি (প্রায় ৩ লক্ষ কিমি)।',
+          tags: ['কুইজ', 'বিজ্ঞান', 'পদার্থবিজ্ঞান']
+        },
+        {
+          id: 'ASTHA-0023', type: 'poll', category: 'কুইজ ও চ্যালেঞ্জ', order: 23, status: 'published', createdAt: '2026-12-29',
+          title: 'আজকের পোল: নতুন বছর ২০২৭-এ আপনি কোন অভ্যাসটি সবচেয়ে আগে গড়তে চান?',
+          body: 'ভোট দিয়ে দেখুন কোন লক্ষ্যটি বেশি জনপ্রিয় (ডেমো ভোট)।',
+          options: ['প্রতিদিন ২০ মিনিট পড়া', 'অতিরিক্ত ফোন ব্যবহার কমানো', 'নিয়মিত সঞ্চয় শুরু করা', 'সকালে হাঁটা বা ব্যায়াম'],
+          tags: ['পোল', 'অভ্যাস', 'লক্ষ্য']
+        },
+        {
+          id: 'ASTHA-0024', type: 'poll', category: 'কুইজ ও চ্যালেঞ্জ', order: 24, status: 'published', createdAt: '2026-12-28',
+          title: 'আস্থায় আপনি কোন ধরনের কনটেন্ট সবচেয়ে বেশি দেখতে চান?',
+          body: 'আপনার মতামত অনুযায়ী আগামী কনটেন্ট প্যাকেজ সাজানো হবে।',
+          options: ['ছোট গল্প ও অনুপ্রেরণা', 'বিজ্ঞান ও প্রযুক্তি', 'কুইজ ও ধাঁধা', 'অর্থ ও ক্যারিয়ার গাইড'],
+          tags: ['পোল', 'আস্থা', 'মতামত']
+        },
+
+        // --- ENTERTAINMENT (5: puzzles & fun verified facts) ---
+        {
+          id: 'ASTHA-0025', type: 'puzzle', category: 'বিনোদন', order: 25, status: 'published', createdAt: '2026-12-29',
+          title: 'মজার ধাঁধা: আমার শহর আছে কিন্তু বাড়ি নেই, নদী আছে কিন্তু পানি নেই—আমি কে?',
+          body: 'একটু ভেবে উত্তরটি বের করুন, তারপর নিচে ক্লিক করে মিলিয়ে নিন!',
+          hint: 'এটি পড়াশোনা ও ভ্রমণে খুব কাজে লাগে।',
+          solution: 'উত্তর: মানচিত্র (Map)।',
+          tags: ['ধাঁধা', 'বিনোদন', 'ব্রেন গেম']
+        },
+        {
+          id: 'ASTHA-0026', type: 'puzzle', category: 'বিনোদন', order: 26, status: 'published', createdAt: '2026-12-28',
+          title: 'লজিক পাজল: কোন জিনিসটি যত বেশি বাড়ানো যায়, ততই কম দেখা যায়?',
+          body: 'চট করে ভেবে বলুন তো?',
+          hint: 'লাইট নিভে গেলে এটি চলে আসে।',
+          solution: 'উত্তর: অন্ধকার।',
+          tags: ['ধাঁধা', 'মজার তথ্য', 'বিনোদন']
+        },
+        {
+          id: 'ASTHA-0027', type: 'card', category: 'বিনোদন', order: 27, status: 'published', createdAt: '2026-12-28',
+          title: 'মজার বিজ্ঞান তথ্য: অক্টোপাসের কয়টি হৃদপিণ্ড থাকে?',
+          body: '<p>অক্টোপাসের <strong>৩টি হৃদপিণ্ড</strong> থাকে! দুটি ফুলকায় রক্ত পাম্প করে এবং একটি সারা শরীরে। আরও অবাক করার বিষয়—তাদের রক্তের রঙ লাল নয়, <strong>নীল</strong> (তামা-সমৃদ্ধ হিমোসায়ানিনের কারণে)।</p>',
+          tags: ['মজার তথ্য', 'প্রকৃতি', 'বিজ্ঞান']
+        },
+        {
+          id: 'ASTHA-0028', type: 'card', category: 'বিনোদন', order: 28, status: 'published', createdAt: '2026-12-27',
+          title: 'চোখ ও মস্তিষ্কের জাদু: ২০-২০-২০ নিয়ম',
+          body: '<p>স্ক্রিনে টানা কাজ করলে চোখ ক্লান্ত হয়ে যায়। প্রতি <strong>২০ মিনিটে</strong> একবার <strong>২০ ফুট</strong> দূরের কোনো কিছুর দিকে <strong>২০ সেকেন্ড</strong> তাকান—সাথে সাথেই আরাম পাবেন।</p>',
+          tags: ['বিনোদন', 'স্বাস্থ্য', 'মজার তথ্য']
+        },
+        {
+          id: 'ASTHA-0029', type: 'puzzle', category: 'বিনোদন', order: 29, status: 'published', createdAt: '2026-12-27',
+          title: 'সংখ্যা ধাঁধা: ২, ৬, ১২, ২০, ৩০, ? — পরের সংখ্যাটি কত?',
+          body: 'প্যাটার্নটা ধরতে পারলে খুব সহজ!',
+          hint: 'প্রতিটি সংখ্যার পার্থক্য দেখুন: +৪, +৬, +৮, +১০...',
+          solution: 'উত্তর: ৪২ (৩০ + ১২ = ৪২)।',
+          tags: ['ধাঁধা', 'গণিত', 'ব্রেন গেম']
+        },
+
+        // --- VERIFIED NEWS (3 real Dec 2026 stories) ---
+        {
+          id: 'ASTHA-0030', type: 'news', category: 'সংবাদ', order: 30, status: 'published', createdAt: '2026-12-29',
+          title: 'সীমান্ত পরিস্থিতি নিয়ে ভারতীয় হাইকমিশনারকে তলব, প্রত্যর্পণ দাবি পুনর্ব্যক্ত',
+          body: '<p>বেনাপোল-পেট্রাপোল সীমান্তের সাম্প্রতিক ঘটনাপ্রবাহ নিয়ে ঢাকায় ভারতীয় হাইকমিশনার দীনেশ ত্রিবেদীকে রাষ্ট্রীয় অতিথি ভবন পদ্মায় তলব করেছে পররাষ্ট্র মন্ত্রণালয়। পাশাপাশি ঝুলে থাকা প্রত্যর্পণ অনুরোধ দ্রুত নিষ্পত্তির আহ্বান ও পারস্পরিক সম্মানের ভিত্তিতে গঠনমূলক সম্পর্কের আগ্রহ জানানো হয়েছে।</p>',
+          source: 'দ্য বিজনেস স্ট্যান্ডার্ড',
+          sourceUrl: 'https://www.tbsnews.net/foreign-policy/dhaka-summons-indian-envoy-trivedi-over-situation-surrounding-hasinas-benapole-border',
+          tags: ['বাংলাদেশ', 'সংবাদ', 'কূটনীতি']
+        },
+        {
+          id: 'ASTHA-0031', type: 'news', category: 'সংবাদ', order: 31, status: 'published', createdAt: '2026-12-28',
+          title: '২০২৭-এ এআই খাতের বাস্তবতা: মেমোরি, বিনিয়োগ ও বিদ্যুৎ চ্যালেঞ্জ',
+          body: '<p>চিপের চাহিদা এখনো সরবরাহের চেয়ে বেশি; এনভিডিয়ার Vera Rubin সিরিজ প্রথম প্রান্তিকে প্রায় ২০ বিলিয়ন ডলার আয় করলেও ২০২৭ সালে ডেটা সেন্টারের বিদ্যুৎ সক্ষমতা, উন্নত মেমোরি এবং ব্যয় নিয়ন্ত্রণই প্রযুক্তির গতিপথ নির্ধারণ করবে।</p>',
+          source: 'South China Morning Post',
+          sourceUrl: 'https://www.scmp.com/tech/big-tech/article/3379441/after-turbulent-2026-global-ai-booms-reality-check-2027-memory-money-and-megawatts',
+          tags: ['আন্তর্জাতিক', 'প্রযুক্তি', 'AI']
+        },
+        {
+          id: 'ASTHA-0032', type: 'news', category: 'সংবাদ', order: 32, status: 'published', createdAt: '2026-12-18',
+          title: 'ক্লাউড খাতে নতুন নিয়ম: AWS ও Azure-কে ‘গেটকিপার’ ঘোষণা ইইউ-র',
+          body: '<p>ইউরোপীয় কমিশন ৮ ডিসেম্বর ২০২৬ প্রথমবারের মতো ক্লাউড সেবাদাতাদের ওপর ডিজিটাল মার্কেটস অ্যাক্ট (DMA) প্রয়োগ করেছে। আগামী ৬ মাসের মধ্যে ভেন্ডর পরিবর্তন ও ডেটা স্থানান্তর সহজ করার বাধ্যবাধকতা কার্যকর হওয়ার কথা রয়েছে।</p>',
+          source: 'HelloGrowth (ইইউ কমিশন সূত্রে)',
+          sourceUrl: 'https://hellogrowth.ai/en/blog/ai-news-december-2026',
+          tags: ['আন্তর্জাতিক', 'ক্লাউড', 'সংবাদ']
+        }
+      ];
+
+      const ESHOP_ROADMAP = [
+        { id: 'SHOP-1', title: 'আস্থা ডেইলি ফোকাস প্ল্যানার (PDF)', tag: 'ডিজিটাল টুল', price: 'শীঘ্রই আসছে', desc: '৩০ দিনের লক্ষ্য, অভ্যাস ট্র্যাকার ও প্রতিফলন শিট।' },
+        { id: 'SHOP-2', title: 'হ্যান্ডবুক: শিক্ষার্থীদের স্মার্ট নোট ও Algebra গাইড', tag: 'ই-বুক', price: 'শীঘ্রই আসছে', desc: 'বাস্তব উদাহরণ ও কুইজসহ সহজ বাংলা নোটবুক।' },
+        { id: 'SHOP-3', title: 'আস্থা প্রোডাক্টিভিটি কিট (নোটবুক ও প্ল্যানার)', tag: 'প্রয়োজনভিত্তিক পণ্য', price: 'শীঘ্রই আসছে', desc: 'বিভ্রান্তিমুক্ত পরিকল্পনার জন্য মিনিমাল ডেস্ক সেট।' }
+      ];
+
+      const AI_PACKAGE_SPEC = `আস্থার জন্য নিচের standard HTML Content Package ফরম্যাটে নতুন কনটেন্ট তৈরি করো।
+নিয়ম:
+- প্রতিটি কনটেন্টের আলাদা Unique ID থাকবে (যেমন ASTHA-0101, ASTHA-0102...)।
+- সব কনটেন্ট বাংলায়, নির্ভুল ও তথ্যবহুল হবে। কোনো বানানো সংবাদ থাকবে না।
+- Supported type: text, image, video, card, carousel, quiz, poll, puzzle, story, news, infographic, interactive
+- Supported category: জ্ঞান, জীবন ও উন্নয়ন, গল্প ও অনুপ্রেরণা, বিনোদন, কুইজ ও চ্যালেঞ্জ, সংবাদ
+
+<!DOCTYPE html>
+<html lang="bn">
+<head><meta charset="UTF-8"><title>Astha Content Package</title></head>
+<body>
+<script type="application/json" id="astha-content-data">
+{
+  "format": "astha-content-v1",
+  "contents": [
+    {
+      "id": "ASTHA-0101",
+      "type": "card",
+      "category": "জ্ঞান",
+      "title": "নতুন শিক্ষণীয় শিরোনাম",
+      "body": "<p>এখানে মূল লেখা থাকবে।</p>",
+      "tags": ["জ্ঞান", "শেখা"],
+      "createdAt": "2026-12-29",
+      "status": "published"
+    },
+    {
+      "id": "ASTHA-0102",
+      "type": "quiz",
+      "category": "কুইজ ও চ্যালেঞ্জ",
+      "title": "আপনার প্রশ্ন?",
+      "body": "সঠিক উত্তরটি বেছে নিন।",
+      "options": ["অপশন ক", "অপশন খ", "অপশন গ", "অপশন ঘ"],
+      "answer": 1,
+      "explanation": "সঠিক উত্তরের সংক্ষিপ্ত ব্যাখ্যা।",
+      "tags": ["কুইজ"],
+      "createdAt": "2026-12-29",
+      "status": "published"
+    }
+  ]
+}
+<\/script>
+</body>
+</html>`;
+
+      const SAMPLE_HTML_PACKAGE = `<!DOCTYPE html>
+<html lang="bn">
+<head><meta charset="UTF-8"><title>Astha Sample Package</title></head>
+<body>
+<!-- Astha Standard HTML Package (astha-html-v1) -->
+<script type="application/json" id="astha-content-data">
+{
+  "format": "astha-content-v1",
+  "contents": [
+    {
+      "id": "ASTHA-0101",
+      "type": "card",
+      "category": "জীবন ও উন্নয়ন",
+      "title": "এক গ্লাস পানি ও সকালের প্রথম ১০ মিনিট",
+      "body": "<p>ঘুম থেকে ওঠার পরপরই ফোন না দেখে এক গ্লাস পানি পান করুন ও ২ মিনিট জানালার পাশে দাঁড়ান। মস্তিষ্কের জড়তা কাটতে এটি দারুণ কাজ করে।</p>",
+      "tags": ["সকাল", "অভ্যাস", "স্বাস্থ্য"],
+      "createdAt": "2026-12-29",
+      "status": "published"
+    },
+    {
+      "id": "ASTHA-0102",
+      "type": "quiz",
+      "category": "কুইজ ও চ্যালেঞ্জ",
+      "title": "নতুন কনটেন্ট কুইজ: কোন গ্রহকে ‘লাল গ্রহ’ বলা হয়?",
+      "body": "সৌরজগতের সহজ একটি প্রশ্ন।",
+      "options": ["শুক্র", "মঙ্গল", "বৃহস্পতি", "শনি"],
+      "answer": 1,
+      "explanation": "মঙ্গল গ্রহের পৃষ্ঠে আয়রন অক্সাইডের আধিক্যের কারণে একে লালচে দেখায়।",
+      "tags": ["কুইজ", "বিজ্ঞান"],
+      "createdAt": "2026-12-29",
+      "status": "published"
+    },
+    {
+      "id": "ASTHA-0001",
+      "type": "card",
+      "category": "জ্ঞান",
+      "title": "মস্তিষ্ক কীভাবে নতুন তথ্য দীর্ঘমেয়াদে মনে রাখে? (আপডেটেড)",
+      "body": "<p>একই ID (<strong>ASTHA-0001</strong>) দিয়ে ইম্পোর্ট করায় পুরোনো পোস্টটি মুছে না গিয়ে আপডেট হয়েছে! <strong>Active Recall</strong> এবং <strong>Spaced Repetition</strong> মনে রাখার সবচেয়ে কার্যকর উপায়।</p>",
+      "tags": ["বিজ্ঞান", "শেখা", "আপডেটেড"],
+      "createdAt": "2026-12-29",
+      "status": "published"
+    }
+  ]
+}
+<\/script>
+</body>
+</html>`;
+
+      /* =========================================================================
+       * 6. STATE MANAGEMENT
+       * ========================================================================= */
+      const savedUser = StorageAdapter.get(ASTHA_CONFIG.storageKeys.userState, {});
+      const state = {
+        contents: StorageAdapter.get(ASTHA_CONFIG.storageKeys.contents, SEED_CONTENTS),
+        theme: StorageAdapter.get(ASTHA_CONFIG.storageKeys.theme, 'light'),
+        section: 'my-feed',
+        search: '',
+        typeFilter: 'all',
+        tagFilter: '',
+        role: 'user',
+        ownerTab: 'import',
+        editingId: null,
+        stagedImport: null,
+        carouselIdx: {},
+        revealedHint: {},
+        revealedSol: {},
+        openDrawer: {}, // { [id]: 'comments' | 'notes' | null }
+        user: {
+          likes: savedUser.likes || [],
+          saved: savedUser.saved || [],
+          comments: savedUser.comments || {},
+          notes: savedUser.notes || {},
+          quizAnswers: savedUser.quizAnswers || {},
+          pollVotes: savedUser.pollVotes || {},
+          stepChecks: savedUser.stepChecks || {},
+          wishlist: savedUser.wishlist || [],
+          profile: savedUser.profile || {
+            goals: ['knowledge', 'growth'],
+            challenge: '',
+            dailyMinutes: 15,
+            stage: 'student'
+          },
+          activeSeconds: savedUser.activeSeconds || 0
+        }
+      };
+
+      function persistContents() { StorageAdapter.set(ASTHA_CONFIG.storageKeys.contents, state.contents); }
+      function persistUser() { StorageAdapter.set(ASTHA_CONFIG.storageKeys.userState, state.user); }
+
+      function generateNextId(offset = 0) {
+        let max = state.contents.length;
+        state.contents.forEach((c) => {
+          const m = String(c.id).match(/(\d+)$/);
+          if (m) max = Math.max(max, Number(m[1]));
+        });
+        return 'ASTHA-' + String(max + 1 + offset).padStart(4, '0');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      // Theme-reactive inline editorial SVG cover
+      function artCover(theme) {
+        const art = {
+          science: `<svg viewBox="0 0 640 240" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="640" height="240" fill="var(--surface-alt)"/><circle cx="320" cy="120" r="78" fill="var(--primary)" fill-opacity="0.12"/><ellipse cx="320" cy="120" rx="115" ry="34" fill="none" stroke="var(--primary)" stroke-width="2" transform="rotate(-20 320 120)"/><ellipse cx="320" cy="120" rx="115" ry="34" fill="none" stroke="var(--accent)" stroke-width="2" transform="rotate(20 320 120)"/><circle cx="320" cy="120" r="14" fill="var(--primary)"/></svg>`,
+          compute: `<svg viewBox="0 0 640 240" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="640" height="240" fill="var(--surface-alt)"/><rect x="210" y="50" width="220" height="140" rx="14" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/><rect x="245" y="80" width="150" height="80" rx="8" fill="var(--primary)" fill-opacity="0.14" stroke="var(--primary)" stroke-width="1.5"/><circle cx="320" cy="120" r="18" fill="var(--primary)" fill-opacity="0.78"/></svg>`,
+          solar: `<svg viewBox="0 0 640 240" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="640" height="240" fill="var(--surface-alt)"/><circle cx="320" cy="96" r="56" fill="var(--warning)" fill-opacity="0.28"/><circle cx="320" cy="96" r="32" fill="var(--warning)" fill-opacity="0.65"/><path d="M0 185 Q180 135 360 170 T640 155 L640 240 L0 240 Z" fill="var(--success)" fill-opacity="0.28"/></svg>`
+        };
+        return art[theme] || art.science;
+      }
+
+      /* =========================================================================
+       * 7. RENDERING
+       * ========================================================================= */
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('theme-icon').innerHTML = state.theme === 'dark'
+          ? `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>`
+          : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+      }
+
+      function renderNav() {
+        const nav = document.getElementById('main-nav');
+        nav.innerHTML = NAV_SECTIONS.map((s) => {
+          const suffix = s.key === 'saved' ? ` (${toBn(state.user.saved.length)})` : '';
+          return `<button type="button" data-nav="${s.key}" class="nav-tab ${state.section === s.key ? 'active' : ''}">${ASTHA_SANITIZER.escapeHtml(s.label)}${suffix}</button>`;
+        }).join('');
+        nav.querySelectorAll('button[data-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.section = btn.getAttribute('data-nav');
+            state.tagFilter = '';
+            renderAll();
+          });
+        });
+      }
+
+      function renderSidebar() {
+        const prof = state.user.profile;
+        const labels = prof.goals.map((g) => GOAL_CHOICES.find((c) => c.key === g)?.label).filter(Boolean);
+        document.getElementById('side-goal-summary').textContent = prof.challenge
+          ? `বর্তমান ফোকাস: ${prof.challenge}`
+          : `দৈনিক লক্ষ্য: ${toBn(prof.dailyMinutes)} মিনিট অর্থপূর্ণ সময়।`;
+        document.getElementById('side-goal-chips').innerHTML = labels.length
+          ? labels.map((l) => `<span class="chip chip-primary">${ASTHA_SANITIZER.escapeHtml(l)}</span>`).join('')
+          : '<span class="small muted">কোনো লক্ষ্য নির্বাচন করা হয়নি।</span>';
+
+        const mins = Math.floor(state.user.activeSeconds / 60);
+        const goalMins = prof.dailyMinutes || 15;
+        document.getElementById('mindful-time-label').textContent = `${toBn(mins)} / ${toBn(goalMins)} মিনিট`;
+        document.getElementById('mindful-fill').style.width = `${Math.min(100, Math.round((mins / goalMins) * 100))}%`;
+        document.getElementById('stat-liked').textContent = toBn(state.user.likes.length);
+        document.getElementById('stat-quiz').textContent = toBn(Object.keys(state.user.quizAnswers).length);
+        document.getElementById('stat-saved').textContent = toBn(state.user.saved.length);
+
+        const roleDesc = document.getElementById('role-desc');
+        const creatorHint = document.getElementById('creator-hint');
+        if (state.role === 'creator') {
+          roleDesc.textContent = 'ক্রিয়েটর প্রিভিউ: প্রোডাকশনে অ্যাপ্রুভাল ছাড়া পাবলিক পোস্ট করা যাবে না। এখানে ওনার প্যানেল দিয়ে ডেমো দেখুন।';
+          creatorHint.classList.remove('hidden');
+        } else {
+          roleDesc.textContent = 'সাধারণ ব্যবহারকারী: লাইক, কমেন্ট, কুইজ, পোল, লক্ষ্য নির্বাচন ও ব্যক্তিগত নোট ব্যবহার করতে পারবেন।';
+          creatorHint.classList.add('hidden');
+        }
+      }
+
+      function renderBanner() {
+        const titles = {
+          'my-feed': ['আপনার জন্য সাজানো ফিড', 'মানুষ আস্থায় আসে সময় কাটাতে—আর ধীরে ধীরে নিজের লক্ষ্য ও ভালো অভ্যাসের দিকে এগিয়ে যায়।'],
+          'জ্ঞান': ['জ্ঞান ও শেখার জগত', 'বিজ্ঞান, গণিত, প্রযুক্তি, অর্থনীতি ও মনোবিজ্ঞানের সহজ ও নির্ভরযোগ্য ব্যাখ্যা।'],
+          'জীবন ও উন্নয়ন': ['জীবন ও উন্নয়ন', 'ভালো অভ্যাস, আত্মনিয়ন্ত্রণ, সময় ব্যবস্থাপনা ও বাস্তব জীবনের কার্যকর সমাধান।'],
+          'গল্প ও অনুপ্রেরণা': ['গল্প ও অনুপ্রেরণা', 'অর্থপূর্ণ গল্প ও শিক্ষণীয় ঘটনা—যা দৃষ্টিভঙ্গি বদলে দেয়।'],
+          'বিনোদন': ['আনন্দদায়ক বিনোদন ও ধাঁধা', 'মজার তথ্য, লজিক পাজল ও ব্রেন গেম—একঘেয়েমি দূর করে মস্তিষ্ককে সচল রাখে।'],
+          'কুইজ ও চ্যালেঞ্জ': ['কুইজ, পোল ও চ্যালেঞ্জ', 'নিজেকে যাচাই করুন—সঠিক উত্তরের ব্যাখ্যাসহ ইন্টার‍্যাক্টিভ অনুশীলন।'],
+          'সংবাদ': ['জাতীয় ও আন্তর্জাতিক সংবাদ', 'যাচাইকৃত সারাংশ, প্রকাশের তারিখ, সংবাদসূত্র ও মূল লিংক।'],
+          'e-shop': ['ই-শপ (ভবিষ্যৎ পরিকল্পনা)', 'প্রয়োজনভিত্তিক বই, প্ল্যানার ও শিক্ষামূলক টুলসের জন্য আলাদা বিভাগ।'],
+          'saved': ['আপনার সংরক্ষিত তালিকা', 'পরে পড়ার বা অনুশীলনের জন্য জমিয়ে রাখা সব পোস্ট এক জায়গায়।']
+        };
+        const [h, d] = titles[state.section] || titles['my-feed'];
+        document.getElementById('banner-title').textContent = h;
+        document.getElementById('banner-desc').textContent = d;
+      }
+
+      function populateTypeFilter() {
+        const sel = document.getElementById('feed-type-filter');
+        if (sel.options.length > 1) return;
+        Object.entries(CONTENT_TYPES).forEach(([k, v]) => {
+          const opt = document.createElement('option');
+          opt.value = k; opt.textContent = v.label;
+          sel.appendChild(opt);
+        });
+      }
+
+      function renderPostBody(post) {
+        const parts = [];
+        // Image media
+        if (post.type === 'image') {
+          parts.push(`<div class="post-media">${post.image
+            ? `<img src="${ASTHA_SANITIZER.escapeHtml(post.image)}" alt="${ASTHA_SANITIZER.escapeHtml(post.title)}" loading="lazy" />`
+            : `<div class="post-art-cover">${artCover(post.artTheme || 'compute')}</div>`}</div>`);
+        }
+
+        // Video media
+        if (post.type === 'video') {
+          parts.push(`<div class="post-media">${post.video
+            ? `<video controls preload="metadata" src="${ASTHA_SANITIZER.escapeHtml(post.video)}">আপনার ব্রাউজার ভিডিও প্লে করতে পারছে না।</video>`
+            : `<div class="post-art-cover" style="position:relative;">${artCover(post.artTheme || 'solar')}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(16,20,23,0.22);"><span class="chip" style="background:var(--surface);padding:6px 14px;font-weight:600;">▶ ভিডিও প্লেয়ার (লিঙ্ক যুক্ত করলে চালু হবে)</span></div></div>`}</div>`);
+        }
+
+        // Body HTML (already sanitized)
+        parts.push(`<div class="post-body">${post.body}</div>`);
+
+        // Carousel
+        if (post.type === 'carousel' && post.slides && post.slides.length) {
+          const idx = Math.max(0, Math.min(post.slides.length - 1, state.carouselIdx[post.id] || 0));
+          const slide = post.slides[idx];
+          parts.push(`
+            <div class="carousel-box">
+              <div class="carousel-slide">
+                <span class="small muted">স্লাইড ${toBn(idx + 1)} / ${toBn(post.slides.length)}</span>
+                <h4>${ASTHA_SANITIZER.escapeHtml(slide.heading)}</h4>
+                <p>${ASTHA_SANITIZER.escapeHtml(slide.text)}</p>
+              </div>
+              <div class="carousel-controls">
+                <button type="button" class="btn btn-outline btn-sm" data-cprev="${ASTHA_SANITIZER.escapeHtml(post.id)}" ${idx === 0 ? 'disabled' : ''}>← আগের</button>
+                <div class="carousel-dots">
+                  ${post.slides.map((_, i) => `<button type="button" class="carousel-dot ${i === idx ? 'active' : ''}" data-cdot="${ASTHA_SANITIZER.escapeHtml(post.id)}:${i}" aria-label="স্লাইড ${i + 1}"></button>`).join('')}
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-cnext="${ASTHA_SANITIZER.escapeHtml(post.id)}" ${idx === post.slides.length - 1 ? 'disabled' : ''}>পরের →</button>
+              </div>
+            </div>
+          `);
+        }
+
+        // Quiz
+        if (post.type === 'quiz' && post.options && post.options.length) {
+          const chosen = state.user.quizAnswers[post.id];
+          const answered = chosen !== undefined;
+          const keys = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ'];
+          parts.push(`
+            <div class="quiz-options">
+              ${post.options.map((opt, i) => {
+                let cls = 'quiz-opt';
+                if (answered) {
+                  if (i === post.answer) cls += ' correct';
+                  else if (i === chosen && i !== post.answer) cls += ' wrong';
+                }
+                return `<button type="button" class="${cls}" data-quiz="${ASTHA_SANITIZER.escapeHtml(post.id)}:${i}">
+                  <span class="opt-key">${keys[i] || i + 1}</span>
+                  <span>${ASTHA_SANITIZER.escapeHtml(opt)}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          `);
+          if (answered) {
+            const ok = chosen === post.answer;
+            parts.push(`<div class="quiz-explain" style="border-color:${ok ? 'var(--success)' : 'var(--accent)'};">
+              <strong>${ok ? 'সঠিক উত্তর!' : 'আবার চেষ্টা করতে পারেন!'}</strong> ${ASTHA_SANITIZER.escapeHtml(post.explanation || '')}
+            </div>`);
+          }
+        }
+
+        // Poll
+        if (post.type === 'poll' && post.options && post.options.length) {
+          const voted = state.user.pollVotes[post.id];
+          const baseVotes = post.options.map((_, i) => 12 + ((i * 7 + post.id.length * 3) % 19));
+          if (voted !== undefined) baseVotes[voted] += 1;
+          const total = baseVotes.reduce((a, b) => a + b, 0);
+          parts.push(`
+            <div class="poll-options">
+              ${post.options.map((opt, i) => {
+                const pct = voted !== undefined ? Math.round((baseVotes[i] / total) * 100) : 0;
+                return `<button type="button" class="poll-opt ${voted === i ? 'voted' : ''}" data-poll="${ASTHA_SANITIZER.escapeHtml(post.id)}:${i}">
+                  <div class="poll-bar" style="width:${pct}%;"></div>
+                  <div class="poll-opt-content">
+                    <span>${ASTHA_SANITIZER.escapeHtml(opt)}</span>
+                    ${voted !== undefined ? `<span>${toBn(pct)}%</span>` : ''}
+                  </div>
+                </button>`;
+              }).join('')}
+              ${voted !== undefined ? `<p class="small muted">মোট ডেমো ভোট: ${toBn(total)}</p>` : ''}
+            </div>
+          `);
+        }
+
+        // Puzzle
+        if (post.type === 'puzzle') {
+          const showHint = Boolean(state.revealedHint[post.id]);
+          const showSol = Boolean(state.revealedSol[post.id]);
+          parts.push(`
+            <div class="reveal-box">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${post.hint ? `<button type="button" class="btn btn-outline btn-sm" data-hint="${ASTHA_SANITIZER.escapeHtml(post.id)}">${showHint ? 'ইঙ্গিত লুকান' : 'ইঙ্গিত দেখুন'}</button>` : ''}
+                ${post.solution ? `<button type="button" class="btn btn-soft btn-sm" data-sol="${ASTHA_SANITIZER.escapeHtml(post.id)}">${showSol ? 'উত্তর লুকান' : 'উত্তর দেখুন'}</button>` : ''}
+              </div>
+              ${showHint && post.hint ? `<div class="reveal-content"><strong>ইঙ্গিত:</strong> ${ASTHA_SANITIZER.escapeHtml(post.hint)}</div>` : ''}
+              ${showSol && post.solution ? `<div class="reveal-content" style="border-color:var(--success);background:var(--success-soft);"><strong>${ASTHA_SANITIZER.escapeHtml(post.solution)}</strong></div>` : ''}
+            </div>
+          `);
+        }
+
+        // Story Moral
+        if (post.moral) {
+          parts.push(`<div class="moral-box">${ASTHA_SANITIZER.escapeHtml(post.moral)}</div>`);
+        }
+
+        // Educational card takeaway
+        if (post.type === 'card' && post.explanation) {
+          parts.push(`<div class="moral-box"><strong>করণীয়:</strong> ${ASTHA_SANITIZER.escapeHtml(post.explanation)}</div>`);
+        }
+
+        // Infographic stats
+        if (post.type === 'infographic' && post.stats && post.stats.length) {
+          parts.push(`<div class="infographic-grid">${post.stats.map((st) => `
+            <div class="info-tile">
+              <strong>${ASTHA_SANITIZER.escapeHtml(st.value)}</strong>
+              <span>${ASTHA_SANITIZER.escapeHtml(st.label)}</span>
+            </div>
+          `).join('')}</div>`);
+        }
+
+        // Interactive checklist
+        if (post.type === 'interactive' && post.steps && post.steps.length) {
+          const checkedMap = state.user.stepChecks[post.id] || {};
+          parts.push(`<div class="interactive-steps">${post.steps.map((st, i) => {
+            const done = Boolean(checkedMap[i]);
+            return `<label><input type="checkbox" data-step="${ASTHA_SANITIZER.escapeHtml(post.id)}:${i}" ${done ? 'checked' : ''} /><span class="${done ? 'done' : ''}">${ASTHA_SANITIZER.escapeHtml(st)}</span></label>`;
+          }).join('')}</div>`);
+        }
+
+        // News source bar
+        if (post.type === 'news') {
+          parts.push(`<div class="news-source-bar">
+            <span><strong>সূত্র:</strong> ${ASTHA_SANITIZER.escapeHtml(post.source || 'যাচাইকৃত সূত্র')} · ${ASTHA_SANITIZER.escapeHtml(post.createdAt)}</span>
+            ${post.sourceUrl ? `<a href="${ASTHA_SANITIZER.escapeHtml(post.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="font-weight:600;">মূল সংবাদ পড়ুন ↗</a>` : ''}
+          </div>`);
+        }
+
+        return parts.join('');
+      }
+
+      function renderFeed() {
+        const feedEl = document.getElementById('feed-container');
+        const shopEl = document.getElementById('shop-container');
+        const toolbar = document.getElementById('feed-toolbar');
+        const emptyEl = document.getElementById('feed-empty');
+        const tagBar = document.getElementById('active-tag-bar');
+
+        if (state.section === 'e-shop') {
+          toolbar.classList.add('hidden');
+          feedEl.classList.add('hidden');
+          emptyEl.classList.add('hidden');
+          tagBar.classList.add('hidden');
+          shopEl.classList.remove('hidden');
+          shopEl.innerHTML = `
+            <div class="notice" style="margin-bottom:14px;">ভবিষ্যতে প্রয়োজনভিত্তিক বই, লার্নিং কিট ও প্রোডাক্টিভিটি পণ্যের জন্য এই বিভাগটি সংরক্ষিত রাখা হয়েছে। এখনো কোনো পেমেন্ট চালু নেই।</div>
+            <div class="shop-grid">
+              ${ESHOP_ROADMAP.map((p) => {
+                const wish = state.user.wishlist.includes(p.id);
+                return `<div class="shop-card">
+                  <div>
+                    <span class="chip chip-primary">${ASTHA_SANITIZER.escapeHtml(p.tag)}</span>
+                    <h3 style="margin:10px 0 6px;font-size:16.5px;">${ASTHA_SANITIZER.escapeHtml(p.title)}</h3>
+                    <p class="small muted">${ASTHA_SANITIZER.escapeHtml(p.desc)}</p>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <span class="shop-price">${ASTHA_SANITIZER.escapeHtml(p.price)}</span>
+                    <button type="button" class="btn ${wish ? 'btn-soft' : 'btn-outline'} btn-sm" data-wish="${p.id}">${wish ? 'আগ্রহী ✓' : 'আগ্রহী'}</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>`;
+          return;
+        }
+
+        toolbar.classList.remove('hidden');
+        shopEl.classList.add('hidden');
+        feedEl.classList.remove('hidden');
+
+        if (state.tagFilter) {
+          tagBar.classList.remove('hidden');
+          tagBar.style.display = 'flex';
+          document.getElementById('active-tag-label').textContent = '#' + state.tagFilter;
+        } else {
+          tagBar.classList.add('hidden');
+        }
+
+        const q = state.search.trim().toLowerCase();
+        let list = state.contents.filter((p) => p.status === 'published');
+
+        if (state.section === 'saved') {
+          list = list.filter((p) => state.user.saved.includes(p.id));
+        } else if (state.section !== 'my-feed') {
+          list = list.filter((p) => p.category === state.section);
+        }
+
+        if (state.typeFilter !== 'all') list = list.filter((p) => p.type === state.typeFilter);
+        if (state.tagFilter) list = list.filter((p) => (p.tags || []).includes(state.tagFilter));
+        if (q) {
+          list = list.filter((p) => `${p.id} ${p.title} ${ASTHA_SANITIZER.plainText(p.body)} ${(p.tags || []).join(' ')} ${p.category}`.toLowerCase().includes(q));
+        }
+
+        // Personalization ranking in My Feed
+        if (state.section === 'my-feed') {
+          list = [...list].sort((a, b) => {
+            const sa = PersonalizationAdapter.scorePost(a, state.user.profile);
+            const sb = PersonalizationAdapter.scorePost(b, state.user.profile);
+            if (sb !== sa) return sb - sa;
+            return (a.order || 999) - (b.order || 999);
+          });
+        } else {
+          list = [...list].sort((a, b) => (a.order || 999) - (b.order || 999));
+        }
+
+        document.getElementById('feed-count').textContent = `${toBn(list.length)}টি পোস্ট`;
+
+        if (!list.length) {
+          feedEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        feedEl.innerHTML = list.map((post) => {
+          const tMeta = CONTENT_TYPES[post.type] || CONTENT_TYPES.text;
+          const liked = state.user.likes.includes(post.id);
+          const saved = state.user.saved.includes(post.id);
+          const comments = state.user.comments[post.id] || [];
+          const hasNote = Boolean((state.user.notes[post.id] || '').trim());
+          const drawer = state.openDrawer[post.id] || null;
+          const relScore = state.section === 'my-feed' ? PersonalizationAdapter.scorePost(post, state.user.profile) : 0;
+
+          return `
+            <article class="post-card type-${ASTHA_SANITIZER.escapeHtml(post.type)}" id="post-${ASTHA_SANITIZER.escapeHtml(post.id)}">
+              <div class="post-head">
+                <div class="post-badges">
+                  <span class="chip ${tMeta.badge}">${ASTHA_SANITIZER.escapeHtml(tMeta.label)}</span>
+                  <span class="chip">${ASTHA_SANITIZER.escapeHtml(post.category)}</span>
+                  ${relScore >= 3 ? `<span class="chip chip-success">লক্ষ্যের সাথে মিল</span>` : ''}
+                </div>
+                <span class="post-id-meta">${ASTHA_SANITIZER.escapeHtml(post.id)} · ${ASTHA_SANITIZER.escapeHtml(post.createdAt)}</span>
+              </div>
+
+              <h3 class="post-title">${ASTHA_SANITIZER.escapeHtml(post.title)}</h3>
+              ${renderPostBody(post)}
+
+              ${(post.tags && post.tags.length) ? `
+                <div class="post-tags">
+                  ${post.tags.map((tag) => `<button type="button" class="tag-btn" data-tag="${ASTHA_SANITIZER.escapeHtml(tag)}">#${ASTHA_SANITIZER.escapeHtml(tag)}</button>`).join('')}
+                </div>` : ''}
+
+              <div class="post-actions">
+                <div class="action-group">
+                  <button type="button" class="act-btn ${liked ? 'active' : ''}" data-like="${ASTHA_SANITIZER.escapeHtml(post.id)}">
+                    <svg viewBox="0 0 24 24" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    <span>${liked ? 'পছন্দ করেছেন' : 'পছন্দ'}</span>
+                  </button>
+                  <button type="button" class="act-btn ${drawer === 'comments' ? 'active' : ''}" data-drawer="${ASTHA_SANITIZER.escapeHtml(post.id)}:comments">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <span>মতামত (${toBn(comments.length)})</span>
+                  </button>
+                  <button type="button" class="act-btn" data-share="${ASTHA_SANITIZER.escapeHtml(post.id)}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                    <span>শেয়ার</span>
+                  </button>
+                </div>
+                <div class="action-group">
+                  <button type="button" class="act-btn ${drawer === 'notes' || hasNote ? 'active' : ''}" data-drawer="${ASTHA_SANITIZER.escapeHtml(post.id)}:notes">
+                    <span>${hasNote ? 'নোট আছে' : 'ব্যক্তিগত নোট'}</span>
+                  </button>
+                  <button type="button" class="act-btn ${saved ? 'active' : ''}" data-save="${ASTHA_SANITIZER.escapeHtml(post.id)}">
+                    <svg viewBox="0 0 24 24" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                    <span>${saved ? 'সংরক্ষিত' : 'সেভ'}</span>
+                  </button>
+                </div>
+              </div>
+
+              ${drawer === 'comments' ? `
+                <div class="post-drawer">
+                  ${comments.length ? comments.map((cm) => `<div class="comment-item"><div class="comment-meta">${ASTHA_SANITIZER.escapeHtml(cm.author)} · ${ASTHA_SANITIZER.escapeHtml(cm.date)}</div><div>${ASTHA_SANITIZER.escapeHtml(cm.text)}</div></div>`).join('') : '<p class="small muted">এখনো কোনো মতামত নেই—প্রথম মতামতটি আপনি দিন।</p>'}
+                  <form class="inline-form" data-comment-form="${ASTHA_SANITIZER.escapeHtml(post.id)}">
+                    <input type="text" class="field-input" required placeholder="আপনার গঠনমূলক মতামত লিখুন..." />
+                    <button type="submit" class="btn btn-primary btn-sm">পোস্ট</button>
+                  </form>
+                </div>` : ''}
+
+              ${drawer === 'notes' ? `
+                <div class="post-drawer">
+                  <label class="small" style="font-weight:600;">আপনার ব্যক্তিগত নোট (শুধু আপনার ব্রাউজারে থাকবে)</label>
+                  <textarea rows="2" class="field-textarea" data-note-input="${ASTHA_SANITIZER.escapeHtml(post.id)}" placeholder="এই পোস্ট থেকে কী শিখলেন বা কী করবেন?">${ASTHA_SANITIZER.escapeHtml(state.user.notes[post.id] || '')}</textarea>
+                </div>` : ''}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        applyTheme();
+        populateTypeFilter();
+        renderNav();
+        renderSidebar();
+        renderBanner();
+        renderFeed();
+      }
+
+      /* =========================================================================
+       * 8. OWNER PANEL RENDERING
+       * ========================================================================= */
+      function populateOwnerSelects() {
+        const typeSel = document.getElementById('ed-type');
+        const catSel = document.getElementById('ed-category');
+        const filterCat = document.getElementById('owner-cat-filter');
+        if (!typeSel.options.length) {
+          Object.entries(CONTENT_TYPES).forEach(([k, v]) => {
+            const o = document.createElement('option'); o.value = k; o.textContent = `${v.label} (${k})`; typeSel.appendChild(o);
+          });
+        }
+        if (!catSel.options.length) {
+          CATEGORIES.forEach((c) => {
+            const o = document.createElement('option'); o.value = c; o.textContent = c; catSel.appendChild(o);
+            const f = document.createElement('option'); f.value = c; f.textContent = c; filterCat.appendChild(f);
+          });
+        }
+        document.getElementById('spec-code-block').textContent = AI_PACKAGE_SPEC;
+      }
+
+      function switchOwnerTab(tabKey) {
+        state.ownerTab = tabKey;
+        document.querySelectorAll('#owner-tabs button').forEach((b) => b.classList.toggle('active', b.getAttribute('data-otab') === tabKey));
+        document.querySelectorAll('.otab-pane').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('otab-' + tabKey).classList.remove('hidden');
+        if (tabKey === 'manage') renderOwnerManage();
+        if (tabKey === 'stats') renderOwnerStats();
+        if (tabKey === 'editor' && !state.editingId) resetEditorForm();
+      }
+
+      function renderOwnerManage() {
+        const q = document.getElementById('owner-search-input').value.trim().toLowerCase();
+        const cat = document.getElementById('owner-cat-filter').value;
+        const st = document.getElementById('owner-status-filter').value;
+        const list = state.contents.filter((c) => {
+          if (cat !== 'all' && c.category !== cat) return false;
+          if (st !== 'all' && c.status !== st) return false;
+          if (q && !`${c.id} ${c.title} ${(c.tags || []).join(' ')}`.toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => (a.order || 999) - (b.order || 999));
+
+        const tbody = document.getElementById('owner-manage-tbody');
+        tbody.innerHTML = list.length ? list.map((c) => `
+          <tr>
+            <td><code>${ASTHA_SANITIZER.escapeHtml(c.id)}</code></td>
+            <td style="min-width:200px;"><strong>${ASTHA_SANITIZER.escapeHtml(c.title)}</strong></td>
+            <td>${ASTHA_SANITIZER.escapeHtml(c.category)}</td>
+            <td>${ASTHA_SANITIZER.escapeHtml(CONTENT_TYPES[c.type]?.label || c.type)}</td>
+            <td><span class="chip ${c.status === 'published' ? 'chip-success' : 'chip-warning'}">${c.status === 'published' ? 'প্রকাশিত' : 'খসড়া'}</span></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-outline btn-sm" data-oedit="${ASTHA_SANITIZER.escapeHtml(c.id)}">এডিট</button>
+              <button type="button" class="btn btn-soft btn-sm" data-otoggle="${ASTHA_SANITIZER.escapeHtml(c.id)}">${c.status === 'published' ? 'আনপাবলিশ' : 'পাবলিশ'}</button>
+              <button type="button" class="btn btn-danger btn-sm" data-odel="${ASTHA_SANITIZER.escapeHtml(c.id)}">মুছুন</button>
+            </td>
+          </tr>
+        `).join('') : `<tr><td colspan="6" style="text-align:center;" class="muted">কোনো কনটেন্ট পাওয়া যায়নি।</td></tr>`;
+      }
+
+      function renderOwnerStats() {
+        const total = state.contents.length;
+        const pub = state.contents.filter((c) => c.status === 'published').length;
+        const draft = total - pub;
+        const totalComments = Object.values(state.user.comments).reduce((sum, arr) => sum + arr.length, 0);
+        document.getElementById('owner-stats-grid').innerHTML = `
+          <div class="stat-box"><strong>${toBn(total)}</strong><span>মোট কনটেন্ট</span></div>
+          <div class="stat-box"><strong>${toBn(pub)}</strong><span>প্রকাশিত</span></div>
+          <div class="stat-box"><strong>${toBn(draft)}</strong><span>খসড়া / অপ্রকাশিত</span></div>
+          <div class="stat-box"><strong>${toBn(state.user.likes.length)}</strong><span>মোট লাইক (ডেমো)</span></div>
+          <div class="stat-box"><strong>${toBn(totalComments)}</strong><span>মোট মতামত (ডেমো)</span></div>
+          <div class="stat-box"><strong>${toBn(Object.keys(state.user.quizAnswers).length)}</strong><span>কুইজ অংশগ্রহণ</span></div>
+        `;
+        const byCat = {};
+        state.contents.forEach((c) => { byCat[c.category] = (byCat[c.category] || 0) + 1; });
+        document.getElementById('owner-cat-breakdown').innerHTML = Object.entries(byCat)
+          .map(([k, v]) => `<span class="chip chip-primary">${ASTHA_SANITIZER.escapeHtml(k)}: ${toBn(v)}টি</span>`).join('');
+      }
+
+      function resetEditorForm() {
+        state.editingId = null;
+        document.getElementById('ed-id').value = generateNextId();
+        document.getElementById('ed-type').value = 'card';
+        document.getElementById('ed-category').value = 'জ্ঞান';
+        document.getElementById('ed-title').value = '';
+        document.getElementById('ed-body').value = '';
+        document.getElementById('ed-tags').value = '';
+        document.getElementById('ed-status').value = 'published';
+        document.getElementById('ed-order').value = state.contents.length + 1;
+        document.getElementById('ed-image').value = '';
+        document.getElementById('ed-video').value = '';
+        document.getElementById('ed-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('ed-source').value = '';
+        document.getElementById('ed-source-url').value = '';
+        document.getElementById('ed-options').value = '';
+        document.getElementById('ed-answer').value = '0';
+        document.getElementById('ed-explanation').value = '';
+      }
+
+      function loadIntoEditor(id) {
+        const c = state.contents.find((x) => x.id === id);
+        if (!c) return;
+        state.editingId = id;
+        document.getElementById('ed-id').value = c.id;
+        document.getElementById('ed-type').value = c.type;
+        document.getElementById('ed-category').value = c.category;
+        document.getElementById('ed-title').value = c.title;
+        document.getElementById('ed-body').value = ASTHA_SANITIZER.plainText(c.body);
+        document.getElementById('ed-tags').value = (c.tags || []).join(', ');
+        document.getElementById('ed-status').value = c.status;
+        document.getElementById('ed-order').value = c.order || 1;
+        document.getElementById('ed-image').value = c.image || '';
+        document.getElementById('ed-video').value = c.video || '';
+        document.getElementById('ed-date').value = c.createdAt || '';
+        document.getElementById('ed-source').value = c.source || '';
+        document.getElementById('ed-source-url').value = c.sourceUrl || '';
+        document.getElementById('ed-options').value = (c.options || []).join('\n');
+        document.getElementById('ed-answer').value = c.answer !== undefined ? c.answer : 0;
+        document.getElementById('ed-explanation').value = c.explanation || c.moral || c.solution || '';
+        switchOwnerTab('editor');
+      }
+
+      function runImportPreview(rawText) {
+        const res = ASTHA_PARSER.parseInput(rawText);
+        const msg = document.getElementById('import-status-msg');
+        const wrap = document.getElementById('import-preview-wrap');
+        const confirmBtn = document.getElementById('confirm-import-btn');
+        const banner = document.getElementById('import-summary-banner');
+        const tbody = document.getElementById('import-preview-tbody');
+
+        if (res.error) {
+          state.stagedImport = null;
+          wrap.classList.add('hidden');
+          confirmBtn.classList.add('hidden');
+          msg.style.color = 'var(--danger)';
+          msg.textContent = res.error;
+          return;
+        }
+
+        state.stagedImport = res.rows;
+        const newCount = res.rows.filter((r) => r.valid && r.action === 'new').length;
+        const updCount = res.rows.filter((r) => r.valid && r.action === 'update').length;
+        const errCount = res.rows.filter((r) => !r.valid).length;
+
+        msg.style.color = 'var(--success)';
+        msg.textContent = `শনাক্ত ফরম্যাট: ${res.format}`;
+        banner.className = `notice ${errCount ? 'notice-warn' : 'notice-ok'}`;
+        banner.innerHTML = `মোট শনাক্ত: <strong>${toBn(res.rows.length)}টি</strong> · নতুন যোগ হবে: <strong>${toBn(newCount)}টি</strong> · একই ID আপডেট হবে: <strong>${toBn(updCount)}টি</strong>${errCount ? ` · বাদ পড়বে (ডুপ্লিকেট/ত্রুটিপূর্ণ): <strong>${toBn(errCount)}টি</strong>` : ''}`;
+
+        tbody.innerHTML = res.rows.map((r) => {
+          if (!r.valid) {
+            return `<tr><td><code>${ASTHA_SANITIZER.escapeHtml(r.rawId || r.item?.id || '-')}</code></td><td><span class="chip chip-danger">বাদ</span></td><td colspan="3">${ASTHA_SANITIZER.escapeHtml(r.reason)}</td></tr>`;
+          }
+          const badge = r.action === 'update'
+            ? '<span class="chip chip-warning">আপডেট (একই ID)</span>'
+            : '<span class="chip chip-success">নতুন পোস্ট</span>';
+          return `<tr>
+            <td><code>${ASTHA_SANITIZER.escapeHtml(r.item.id)}</code></td>
+            <td>${badge}</td>
+            <td>${ASTHA_SANITIZER.escapeHtml(CONTENT_TYPES[r.item.type]?.label || r.item.type)}</td>
+            <td>${ASTHA_SANITIZER.escapeHtml(r.item.category)}</td>
+            <td>${ASTHA_SANITIZER.escapeHtml(r.item.title)}</td>
+          </tr>`;
+        }).join('');
+
+        wrap.classList.remove('hidden');
+        confirmBtn.classList.toggle('hidden', newCount + updCount === 0);
+      }
+
+      function commitStagedImport() {
+        if (!state.stagedImport) return;
+        const validRows = state.stagedImport.filter((r) => r.valid);
+        if (!validRows.length) return;
+
+        // Atomic clone so failed state never corrupts existing contents
+        const nextList = [...state.contents];
+        let added = 0, updated = 0;
+        validRows.forEach((r) => {
+          const idx = nextList.findIndex((c) => c.id === r.item.id);
+          if (idx >= 0) {
+            nextList[idx] = { ...nextList[idx], ...r.item };
+            updated++;
+          } else {
+            nextList.unshift(r.item);
+            added++;
+          }
+        });
+        state.contents = nextList;
+        persistContents();
+        state.stagedImport = null;
+        document.getElementById('import-preview-wrap').classList.add('hidden');
+        document.getElementById('confirm-import-btn').classList.add('hidden');
+        document.getElementById('import-status-msg').textContent = '';
+        renderAll();
+        showToast(`সফল! ${toBn(added)}টি নতুন যোগ ও ${toBn(updated)}টি আপডেট হয়েছে।`);
+      }
+
+      /* =========================================================================
+       * 9. EVENT LISTENERS
+       * ========================================================================= */
+      document.getElementById('brand-home-btn').addEventListener('click', () => {
+        state.section = 'my-feed'; state.search = ''; state.tagFilter = ''; state.typeFilter = 'all';
+        document.getElementById('feed-search').value = '';
+        document.getElementById('feed-type-filter').value = 'all';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderAll();
+      });
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        StorageAdapter.set(ASTHA_CONFIG.storageKeys.theme, state.theme);
+        applyTheme();
+      });
+
+      document.getElementById('feed-search').addEventListener('input', (e) => { state.search = e.target.value; renderFeed(); });
+      document.getElementById('feed-type-filter').addEventListener('change', (e) => { state.typeFilter = e.target.value; renderFeed(); });
+      document.getElementById('clear-tag-btn').addEventListener('click', () => { state.tagFilter = ''; renderFeed(); });
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        state.search = ''; state.typeFilter = 'all'; state.tagFilter = ''; state.section = 'my-feed';
+        document.getElementById('feed-search').value = '';
+        document.getElementById('feed-type-filter').value = 'all';
+        renderAll();
+      });
+
+      document.getElementById('demo-role-select').addEventListener('change', (e) => {
+        state.role = e.target.value; renderSidebar();
+      });
+
+      // Delegated Feed interactions
+      document.getElementById('feed-container').addEventListener('click', (e) => {
+        const tagBtn = e.target.closest('[data-tag]');
+        if (tagBtn) { state.tagFilter = tagBtn.getAttribute('data-tag'); renderFeed(); return; }
+
+        const likeBtn = e.target.closest('[data-like]');
+        if (likeBtn) {
+          const id = likeBtn.getAttribute('data-like');
+          const i = state.user.likes.indexOf(id);
+          if (i >= 0) state.user.likes.splice(i, 1); else state.user.likes.push(id);
+          persistUser(); renderSidebar(); renderFeed(); return;
+        }
+
+        const saveBtn = e.target.closest('[data-save]');
+        if (saveBtn) {
+          const id = saveBtn.getAttribute('data-save');
+          const i = state.user.saved.indexOf(id);
+          if (i >= 0) { state.user.saved.splice(i, 1); showToast('সংরক্ষিত তালিকা থেকে সরানো হয়েছে।'); }
+          else { state.user.saved.unshift(id); showToast('সংরক্ষিত তালিকায় যুক্ত হয়েছে।'); }
+          persistUser(); renderNav(); renderSidebar(); renderFeed(); return;
+        }
+
+        const shareBtn = e.target.closest('[data-share]');
+        if (shareBtn) {
+          const post = state.contents.find((c) => c.id === shareBtn.getAttribute('data-share'));
+          if (post) {
+            const shareText = `${post.title}\n${ASTHA_SANITIZER.plainText(post.body).slice(0, 140)}...\n— আস্থা (ASTHA)`;
+            if (navigator.clipboard) navigator.clipboard.writeText(shareText).catch(() => {});
+            showToast('শেয়ার করার জন্য লেখা কপি হয়েছে!');
+          }
+          return;
+        }
+
+        const drawerBtn = e.target.closest('[data-drawer]');
+        if (drawerBtn) {
+          const [id, mode] = drawerBtn.getAttribute('data-drawer').split(':');
+          state.openDrawer[id] = state.openDrawer[id] === mode ? null : mode;
+          renderFeed(); return;
+        }
+
+        const quizBtn = e.target.closest('[data-quiz]');
+        if (quizBtn) {
+          const [id, idx] = quizBtn.getAttribute('data-quiz').split(':');
+          state.user.quizAnswers[id] = Number(idx);
+          persistUser(); renderSidebar(); renderFeed(); return;
+        }
+
+        const pollBtn = e.target.closest('[data-poll]');
+        if (pollBtn) {
+          const [id, idx] = pollBtn.getAttribute('data-poll').split(':');
+          state.user.pollVotes[id] = Number(idx);
+          persistUser(); renderFeed(); return;
+        }
+
+        const cprev = e.target.closest('[data-cprev]');
+        if (cprev) { const id = cprev.getAttribute('data-cprev'); state.carouselIdx[id] = Math.max(0, (state.carouselIdx[id] || 0) - 1); renderFeed(); return; }
+        const cnext = e.target.closest('[data-cnext]');
+        if (cnext) { const id = cnext.getAttribute('data-cnext'); state.carouselIdx[id] = (state.carouselIdx[id] || 0) + 1; renderFeed(); return; }
+        const cdot = e.target.closest('[data-cdot]');
+        if (cdot) { const [id, i] = cdot.getAttribute('data-cdot').split(':'); state.carouselIdx[id] = Number(i); renderFeed(); return; }
+
+        const hintBtn = e.target.closest('[data-hint]');
+        if (hintBtn) { const id = hintBtn.getAttribute('data-hint'); state.revealedHint[id] = !state.revealedHint[id]; renderFeed(); return; }
+        const solBtn = e.target.closest('[data-sol]');
+        if (solBtn) { const id = solBtn.getAttribute('data-sol'); state.revealedSol[id] = !state.revealedSol[id]; renderFeed(); return; }
+      });
+
+      document.getElementById('feed-container').addEventListener('change', (e) => {
+        const chk = e.target.closest('[data-step]');
+        if (chk) {
+          const [id, i] = chk.getAttribute('data-step').split(':');
+          if (!state.user.stepChecks[id]) state.user.stepChecks[id] = {};
+          state.user.stepChecks[id][i] = chk.checked;
+          persistUser(); renderFeed();
+        }
+      });
+
+      document.getElementById('feed-container').addEventListener('submit', (e) => {
+        const form = e.target.closest('[data-comment-form]');
+        if (!form) return;
+        e.preventDefault();
+        const id = form.getAttribute('data-comment-form');
+        const inp = form.querySelector('input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        if (!state.user.comments[id]) state.user.comments[id] = [];
+        state.user.comments[id].push({
+          author: state.role === 'creator' ? 'ক্রিয়েটর (ডেমো)' : 'আপনি (ডেমো)',
+          date: new Date().toLocaleDateString('bn-BD'),
+          text: txt
+        });
+        persistUser(); renderFeed(); showToast('মতামত যুক্ত হয়েছে।');
+      });
+
+      document.getElementById('feed-container').addEventListener('input', (e) => {
+        const ta = e.target.closest('[data-note-input]');
+        if (ta) {
+          state.user.notes[ta.getAttribute('data-note-input')] = ta.value;
+          persistUser();
+        }
+      });
+
+      document.getElementById('shop-container').addEventListener('click', (e) => {
+        const w = e.target.closest('[data-wish]');
+        if (w) {
+          const id = w.getAttribute('data-wish');
+          const i = state.user.wishlist.indexOf(id);
+          if (i >= 0) state.user.wishlist.splice(i, 1); else state.user.wishlist.push(id);
+          persistUser(); renderFeed(); showToast('আপনার আগ্রহ সংরক্ষিত হয়েছে।');
+        }
+      });
+
+      // Goal Modal
+      let tempGoals = [];
+      function openGoalModal() {
+        tempGoals = [...state.user.profile.goals];
+        const wrap = document.getElementById('goal-options');
+        wrap.innerHTML = GOAL_CHOICES.map((g) => `<button type="button" class="pick-btn ${tempGoals.includes(g.key) ? 'selected' : ''}" data-gkey="${g.key}">${ASTHA_SANITIZER.escapeHtml(g.label)}</button>`).join('');
+        wrap.querySelectorAll('button').forEach((b) => {
+          b.addEventListener('click', () => {
+            const k = b.getAttribute('data-gkey');
+            const i = tempGoals.indexOf(k);
+            if (i >= 0) tempGoals.splice(i, 1); else tempGoals.push(k);
+            b.classList.toggle('selected');
+          });
+        });
+        document.getElementById('goal-challenge-input').value = state.user.profile.challenge || '';
+        document.getElementById('goal-time-select').value = String(state.user.profile.dailyMinutes || 15);
+        document.getElementById('goal-stage-select').value = state.user.profile.stage || 'student';
+        document.getElementById('goal-modal').classList.remove('hidden');
+      }
+      function closeGoalModal() { document.getElementById('goal-modal').classList.add('hidden'); }
+      document.getElementById('open-goal-btn').addEventListener('click', openGoalModal);
+      document.getElementById('side-edit-goal-btn').addEventListener('click', openGoalModal);
+      document.getElementById('banner-goal-btn').addEventListener('click', openGoalModal);
+      document.getElementById('goal-close-btn').addEventListener('click', closeGoalModal);
+      document.getElementById('goal-cancel-btn').addEventListener('click', closeGoalModal);
+      document.getElementById('goal-save-btn').addEventListener('click', () => {
+        state.user.profile = {
+          goals: tempGoals.length ? tempGoals : ['knowledge'],
+          challenge: document.getElementById('goal-challenge-input').value.trim(),
+          dailyMinutes: Number(document.getElementById('goal-time-select').value),
+          stage: document.getElementById('goal-stage-select').value
+        };
+        persistUser(); closeGoalModal(); state.section = 'my-feed'; renderAll();
+        showToast('আপনার লক্ষ্য অনুযায়ী ফিড সাজানো হয়েছে!');
+      });
+
+      // Owner Gate & Panel
+      function openOwnerFlow() {
+        if (AuthAdapter.sessionUnlocked) {
+          populateOwnerSelects();
+          document.getElementById('owner-modal').classList.remove('hidden');
+          switchOwnerTab(state.ownerTab);
+        } else {
+          document.getElementById('owner-pin-error').classList.add('hidden');
+          document.getElementById('owner-pin-input').value = '';
+          document.getElementById('owner-pin-modal').classList.remove('hidden');
+          document.getElementById('owner-pin-input').focus();
+        }
+      }
+      document.getElementById('open-owner-btn').addEventListener('click', openOwnerFlow);
+      document.getElementById('banner-owner-btn').addEventListener('click', openOwnerFlow);
+      document.getElementById('creator-open-owner-btn').addEventListener('click', openOwnerFlow);
+      document.getElementById('pin-close-btn').addEventListener('click', () => document.getElementById('owner-pin-modal').classList.add('hidden'));
+      document.getElementById('pin-cancel-btn').addEventListener('click', () => document.getElementById('owner-pin-modal').classList.add('hidden'));
+      document.getElementById('pin-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pin = document.getElementById('owner-pin-input').value;
+        if (await AuthAdapter.verifyOwnerPin(pin)) {
+          AuthAdapter.sessionUnlocked = true;
+          document.getElementById('owner-pin-modal').classList.add('hidden');
+          openOwnerFlow();
+        } else {
+          const err = document.getElementById('owner-pin-error');
+          err.textContent = 'ভুল পাসকি! ডিফল্ট পাসকি: astha2026';
+          err.classList.remove('hidden');
+        }
+      });
+      document.getElementById('owner-close-btn').addEventListener('click', () => document.getElementById('owner-modal').classList.add('hidden'));
+      document.getElementById('owner-logout-btn').addEventListener('click', () => {
+        AuthAdapter.sessionUnlocked = false;
+        document.getElementById('owner-modal').classList.add('hidden');
+        showToast('ওনার প্যানেল লক করা হয়েছে।');
+      });
+
+      document.querySelectorAll('#owner-tabs button').forEach((btn) => {
+        btn.addEventListener('click', () => switchOwnerTab(btn.getAttribute('data-otab')));
+      });
+
+      // Import actions
+      document.getElementById('html-file-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { document.getElementById('paste-import-area').value = reader.result; runImportPreview(reader.result); };
+        reader.readAsText(file, 'utf-8');
+      });
+      document.getElementById('json-file-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { document.getElementById('paste-import-area').value = reader.result; runImportPreview(reader.result); };
+        reader.readAsText(file, 'utf-8');
+      });
+      document.getElementById('load-sample-html-btn').addEventListener('click', () => {
+        document.getElementById('paste-import-area').value = SAMPLE_HTML_PACKAGE;
+        runImportPreview(SAMPLE_HTML_PACKAGE);
+      });
+      document.getElementById('load-sample-json-btn').addEventListener('click', () => {
+        const jsonSample = JSON.stringify({
+          format: 'astha-content-v1',
+          contents: [
+            { id: 'ASTHA-0201', type: 'puzzle', category: 'বিনোদন', title: 'নতুন ধাঁধা: কোন মাসে ২৮ দিন থাকে?', body: 'চটজলদি ভাবুন!', hint: 'ফাঁদে পা দেবেন না!', solution: 'উত্তর: সব ১২টি মাসেই কমপক্ষে ২৮ দিন থাকে!', tags: ['ধাঁধা', 'মজার তথ্য'], createdAt: '2026-12-29', status: 'published' }
+          ]
+        }, null, 2);
+        document.getElementById('paste-import-area').value = jsonSample;
+        runImportPreview(jsonSample);
+      });
+      document.getElementById('clear-paste-btn').addEventListener('click', () => {
+        document.getElementById('paste-import-area').value = '';
+        document.getElementById('import-preview-wrap').classList.add('hidden');
+        document.getElementById('confirm-import-btn').classList.add('hidden');
+        document.getElementById('import-status-msg').textContent = '';
+        state.stagedImport = null;
+      });
+      document.getElementById('preview-import-btn').addEventListener('click', () => runImportPreview(document.getElementById('paste-import-area').value));
+      document.getElementById('confirm-import-btn').addEventListener('click', commitStagedImport);
+
+      // Owner Manage filter & actions
+      document.getElementById('owner-search-input').addEventListener('input', renderOwnerManage);
+      document.getElementById('owner-cat-filter').addEventListener('change', renderOwnerManage);
+      document.getElementById('owner-status-filter').addEventListener('change', renderOwnerManage);
+      document.getElementById('owner-manage-tbody').addEventListener('click', (e) => {
+        const eb = e.target.closest('[data-oedit]');
+        if (eb) { loadIntoEditor(eb.getAttribute('data-oedit')); return; }
+        const tb = e.target.closest('[data-otoggle]');
+        if (tb) {
+          const item = state.contents.find((c) => c.id === tb.getAttribute('data-otoggle'));
+          if (item) {
+            item.status = item.status === 'published' ? 'draft' : 'published';
+            persistContents(); renderOwnerManage(); renderAll();
+            showToast(item.status === 'published' ? 'প্রকাশিত হয়েছে।' : 'আনপাবলিশ করা হয়েছে।');
+          }
+          return;
+        }
+        const db = e.target.closest('[data-odel]');
+        if (db) {
+          const id = db.getAttribute('data-odel');
+          if (window.confirm(`আপনি কি নিশ্চিতভাবে "${id}" কনটেন্টটি মুছতে চান?`)) {
+            state.contents = state.contents.filter((c) => c.id !== id);
+            persistContents(); renderOwnerManage(); renderAll();
+            showToast('কনটেন্ট মুছে ফেলা হয়েছে।');
+          }
+        }
+      });
+
+      // Editor submit
+      document.getElementById('ed-reset-btn').addEventListener('click', resetEditorForm);
+      document.getElementById('editor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = document.getElementById('ed-type').value;
+        const expl = document.getElementById('ed-explanation').value.trim();
+        const item = normalizeItem({
+          id: document.getElementById('ed-id').value.trim(),
+          type,
+          category: document.getElementById('ed-category').value,
+          title: document.getElementById('ed-title').value.trim(),
+          body: document.getElementById('ed-body').value.trim().split(/\n+/).map((p) => `<p>${ASTHA_SANITIZER.escapeHtml(p)}</p>`).join(''),
+          tags: document.getElementById('ed-tags').value,
+          status: document.getElementById('ed-status').value,
+          order: Number(document.getElementById('ed-order').value) || 1,
+          image: document.getElementById('ed-image').value.trim(),
+          video: document.getElementById('ed-video').value.trim(),
+          createdAt: document.getElementById('ed-date').value || new Date().toISOString().slice(0, 10),
+          source: document.getElementById('ed-source').value.trim(),
+          sourceUrl: document.getElementById('ed-source-url').value.trim(),
+          options: document.getElementById('ed-options').value.split('\n').map((x) => x.trim()).filter(Boolean),
+          answer: Number(document.getElementById('ed-answer').value) || 0,
+          explanation: expl,
+          moral: type === 'story' ? expl : '',
+          solution: type === 'puzzle' ? expl : ''
+        }, state.contents.length + 1);
+        if (!item) return;
+
+        const idx = state.contents.findIndex((c) => c.id === item.id);
+        if (idx >= 0) { state.contents[idx] = { ...state.contents[idx], ...item }; showToast(`${item.id} আপডেট হয়েছে!`); }
+        else { state.contents.unshift(item); showToast(`${item.id} নতুন পোস্ট হিসেবে যুক্ত হয়েছে!`); }
+        persistContents(); renderAll(); switchOwnerTab('manage');
+      });
+
+      // Exports & Settings
+      function downloadFile(name, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const payload = { format: 'astha-content-v1', exportedAt: new Date().toISOString(), contents: state.contents };
+        downloadFile('astha-backup.json', JSON.stringify(payload, null, 2), 'application/json');
+        showToast('JSON ব্যাকআপ ডাউনলোড হয়েছে!');
+      });
+      document.getElementById('export-html-btn').addEventListener('click', () => {
+        const safeJson = JSON.stringify({ format: 'astha-content-v1', contents: state.contents }, null, 2).replace(/<\/script/gi, '<\\/script');
+        const htmlPkg = `<!DOCTYPE html>\n<html lang="bn">\n<head><meta charset="UTF-8"><title>Astha Content Backup</title></head>\n<body>\n<script type="application/json" id="astha-content-data">\n${safeJson}\n<\/script>\n</body>\n</html>`;
+        downloadFile('astha-content-package.html', htmlPkg, 'text/html');
+        showToast('HTML প্যাকেজ ব্যাকআপ ডাউনলোড হয়েছে!');
+      });
+      document.getElementById('save-pin-btn').addEventListener('click', async () => {
+        const np = document.getElementById('new-pin-input').value.trim();
+        if (np.length < 4) { showToast('কমপক্ষে ৪ অক্ষরের পাসকি দিন।'); return; }
+        await AuthAdapter.updateOwnerPin(np);
+        document.getElementById('new-pin-input').value = '';
+        showToast('নতুন ওনার পাসকি সংরক্ষিত হয়েছে।');
+      });
+      document.getElementById('reset-demo-data-btn').addEventListener('click', () => {
+        if (!window.confirm('সব কনটেন্ট ডিফল্ট ৩২টি ডেমো পোস্টে রিসেট করতে চান?')) return;
+        state.contents = [...SEED_CONTENTS];
+        persistContents(); renderOwnerStats(); renderAll();
+        showToast('ডিফল্ট ডেমো ডেটা ফিরিয়ে আনা হয়েছে।');
+      });
+      document.getElementById('copy-ai-prompt-btn').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(AI_PACKAGE_SPEC).catch(() => {});
+        showToast('AI Prompt কপি হয়েছে!');
+      });
+
+      // Mindful time tracker (only counts while tab is visible)
+      setInterval(() => {
+        if (!document.hidden) {
+          state.user.activeSeconds += 5;
+          persistUser();
+          const mins = Math.floor(state.user.activeSeconds / 60);
+          const goalMins = state.user.profile.dailyMinutes || 15;
+          document.getElementById('mindful-time-label').textContent = `${toBn(mins)} / ${toBn(goalMins)} মিনিট`;
+          document.getElementById('mindful-fill').style.width = `${Math.min(100, Math.round((mins / goalMins) * 100))}%`;
+        }
+      }, 5000);
+
+      // Escape key closes open modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('goal-modal').classList.add('hidden');
+          document.getElementById('owner-pin-modal').classList.add('hidden');
+          document.getElementById('owner-modal').classList.add('hidden');
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
