@@ -1146,7 +1146,6 @@
                 <input id="new-pin-input" type="password" class="field-input" placeholder="নতুন পাসকি (কমপক্ষে ৪ অক্ষর)" />
                 <button id="save-pin-btn" type="button" class="btn btn-outline btn-sm">বদলান</button>
               </div>
-              <button id="reset-demo-data-btn" type="button" class="btn btn-danger btn-sm">ডিফল্ট ডেমো ডেটা ফিরিয়ে আনুন</button>
             </div>
           </div>
 
@@ -1916,7 +1915,7 @@
        * ========================================================================= */
       const savedUser = StorageAdapter.get(ASTHA_CONFIG.storageKeys.userState, {});
       const state = {
-        contents: StorageAdapter.get(ASTHA_CONFIG.storageKeys.contents, SEED_CONTENTS),
+        contents: (() => { const saved = StorageAdapter.get(ASTHA_CONFIG.storageKeys.contents, null); const isSeedOnly = Array.isArray(saved) && saved.length === SEED_CONTENTS.length && saved.every((item, index) => item.id === SEED_CONTENTS[index].id); return !saved || isSeedOnly ? [] : saved; })(),
         theme: StorageAdapter.get(ASTHA_CONFIG.storageKeys.theme, 'light'),
         section: 'my-feed',
         search: '',
@@ -2931,12 +2930,7 @@
         document.getElementById('new-pin-input').value = '';
         showToast('নতুন ওনার পাসকি সংরক্ষিত হয়েছে।');
       });
-      document.getElementById('reset-demo-data-btn').addEventListener('click', () => {
-        if (!window.confirm('সব কনটেন্ট ডিফল্ট ৩২টি ডেমো পোস্টে রিসেট করতে চান?')) return;
-        state.contents = [...SEED_CONTENTS];
-        persistContents(); renderOwnerStats(); renderAll();
-        showToast('ডিফল্ট ডেমো ডেটা ফিরিয়ে আনা হয়েছে।');
-      });
+
       document.getElementById('copy-ai-prompt-btn').addEventListener('click', () => {
         if (navigator.clipboard) navigator.clipboard.writeText(AI_PACKAGE_SPEC).catch(() => {});
         showToast('AI Prompt কপি হয়েছে!');
