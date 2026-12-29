@@ -2969,9 +2969,11 @@
   </script>
 
   <style>
-    .account-menu{position:relative;flex:0 0 auto}
-    .account-menu>summary{list-style:none;display:grid;place-items:center;cursor:pointer;font-size:23px;font-weight:700;line-height:1}
+    .account-menu{position:relative;display:block;flex:0 0 36px;width:36px;height:36px;z-index:120}
+    .account-menu>summary{box-sizing:border-box;list-style:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);cursor:pointer;font-size:25px;font-weight:700;line-height:1;user-select:none}
     .account-menu>summary::-webkit-details-marker{display:none}
+    .account-menu>summary::marker{content:''}
+    .account-menu[open]>summary{border-color:var(--primary);color:var(--primary)}
     .account-menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:160px;padding:7px;background:var(--surface,#fff);border:1px solid var(--line,#e7e2d9);border-radius:13px;box-shadow:0 12px 32px #0002;display:grid;gap:4px}
     .account-menu-item{width:100%;text-align:left;border:0;background:transparent;color:var(--text,#252525);padding:10px 12px;border-radius:8px;font:600 13px inherit;cursor:pointer}
     .account-menu-item:hover{background:var(--surface-2,#f5f1e9)}
@@ -3002,7 +3004,7 @@
       </form>
       <div style="display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:13px">
         <button id="astha-auth-toggle" type="button" style="border:0;background:none;color:#8b6a32">নতুন অ্যাকাউন্ট খুলুন</button>
-        <button id="astha-auth-signout" type="button" hidden style="border:0;background:none;color:#9b3d32">লগআউট</button>
+        <button id="astha-auth-modal-signout" type="button" hidden style="border:0;background:none;color:#9b3d32">লগআউট</button>
       </div>
       <p style="font-size:11px;color:#7a8288;margin-top:14px">পাবলিক ফিড লগইন ছাড়াই দেখা যাবে। ব্যক্তিগত সুবিধার জন্য অ্যাকাউন্ট প্রয়োজন।</p>
     </section>
@@ -3018,7 +3020,7 @@
     const message=document.getElementById('astha-auth-message');
     const submit=document.getElementById('astha-auth-submit');
     const toggle=document.getElementById('astha-auth-toggle');
-    const signout=document.getElementById('astha-auth-signout');
+    const signout=document.getElementById('astha-auth-modal-signout');
     const headerSignout=document.getElementById('astha-header-signout');
     let supabase=null, session=null, profile=null, mode='login', ready=false;
     const authBtn=document.getElementById('astha-auth-btn');
@@ -3088,12 +3090,7 @@
     }
     signout.addEventListener('click',doSignOut);
     if(headerSignout) headerSignout.addEventListener('click',doSignOut);
-    document.addEventListener('click',e=>{
-      const tab=e.target.closest('.nav-tab');
-      if(tab && /journal|জার্নাল/i.test(tab.textContent) && !requireLogin()){
-        e.preventDefault();e.stopImmediatePropagation();
-      }
-    },true);
+    // Journal preview remains publicly navigable; private journal actions will require login when enabled.
     function boot(){
       if(!window.supabase||!window.supabase.createClient){setMessage('লগইন সার্ভিস লোড হয়নি। পেজ রিফ্রেশ করুন。');return;}
       supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
