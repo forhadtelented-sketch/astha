@@ -1859,6 +1859,135 @@
   ]
 }
 <\/script>
+
+  <style>
+    #astha-auth-btn{border:1px solid #d8c49b;background:#fffaf0;color:#765b2e;border-radius:10px;padding:7px 12px;font:600 13px inherit;cursor:pointer}
+    #astha-auth-layer{position:fixed;inset:0;z-index:1000;background:rgba(18,22,24,.56);display:grid;place-items:center;padding:18px}
+    #astha-auth-card{width:min(100%,420px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 22px 70px #0003;color:#20262b}
+    #astha-auth-card h2{margin:0 0 6px;font-size:23px}
+    #astha-auth-card input{width:100%;padding:12px;border:1px solid #ddd5c8;border-radius:10px;margin:6px 0 12px;background:#fff;color:#20262b}
+    #astha-auth-card button{cursor:pointer}
+    #astha-auth-submit{width:100%;padding:11px;border:0;border-radius:10px;background:#b99a62;color:#fff;font-weight:700}
+    #astha-auth-message{font-size:13px;color:#9b3d32;min-height:20px;margin:8px 0}
+    #astha-auth-layer[hidden]{display:none}
+    @media(max-width:639px){#astha-auth-btn{padding:7px 9px;font-size:12px}}
+  </style>
+  <div id="astha-auth-layer" hidden>
+    <section id="astha-auth-card" role="dialog" aria-modal="true" aria-labelledby="astha-auth-title">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div><h2 id="astha-auth-title">আস্থায় প্রবেশ</h2><p style="color:#69727a;font-size:13px">আপনার অ্যাকাউন্টে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p></div>
+        <button id="astha-auth-close" aria-label="বন্ধ করুন" style="border:0;background:transparent;font-size:22px">×</button>
+      </div>
+      <form id="astha-auth-form" style="margin-top:18px">
+        <label for="astha-auth-email">ইমেইল</label><input id="astha-auth-email" type="email" autocomplete="email" required placeholder="name@example.com">
+        <label for="astha-auth-password">পাসওয়ার্ড</label><input id="astha-auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর">
+        <div id="astha-auth-message" role="status"></div>
+        <button id="astha-auth-submit" type="submit">লগইন</button>
+      </form>
+      <div style="display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:13px">
+        <button id="astha-auth-toggle" type="button" style="border:0;background:none;color:#8b6a32">নতুন অ্যাকাউন্ট খুলুন</button>
+        <button id="astha-auth-signout" type="button" hidden style="border:0;background:none;color:#9b3d32">লগআউট</button>
+      </div>
+      <p style="font-size:11px;color:#7a8288;margin-top:14px">পাবলিক ফিড লগইন ছাড়াই দেখা যাবে। ব্যক্তিগত সুবিধার জন্য অ্যাকাউন্ট প্রয়োজন।</p>
+    </section>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  (function(){
+    'use strict';
+    const SUPABASE_URL = 'https://vnhkygcoijiueztgqigw.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_QgKivTbm-VUPXoxAVmlU_Q_0vHcEyp9';
+    const layer=document.getElementById('astha-auth-layer');
+    const form=document.getElementById('astha-auth-form');
+    const message=document.getElementById('astha-auth-message');
+    const submit=document.getElementById('astha-auth-submit');
+    const toggle=document.getElementById('astha-auth-toggle');
+    const signout=document.getElementById('astha-auth-signout');
+    let supabase=null, session=null, profile=null, mode='login', ready=false;
+    const authBtn=document.createElement('button');
+    authBtn.id='astha-auth-btn'; authBtn.type='button'; authBtn.textContent='লগইন';
+    const actions=document.querySelector('.topbar-actions');
+    if(actions) actions.prepend(authBtn);
+    function showAuth(){layer.hidden=false;message.textContent='';document.getElementById('astha-auth-password').value='';}
+    function hideAuth(){layer.hidden=true;}
+    function setMessage(s,good){message.textContent=s||'';message.style.color=good?'#23734f':'#9b3d32';}
+    async function refreshUser(user){
+      session=user?{user}:null; profile=null;
+      if(user){
+        const {data,error}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
+        if(!error) profile=data;
+      }
+      authBtn.textContent=user?(user.email||'অ্যাকাউন্ট'):'লগইন';
+      signout.hidden=!user;
+      toggle.hidden=!!user;
+      form.hidden=!!user;
+      document.getElementById('astha-auth-title').textContent=user?'অ্যাকাউন্ট':'আস্থায় প্রবেশ';
+      if(user){
+        setMessage('লগইন হয়েছে'+(profile&&profile.role==='admin'?' • Admin':''),true);
+        const oldAdmin=document.getElementById('astha-admin-btn');
+        if(profile&&profile.role==='admin'&&!oldAdmin){
+          const b=document.createElement('button');b.id='astha-admin-btn';b.type='button';b.className='btn btn-outline btn-sm';b.textContent='Admin';
+          b.addEventListener('click',()=>{
+            if(!session||!profile||profile.role!=='admin'){setMessage('Admin অনুমতি নেই।');showAuth();return;}
+            if(window.AuthAdapter) window.AuthAdapter.sessionUnlocked=true;
+            const old=document.getElementById('open-owner-btn'); if(old) old.click();
+          });
+          if(actions) actions.appendChild(b);
+        }
+        if(!(profile&&profile.role==='admin')) document.getElementById('astha-admin-btn')?.remove();
+      } else {
+        setMessage('');
+        document.getElementById('astha-admin-btn')?.remove();
+      }
+    }
+    function requireLogin(){if(!session){showAuth();return false;}return true;}
+    authBtn.addEventListener('click',()=>{showAuth();});
+    document.getElementById('astha-auth-close').addEventListener('click',hideAuth);
+    layer.addEventListener('click',e=>{if(e.target===layer)hideAuth();});
+    toggle.addEventListener('click',()=>{mode=mode==='login'?'signup':'login';submit.textContent=mode==='login'?'লগইন':'অ্যাকাউন্ট তৈরি করুন';toggle.textContent=mode==='login'?'নতুন অ্যাকাউন্ট খুলুন':'আগে থেকেই অ্যাকাউন্ট আছে? লগইন';setMessage('');});
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!supabase){setMessage('সার্ভিস লোড হচ্ছে, একটু পরে চেষ্টা করুন।');return;}
+      const email=document.getElementById('astha-auth-email').value.trim();
+      const password=document.getElementById('astha-auth-password').value;
+      submit.disabled=true;submit.textContent='অপেক্ষা করুন…';setMessage('');
+      try{
+        const result=mode==='login'
+          ? await supabase.auth.signInWithPassword({email,password})
+          : await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+        if(result.error) throw result.error;
+        if(mode==='signup'&&!result.data.session){setMessage('অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে পাঠানো confirmation link খুলে তারপর লগইন করুন।',true);}
+        else {await refreshUser(result.data.user);hideAuth();}
+      }catch(err){setMessage(err.message||'লগইন করা যায়নি।');}
+      finally{submit.disabled=false;submit.textContent=mode==='login'?'লগইন':'অ্যাকাউন্ট তৈরি করুন';}
+    });
+    signout.addEventListener('click',async()=>{
+      const {error}=await supabase.auth.signOut();
+      if(error){setMessage(error.message);return;}
+      await refreshUser(null);showAuth();setMessage('লগআউট সম্পন্ন হয়েছে।',true);
+    });
+    document.addEventListener('click',e=>{
+      const tab=e.target.closest('.nav-tab');
+      if(tab && /journal|জার্নাল/i.test(tab.textContent) && !requireLogin()){
+        e.preventDefault();e.stopImmediatePropagation();
+      }
+    },true);
+    function boot(){
+      if(!window.supabase||!window.supabase.createClient){setMessage('লগইন সার্ভিস লোড হয়নি। পেজ রিফ্রেশ করুন。');return;}
+      supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      ready=true;
+      supabase.auth.getSession().then(async({data})=>{await refreshUser(data.session&&data.session.user);});
+      supabase.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>refreshUser(s&&s.user),0);});
+      document.getElementById('owner-pin-modal')?.classList.add('hidden');
+      document.getElementById('owner-pin-modal')?.remove();
+      document.querySelectorAll('#demo-role-select').forEach(el=>el.closest('.side-card')?.remove());
+      ['open-owner-btn','banner-owner-btn','creator-open-owner-btn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+      document.querySelectorAll('.side-card').forEach(card=>{if(/Local MVP ডেমো/.test(card.textContent))card.remove();});
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  })();
+  </script>
+
 </body>
 </html>`;
 
