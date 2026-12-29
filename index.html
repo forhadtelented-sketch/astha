@@ -489,6 +489,76 @@
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
     }
     .pick-btn.selected { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+
+    /* Premium ivory + champagne visual refresh */
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-alt: #f4f0e8;
+      --border: #e9e4da;
+      --border-soft: #f0ece5;
+      --text: #25231f;
+      --text-muted: #77736b;
+      --primary: #b28b45;
+      --primary-soft: rgba(178,139,69,.11);
+      --primary-fg: #ffffff;
+      --accent: #8c6a32;
+      --accent-soft: rgba(140,106,50,.10);
+      --shadow-sm: 0 3px 14px rgba(45,38,25,.045);
+      --shadow-lg: 0 18px 46px rgba(45,38,25,.12);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+    body { background:var(--bg); letter-spacing:-.08px; }
+    .topbar { background:rgba(250,249,246,.94); backdrop-filter:blur(16px); border-color:var(--border-soft); }
+    .brand-logo { background:linear-gradient(145deg,#d7bd83,#a9823d); color:#fff; border-radius:13px; box-shadow:0 5px 14px rgba(178,139,69,.20); }
+    .brand-title { letter-spacing:-.4px; }
+    .nav-tab { border-radius:999px; padding:8px 14px; }
+    .nav-tab.active { background:#f3ecdc; color:#89672e; border-color:#e6d8b9; }
+    .side-card,.post-card,.intro-banner,.shop-card { border:1px solid var(--border-soft); border-radius:18px; box-shadow:var(--shadow-sm); }
+    .intro-banner { background:linear-gradient(120deg,#fff 0%,#f7f1e5 100%); }
+    .btn-primary { background:linear-gradient(135deg,#c6a66a,#a7803e); color:#fff; box-shadow:0 4px 12px rgba(178,139,69,.16); }
+    .chip-primary { background:#f4eddf; color:#8b6a32; }
+    .post-media { border-radius:14px; overflow:hidden; }
+    .journal-preview { display:grid; gap:14px; }
+    .journal-welcome { padding:34px 24px; text-align:center; background:linear-gradient(145deg,#fff,#f5efe3); border:1px solid #eee5d4; border-radius:22px; }
+    .journal-mark { display:inline-grid; place-items:center; width:48px; height:48px; border-radius:16px; background:#f0e5ce; color:#a47b36; font-size:24px; }
+    .journal-welcome .eyebrow { margin:14px 0 7px; color:#a17c3d; font-size:10px; letter-spacing:2px; font-weight:700; }
+    .journal-welcome h3 { margin:0 0 8px; font-size:23px; }
+    .journal-welcome p:not(.eyebrow) { color:var(--text-muted); margin:0 auto 18px; max-width:360px; }
+    .journal-privacy { display:flex; align-items:center; gap:12px; padding:16px; background:#fff; border:1px solid var(--border-soft); border-radius:16px; }
+    .journal-privacy > span { font-size:22px; }
+    .journal-privacy p,.journal-note { color:var(--text-muted); font-size:12px; margin:4px 0 0; }
+    @media (max-width: 639px) {
+      body { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+      .container { padding-left:14px; padding-right:14px; }
+      .topbar-inner { padding:10px 0 8px; }
+      .brand-logo { width:36px; height:36px; }
+      .brand-title { font-size:17px; }
+      .brand-tagline { font-size:10.5px; max-width:140px; }
+      .topbar-actions { gap:5px; }
+      #open-owner-btn { display:none; }
+      .nav-strip {
+        position:fixed; left:0; right:0; bottom:0; z-index:100;
+        display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+        padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+        background:rgba(255,255,255,.96); backdrop-filter:blur(18px);
+        border-top:1px solid #eee8dc; box-shadow:0 -6px 24px rgba(35,30,20,.07);
+        overflow:visible; white-space:normal;
+      }
+      .nav-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:3px 2px; border:0; border-radius:12px; font-size:10px; color:#89847a; background:transparent; }
+      .nav-tab svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+      .nav-tab.active { color:#9a7538; background:#f8f3e9; border:0; font-weight:700; }
+      .intro-banner { padding:17px; gap:10px; }
+      .intro-banner h2 { font-size:19px; }
+      .intro-banner p { font-size:12px; }
+      .main-col { min-width:0; }
+      .sidebar { display:none; }
+      .toolbar { gap:8px; }
+      .feed-list { gap:14px; }
+      .post-card { padding:14px; }
+      .journal-welcome { padding:28px 18px; }
+    }
   </style>
 </head>
 <body>
@@ -1077,15 +1147,10 @@
       const toBn = (v) => String(v).replace(/\d/g, (d) => BN_NUM[Number(d)]);
 
       const NAV_SECTIONS = [
-        { key: 'my-feed', label: 'আমার ফিড' },
-        { key: 'জ্ঞান', label: 'জ্ঞান' },
-        { key: 'জীবন ও উন্নয়ন', label: 'জীবন ও উন্নয়ন' },
-        { key: 'গল্প ও অনুপ্রেরণা', label: 'গল্প ও অনুপ্রেরণা' },
-        { key: 'বিনোদন', label: 'বিনোদন' },
-        { key: 'কুইজ ও চ্যালেঞ্জ', label: 'কুইজ ও চ্যালেঞ্জ' },
-        { key: 'সংবাদ', label: 'সংবাদ' },
-        { key: 'e-shop', label: 'ই-শপ' },
-        { key: 'saved', label: 'সংরক্ষিত' }
+        { key: 'my-feed', label: 'Mix', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>' },
+        { key: 'সংবাদ', label: 'News', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>' },
+        { key: 'e-shop', label: 'Shop', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-1.5 12h-15zM8 8l4-5 4 5"/></svg>' },
+        { key: 'journal', label: 'Journal', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg>' }
       ];
 
       const CATEGORIES = ['জ্ঞান', 'জীবন ও উন্নয়ন', 'গল্প ও অনুপ্রেরণা', 'বিনোদন', 'কুইজ ও চ্যালেঞ্জ', 'সংবাদ'];
@@ -1764,8 +1829,7 @@
       function renderNav() {
         const nav = document.getElementById('main-nav');
         nav.innerHTML = NAV_SECTIONS.map((s) => {
-          const suffix = s.key === 'saved' ? ` (${toBn(state.user.saved.length)})` : '';
-          return `<button type="button" data-nav="${s.key}" class="nav-tab ${state.section === s.key ? 'active' : ''}">${ASTHA_SANITIZER.escapeHtml(s.label)}${suffix}</button>`;
+          return `<button type="button" data-nav="${s.key}" class="nav-tab ${state.section === s.key ? 'active' : ''}" aria-label="${s.label}" aria-current="${state.section === s.key ? 'page' : 'false'}">${s.icon}<span>${ASTHA_SANITIZER.escapeHtml(s.label)}</span></button>`;
         }).join('');
         nav.querySelectorAll('button[data-nav]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1814,7 +1878,8 @@
           'বিনোদন': ['আনন্দদায়ক বিনোদন ও ধাঁধা', 'মজার তথ্য, লজিক পাজল ও ব্রেন গেম—একঘেয়েমি দূর করে মস্তিষ্ককে সচল রাখে।'],
           'কুইজ ও চ্যালেঞ্জ': ['কুইজ, পোল ও চ্যালেঞ্জ', 'নিজেকে যাচাই করুন—সঠিক উত্তরের ব্যাখ্যাসহ ইন্টার‍্যাক্টিভ অনুশীলন।'],
           'সংবাদ': ['জাতীয় ও আন্তর্জাতিক সংবাদ', 'যাচাইকৃত সারাংশ, প্রকাশের তারিখ, সংবাদসূত্র ও মূল লিংক।'],
-          'e-shop': ['ই-শপ (ভবিষ্যৎ পরিকল্পনা)', 'প্রয়োজনভিত্তিক বই, প্ল্যানার ও শিক্ষামূলক টুলসের জন্য আলাদা বিভাগ।'],
+          'e-shop': ['কমিউনিটি মার্কেটপ্লেস', 'নিজের পণ্য আবিষ্কার করুন, বিশ্বস্ত বিক্রেতার কাছ থেকে কিনুন।'],
+          'journal': ['আপনার ব্যক্তিগত জার্নাল', 'নিজের ভাবনা, দিনলিপি ও অগ্রগতি—আপনার নিয়ন্ত্রণে, আপনার গোপনীয়তায়।'],
           'saved': ['আপনার সংরক্ষিত তালিকা', 'পরে পড়ার বা অনুশীলনের জন্য জমিয়ে রাখা সব পোস্ট এক জায়গায়।']
         };
         const [h, d] = titles[state.section] || titles['my-feed'];
@@ -1986,6 +2051,37 @@
         const toolbar = document.getElementById('feed-toolbar');
         const emptyEl = document.getElementById('feed-empty');
         const tagBar = document.getElementById('active-tag-bar');
+
+        if (state.section === 'journal') {
+          toolbar.classList.add('hidden');
+          feedEl.classList.add('hidden');
+          shopEl.classList.add('hidden');
+          emptyEl.classList.add('hidden');
+          tagBar.classList.add('hidden');
+          let journalEl = document.getElementById('journal-preview');
+          if (!journalEl) {
+            journalEl = document.createElement('section');
+            journalEl.id = 'journal-preview';
+            journalEl.className = 'journal-preview';
+            document.querySelector('.main-col').appendChild(journalEl);
+          }
+          journalEl.classList.remove('hidden');
+          journalEl.innerHTML = `
+            <div class="journal-welcome">
+              <span class="journal-mark">✦</span>
+              <p class="eyebrow">A SPACE OF YOUR OWN</p>
+              <h3>আজকের দিনটা কেমন গেল?</h3>
+              <p>আপনার ভাবনা, ছোট অর্জন কিংবা আগামীকালের পরিকল্পনা লিখে রাখুন।</p>
+              <button type="button" class="btn btn-primary" disabled title="জার্নাল ডাটাবেজ সংযোগের পর চালু হবে">+ নতুন এন্ট্রি · শীঘ্রই</button>
+            </div>
+            <div class="journal-privacy"><span>🔒</span><div><strong>আপনার লেখা আপনার নিয়ন্ত্রণে</strong><p>প্রতিটি এন্ট্রি Private অথবা Mutual Friends-এর সঙ্গে শেয়ার করার অপশন পাবে।</p></div></div>
+            <p class="journal-note">জার্নাল এখন ডিজাইন প্রিভিউ। ব্যক্তিগত লেখা সংরক্ষণ চালু হবে নিরাপদ অ্যাকাউন্ট ও ডাটাবেজ সংযোগের পর।</p>
+          `;
+          return;
+        } else {
+          const journalEl = document.getElementById('journal-preview');
+          if (journalEl) journalEl.classList.add('hidden');
+        }
 
         if (state.section === 'e-shop') {
           toolbar.classList.add('hidden');
