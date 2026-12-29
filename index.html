@@ -684,6 +684,44 @@
       .action-group { gap:2px; }
       .act-btn { padding:7px 6px; font-size:12px; }
     }
+
+    /* Right-aligned, calm post actions */
+    .post-actions {
+      display:flex;
+      justify-content:flex-end !important;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px 12px;
+      border-top:1px solid #eee9df;
+      padding-top:13px;
+    }
+    .post-actions .action-group {
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      gap:4px;
+    }
+    .post-actions .act-btn {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      white-space:nowrap;
+      min-height:36px;
+      padding:7px 9px;
+      border-radius:10px;
+    }
+    .post-actions .act-btn svg { flex:0 0 auto; }
+    .post-actions .act-btn:focus-visible {
+      outline:2px solid #98743a;
+      outline-offset:2px;
+    }
+    @media (max-width:639px) {
+      .post-actions { justify-content:flex-end !important; gap:4px; }
+      .post-actions .action-group { gap:2px; }
+      .post-actions .act-btn { min-height:38px; padding:7px 7px; font-size:12px; }
+    }
   </style>
 </head>
 <body>
