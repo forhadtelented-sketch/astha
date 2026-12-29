@@ -559,6 +559,131 @@
       .post-card { padding:14px; }
       .journal-welcome { padding:28px 18px; }
     }
+
+    /* Refined editorial feed: quiet metadata, readable contrast, restrained metallic gold */
+    :root {
+      --bg:#faf9f6;
+      --surface:#ffffff;
+      --surface-alt:#f7f3ea;
+      --border:#e9e4da;
+      --border-soft:#eee9df;
+      --text:#292720;
+      --text-muted:#716d64;
+      --primary:#98743a;
+      --primary-soft:#f3ecde;
+      --primary-fg:#ffffff;
+      --accent:#98743a;
+      --accent-soft:#f2ead9;
+      --shadow-sm:0 4px 18px rgba(53,43,25,.055);
+      --shadow-lg:0 18px 46px rgba(53,43,25,.13);
+    }
+    body { color:#292720; background:#faf9f6; }
+    .post-card {
+      background:#fff;
+      border:1px solid #ece7dd;
+      border-radius:20px;
+      padding:20px;
+      box-shadow:0 5px 20px rgba(45,37,24,.045);
+      gap:15px;
+    }
+    .post-card.type-card,.post-card.type-news,.post-card.type-puzzle { border-left:1px solid #ece7dd; }
+    .post-title {
+      color:#25231f;
+      font-size:21px;
+      line-height:1.48;
+      font-weight:750;
+      letter-spacing:-.25px;
+    }
+    .post-body {
+      color:#37342e;
+      font-size:16px;
+      line-height:1.85;
+    }
+    .post-body p { color:#37342e; }
+    .post-body blockquote {
+      color:#4b463d;
+      background:#f7f3ea;
+      border-left:3px solid #a98443;
+    }
+    .post-media {
+      border:1px solid #eae4d8;
+      border-radius:16px;
+      background:#f7f3ea;
+    }
+    .carousel-box {
+      background:#f8f6f1;
+      border:1px solid #e9e2d4;
+      border-radius:17px;
+      overflow:hidden;
+    }
+    .carousel-slide { padding:22px 20px; }
+    .carousel-slide .small,.carousel-slide .muted { color:#716b60; }
+    .carousel-slide h4 {
+      color:#927039;
+      font-size:20px;
+      line-height:1.5;
+      font-weight:750;
+      margin:14px 0 8px;
+    }
+    .carousel-slide p { color:#302d27; font-size:16px; line-height:1.8; }
+    .carousel-controls {
+      border-top:1px solid #e9e2d4;
+      background:rgba(255,255,255,.72);
+      padding:12px 14px;
+    }
+    .carousel-dot { background:#ddd8ce; }
+    .carousel-dot.active {
+      background:linear-gradient(110deg,#b99a5c,#98743a);
+      box-shadow:0 1px 5px rgba(152,116,58,.25);
+    }
+    .btn-primary {
+      background:linear-gradient(135deg,#bda16b,#98743a);
+      border:1px solid #a9894e;
+      color:#fff;
+      box-shadow:0 3px 10px rgba(152,116,58,.15);
+    }
+    .chip-primary,.chip-success { background:#f2ead9; color:#80602e; }
+    .post-tags { display:none; }
+    .post-actions {
+      border-top:1px solid #eee9df;
+      padding-top:13px;
+      gap:7px;
+    }
+    .act-btn {
+      color:#625e55;
+      font-size:13px;
+      border-radius:10px;
+      padding:7px 9px;
+    }
+    .act-btn:hover,.act-btn.active {
+      color:#8f6c35;
+      background:#f6f0e4;
+    }
+    .act-btn svg { width:17px; height:17px; }
+    .post-drawer {
+      color:#37342e;
+      background:#f8f6f1;
+      border-color:#e9e3d8;
+      border-radius:14px;
+    }
+    .comment-item { color:#37342e; background:#fff; }
+    .comment-meta { color:#716d64; }
+    .tag-btn { color:#716d64; background:#faf9f6; }
+    .shop-card { border-color:#ece7dd; box-shadow:0 5px 18px rgba(45,37,24,.045); }
+    .shop-price { color:#927039; }
+    @media (max-width:639px) {
+      .feed-list { gap:14px; }
+      .post-card { padding:17px 16px; gap:14px; border-radius:18px; }
+      .post-title { font-size:20px; line-height:1.5; }
+      .post-body { font-size:15.5px; line-height:1.85; }
+      .carousel-slide { padding:20px 17px; }
+      .carousel-slide h4 { font-size:19px; }
+      .carousel-slide p { font-size:15.5px; }
+      .carousel-controls { padding:11px 12px; }
+      .post-actions { justify-content:space-between; }
+      .action-group { gap:2px; }
+      .act-btn { padding:7px 6px; font-size:12px; }
+    }
   </style>
 </head>
 <body>
@@ -2169,22 +2294,8 @@
 
           return `
             <article class="post-card type-${ASTHA_SANITIZER.escapeHtml(post.type)}" id="post-${ASTHA_SANITIZER.escapeHtml(post.id)}">
-              <div class="post-head">
-                <div class="post-badges">
-                  <span class="chip ${tMeta.badge}">${ASTHA_SANITIZER.escapeHtml(tMeta.label)}</span>
-                  <span class="chip">${ASTHA_SANITIZER.escapeHtml(post.category)}</span>
-                  ${relScore >= 3 ? `<span class="chip chip-success">লক্ষ্যের সাথে মিল</span>` : ''}
-                </div>
-                <span class="post-id-meta">${ASTHA_SANITIZER.escapeHtml(post.id)} · ${ASTHA_SANITIZER.escapeHtml(post.createdAt)}</span>
-              </div>
-
               <h3 class="post-title">${ASTHA_SANITIZER.escapeHtml(post.title)}</h3>
               ${renderPostBody(post)}
-
-              ${(post.tags && post.tags.length) ? `
-                <div class="post-tags">
-                  ${post.tags.map((tag) => `<button type="button" class="tag-btn" data-tag="${ASTHA_SANITIZER.escapeHtml(tag)}">#${ASTHA_SANITIZER.escapeHtml(tag)}</button>`).join('')}
-                </div>` : ''}
 
               <div class="post-actions">
                 <div class="action-group">
