@@ -739,9 +739,6 @@
         </button>
 
         <div class="topbar-actions">
-          <button id="astha-auth-btn" type="button" class="btn btn-outline btn-sm">লগইন</button>
-          <button id="astha-header-signout" type="button" class="btn btn-outline btn-sm" hidden>লগআউট</button>
-
           <button id="open-goal-btn" type="button" class="btn btn-soft btn-sm" title="আপনার লক্ষ্য ও আগ্রহ নির্ধারণ করুন">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
             <span class="hide-xs">আমার লক্ষ্য</span>
@@ -755,6 +752,13 @@
           <button id="theme-toggle-btn" type="button" class="icon-btn" title="লাইট / ডার্ক মোড" aria-label="থিম পরিবর্তন">
             <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
+          <details id="account-menu" class="account-menu">
+            <summary class="icon-btn" aria-label="আরও অপশন" title="আরও অপশন">⋮</summary>
+            <div id="account-menu-items" class="account-menu-panel">
+              <button id="astha-auth-btn" type="button" class="account-menu-item">লগইন</button>
+              <button id="astha-header-signout" type="button" class="account-menu-item" hidden>লগআউট</button>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -2965,7 +2969,15 @@
   </script>
 
   <style>
-    #astha-auth-btn{border:1px solid #d8c49b;background:#fffaf0;color:#765b2e;border-radius:10px;padding:7px 12px;font:600 13px inherit;cursor:pointer}
+    .account-menu{position:relative;flex:0 0 auto}
+    .account-menu>summary{list-style:none;display:grid;place-items:center;cursor:pointer;font-size:23px;font-weight:700;line-height:1}
+    .account-menu>summary::-webkit-details-marker{display:none}
+    .account-menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:160px;padding:7px;background:var(--surface,#fff);border:1px solid var(--line,#e7e2d9);border-radius:13px;box-shadow:0 12px 32px #0002;display:grid;gap:4px}
+    .account-menu-item{width:100%;text-align:left;border:0;background:transparent;color:var(--text,#252525);padding:10px 12px;border-radius:8px;font:600 13px inherit;cursor:pointer}
+    .account-menu-item:hover{background:var(--surface-2,#f5f1e9)}
+    .account-menu-item[hidden]{display:none}
+    #astha-auth-btn{color:#765b2e}
+
     #astha-auth-layer{position:fixed;inset:0;z-index:1000;background:rgba(18,22,24,.56);display:grid;place-items:center;padding:18px}
     #astha-auth-card{width:min(100%,420px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 22px 70px #0003;color:#20262b}
     #astha-auth-card h2{margin:0 0 6px;font-size:23px}
@@ -2974,7 +2986,7 @@
     #astha-auth-submit{width:100%;padding:11px;border:0;border-radius:10px;background:#b99a62;color:#fff;font-weight:700}
     #astha-auth-message{font-size:13px;color:#9b3d32;min-height:20px;margin:8px 0}
     #astha-auth-layer[hidden]{display:none}
-    @media(max-width:639px){#astha-auth-btn{padding:7px 9px;font-size:12px}}
+
   </style>
   <div id="astha-auth-layer" hidden>
     <section id="astha-auth-card" role="dialog" aria-modal="true" aria-labelledby="astha-auth-title">
@@ -3010,7 +3022,7 @@
     const headerSignout=document.getElementById('astha-header-signout');
     let supabase=null, session=null, profile=null, mode='login', ready=false;
     const authBtn=document.getElementById('astha-auth-btn');
-    const actions=document.querySelector('.topbar-actions');
+    const actions=document.getElementById('account-menu-items');
     function showAuth(){layer.hidden=false;message.textContent='';document.getElementById('astha-auth-password').value='';}
     function hideAuth(){layer.hidden=true;}
     function setMessage(s,good){message.textContent=s||'';message.style.color=good?'#23734f':'#9b3d32';}
