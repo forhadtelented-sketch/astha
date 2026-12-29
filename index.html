@@ -1223,7 +1223,7 @@
         return 'fnv:' + (h >>> 0).toString(16);
       }
 
-      const AuthAdapter = {
+      const AuthAdapter = window.ASTHA_AUTH_ADAPTER = {
         sessionUnlocked: false,
         async verifyOwnerPin(pin) {
           const savedHash = StorageAdapter.get(ASTHA_CONFIG.storageKeys.pinHash, null);
@@ -1929,7 +1929,7 @@
           const b=document.createElement('button');b.id='astha-admin-btn';b.type='button';b.className='btn btn-outline btn-sm';b.textContent='Admin';
           b.addEventListener('click',()=>{
             if(!session||!profile||profile.role!=='admin'){setMessage('Admin অনুমতি নেই।');showAuth();return;}
-            if(window.AuthAdapter) window.AuthAdapter.sessionUnlocked=true;
+            if(window.ASTHA_AUTH_ADAPTER) window.ASTHA_AUTH_ADAPTER.sessionUnlocked=true;
             const old=document.getElementById('open-owner-btn'); if(old) old.click();
           });
           if(actions) actions.appendChild(b);
