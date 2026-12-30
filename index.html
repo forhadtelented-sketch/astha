@@ -824,6 +824,12 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         z-index:9999 !important;
       }
     }
+    .astha-visual-strip{display:flex;align-items:center;gap:12px;background:var(--av-bg);color:var(--av-fg);border-radius:12px;padding:12px 15px;margin:0 0 12px;font-weight:700;overflow:hidden}
+    .astha-visual-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#ffffffa0;font-size:25px;flex-shrink:0}
+    .astha-visual-line{height:1px;background:currentColor;opacity:.2;flex:1}
+    .infographic-grid .info-tile{border-radius:13px;background:var(--surface-alt);border:1px solid var(--border);padding:16px 12px}
+    .infographic-grid .info-tile strong{font-size:clamp(22px,4vw,34px);color:var(--primary)}
+    .carousel-box .carousel-slide{border-radius:14px;background:var(--surface-alt);padding:20px}
   </style>
 </head>
 <body>
@@ -1028,6 +1034,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         <div id="owner-tabs" class="owner-tabs">
           <button type="button" data-otab="import" class="nav-tab active">ইম্পোর্ট (HTML / JSON)</button>
           <button type="button" data-otab="manage" class="nav-tab">কনটেন্ট তালিকা</button>
+          <button type="button" data-otab="batches" class="nav-tab">Content Batches</button>
           <button type="button" data-otab="editor" class="nav-tab">+ নতুন / এডিট</button>
           <button type="button" data-otab="stats" class="nav-tab">পরিসংখ্যান ও ব্যাকআপ</button>
           <button type="button" data-otab="spec" class="nav-tab">স্ট্যান্ডার্ড ফরম্যাট</button>
@@ -1066,6 +1073,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             <button id="preview-import-btn" type="button" class="btn btn-primary">প্রিভিউ ও যাচাই করুন</button>
             <button id="confirm-import-btn" type="button" class="btn btn-soft hidden">সব বৈধ কনটেন্ট ইম্পোর্ট করুন</button>
             <span id="import-status-msg" class="small muted" role="status"></span>
+            <input id="import-batch-name" class="field-input" maxlength="200" placeholder="Batch name (optional)">
             <label class="small"><input type="checkbox" id="import-allow-update"> একই ID থাকলে আপডেট করুন (না হলে বাদ যাবে)</label>
             <label class="small"><input type="checkbox" id="import-publish-now"> প্রকাশিত পোস্ট সরাসরি পাবলিক ফিডে দিন (না হলে খসড়া)</label>
             <button id="legacy-content-export" type="button" class="btn btn-outline btn-sm">পুরোনো ব্রাউজার কনটেন্ট ব্যাকআপ</button>
@@ -1090,6 +1098,12 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           </div>
         </section>
 
+        <section id="otab-batches" class="otab-pane hidden" style="display:flex;flex-direction:column;gap:12px">
+          <div class="notice">Batch অনুযায়ী প্রকাশ, অপ্রকাশ, Archive ও Restore করুন। Restore আগের Draft/Published অবস্থায় ফেরায়। আলাদাভাবে Archived পোস্ট এতে ফেরে না।</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="batch-search" class="field-input" placeholder="Batch name বা ID"><button id="batch-refresh" class="btn btn-outline btn-sm" type="button">Refresh</button></div>
+          <p id="batch-status" class="small muted" role="status"></p>
+          <div id="batch-list" style="display:grid;gap:12px"></div>
+        </section>
         <!-- TAB 2: MANAGE -->
         <section id="otab-manage" class="otab-pane hidden" style="display:flex;flex-direction:column;gap:12px;">
           <div class="field-grid cols-3">
@@ -2055,6 +2069,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           if(AuthAdapter.isAdmin()&&!document.getElementById('owner-modal').classList.contains('hidden')){
             if(state.ownerTab==='manage')renderOwnerManage();
             if(state.ownerTab==='stats')renderOwnerStats();
+            if(state.ownerTab==='batches')renderBatches();
           }
           return true;
         }catch(err){
@@ -2197,6 +2212,14 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
       function renderPostBody(post) {
         const parts = [];
+        // Trusted, native visual components: no imported scripts, SVG or CSS executed.
+        const styles={quiz:['#e5ecfb','#294a86','?'],poll:['#e4f1ef','#1d655d','≋'],story:['#f6e8dc','#87583f','❝'],carousel:['#e7eddf','#47623e','▤'],interactive:['#e5efe7','#36684b','✓'],infographic:['#f1e9d8','#82602c','▥'],puzzle:['#ebe5f5','#684c94','✦']};
+        const visual=styles[post.type];
+        if(visual){
+          const [bg,fg,mark]=visual;
+          const label=ASTHA_SANITIZER.escapeHtml(CONTENT_TYPES[post.type]?.label||'');
+          parts.push('<div class="astha-visual-strip" style="--av-bg:'+bg+';--av-fg:'+fg+'"><span class="astha-visual-mark" aria-hidden="true">'+mark+'</span><span>'+label+'</span><span class="astha-visual-line"></span></div>');
+        }
         // Image media
         if (post.type === 'image') {
           parts.push(`<div class="post-media">${post.image
@@ -2582,9 +2605,58 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.querySelectorAll('.otab-pane').forEach((p) => p.classList.add('hidden'));
         document.getElementById('otab-' + tabKey).classList.remove('hidden');
         if (tabKey === 'manage') renderOwnerManage();
+        if (tabKey === 'batches') loadBatches();
         if (tabKey === 'stats') renderOwnerStats();
         if (tabKey === 'editor' && !state.editingId) resetEditorForm();
       }
+
+      let batchRows=[],batchTicket=0,batchOpen=new Set();
+      async function loadBatches(){
+        if(!databaseClient||!AuthAdapter.isAdmin())return;
+        const ticket=++batchTicket,owner=currentAccountId,status=document.getElementById('batch-status');
+        status.textContent='Batch লোড হচ্ছে…';
+        try{
+          const rows=[];
+          for(let start=0;;start+=500){
+            const {data,error}=await databaseClient.from('content_batches').select('id,name,created_at,item_count,metadata').order('created_at',{ascending:false}).order('id').range(start,start+499);
+            if(error)throw error;
+            if(ticket!==batchTicket||owner!==currentAccountId||!AuthAdapter.isAdmin())return;
+            rows.push(...(data||[]));
+            if(!data||data.length<500)break;
+          }
+          batchRows=rows;status.textContent=rows.length+'টি Batch';renderBatches();
+        }catch(err){if(ticket===batchTicket&&AuthAdapter.isAdmin())status.textContent='Batch লোড হয়নি। Refresh করুন।';}
+      }
+      function renderBatches(){
+        if(!AuthAdapter.isAdmin())return;
+        const esc=ASTHA_SANITIZER.escapeHtml,q=document.getElementById('batch-search').value.trim().toLowerCase();
+        const list=batchRows.filter(b=>(b.name+' '+b.id).toLowerCase().includes(q));
+        document.getElementById('batch-list').innerHTML=list.map(b=>{
+          const posts=state.contents.filter(p=>p._batchId===b.id),count=t=>posts.filter(p=>p.status===t).length;
+          const id=esc(b.id),m=b.metadata||{};
+          return '<div class="notice" style="display:grid;gap:9px;background:var(--surface)"><strong>'+esc(b.name)+'</strong><span class="small muted">'+esc(new Date(b.created_at).toLocaleString('bn-BD'))+' · '+id+'</span><span>মোট '+posts.length+' · Published '+count('published')+' · Draft '+count('draft')+' · Archived '+count('archived')+'</span><span class="small muted">Import history: নতুন '+(Number(m.inserted)||b.item_count||0)+' · আপডেট '+(Number(m.updated)||0)+' · বাদ '+(Number(m.skipped)||0)+'</span><div style="display:flex;flex-wrap:wrap;gap:6px">'+[['preview','Preview'],['rename','Rename'],['publish','Publish'],['unpublish','Unpublish'],['archive','Archive'],['restore','Restore']].map(([a,label])=>'<button type="button" class="btn btn-outline btn-sm" data-batch-action="'+a+'" data-batch-id="'+id+'">'+label+'</button>').join('')+'</div>'+(batchOpen.has(b.id)?'<div class="small" style="max-height:260px;overflow:auto">'+(posts.map(p=>'<div style="padding:6px;border-bottom:1px solid var(--border)">'+esc(p.title)+' · '+esc(p.status)+'</div>').join('')||'এই Batch-এ নতুন পোস্ট নেই।')+'</div>':'')+'</div>';
+        }).join('')||'<p class="small muted">কোনো Batch পাওয়া যায়নি।</p>';
+      }
+      document.getElementById('batch-search').addEventListener('input',renderBatches);
+      document.getElementById('batch-refresh').addEventListener('click',async()=>{if(AuthAdapter.isAdmin()){await loadCentralContent();await loadBatches();}});
+      document.getElementById('batch-list').addEventListener('click',async e=>{
+        const btn=e.target.closest('[data-batch-action]');
+        if(!btn||!AuthAdapter.isAdmin()||contentBusy)return;
+        const id=btn.dataset.batchId,action=btn.dataset.batchAction,b=batchRows.find(x=>x.id===id);
+        if(!b)return;
+        if(action==='preview'){if(batchOpen.has(id))batchOpen.delete(id);else batchOpen.add(id);renderBatches();return;}
+        let name=null;
+        if(action==='rename'){name=window.prompt('নতুন Batch name',b.name);if(!name||!name.trim())return;}
+        else if(!window.confirm(b.name+' — '+action+' করবেন?'))return;
+        const owner=currentAccountId;contentBusy=true;btn.disabled=true;
+        try{
+          const {data,error}=await databaseClient.rpc('astha_manage_batch_v1',{p_batch:id,p_action:action,p_name:name});
+          if(error)throw error;
+          if(owner!==currentAccountId||!AuthAdapter.isAdmin())return;
+          await loadCentralContent();await loadBatches();showToast(action+' সম্পন্ন · '+(data?.affected||0)+' পোস্ট');
+        }catch(err){if(owner===currentAccountId)document.getElementById('batch-status').textContent='পরিবর্তন হয়নি: '+(err.message||'সংযোগ সমস্যা');}
+        finally{contentBusy=false;btn.disabled=false;}
+      });
 
       function renderOwnerManage() {
         const q = document.getElementById('owner-search-input').value.trim().toLowerCase();
@@ -2734,7 +2806,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const account=currentAccountId, btn=document.getElementById('confirm-import-btn'), msg=document.getElementById('import-status-msg');
         contentBusy=true;btn.disabled=true;msg.textContent='ডেটাবেজে ইম্পোর্ট হচ্ছে…';
         try{
-          const result=await importCentral(items,'HTML / JSON package',allowUpdate);
+          const result=await importCentral(items,document.getElementById('import-batch-name').value.trim()||'HTML / JSON package',allowUpdate);
           if(account!==currentAccountId||!AuthAdapter.isAdmin())return;
           state.stagedImport=null;
           document.getElementById('import-preview-wrap').classList.add('hidden');
@@ -2962,7 +3034,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const nextId = id || null;
           const nextRole = nextId ? (role || 'user') : 'guest';
           const changed=nextId!==currentAccountId || nextRole!==currentRole;
-          if(changed){contentRevision++;contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
+          if(changed){contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
           if (nextId !== currentAccountId) {
             closeOwnerFlow();
             closeGoalModal();
