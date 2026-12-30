@@ -3378,7 +3378,84 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       #main-nav #account-menu-trigger { width:100%; height:100%; min-height:44px; border:0; border-radius:12px; background:transparent; color:#89847a; }
       #main-nav #account-menu-trigger[aria-expanded="true"] { color:#9a7538; background:#f8f3e9; }
     }
-  </style>
+  
+/* ASTHA — approved Modern Navy + metallic Champagne Gold color system.
+   Color-only overrides; existing layout, content and interaction code unchanged. */
+:root {
+ --bg:#F4F6F9; --surface:#FFFFFF; --surface-alt:#E9EFF7;
+ --border:#D6DFEA; --border-soft:#E4E9F0; --text:#172334; --text-muted:#52647A;
+ --primary:#19365C; --primary-soft:#E9EFF7; --primary-fg:#FFFFFF;
+ --accent:#89652F; --accent-soft:#F7EFDE;
+ --gold-edge:#C7A66A; --gold-metal:linear-gradient(135deg,#9C793F 0%,#E9D2A0 26%,#C5A36A 53%,#F2DDAE 76%,#A98245 100%);
+ --navy-header:#101D35; --navy-header-end:#19365C; --header-text:#FFFFFF;
+ --header-muted:#D4DFEE; --reaction:#C72F50; --reaction-soft:#FCE9EE;
+ --shadow-sm:0 4px 16px rgba(25,54,92,.065); --shadow-lg:0 18px 46px rgba(16,29,53,.16);
+ color-scheme:light;
+}
+html[data-theme="dark"] {
+ --bg:#101827; --surface:#182438; --surface-alt:#22334B;
+ --border:#3B4C63; --border-soft:#2E3D52; --text:#EDF2F9; --text-muted:#BAC8DA;
+ --primary:#A8C7F0; --primary-soft:#263E5C; --primary-fg:#101D35;
+ --accent:#E3C58B; --accent-soft:#3B3428;
+ --gold-edge:#94794E; --gold-metal:linear-gradient(135deg,#795E36,#B89A65 26%,#8C7147 55%,#C3A878 80%,#795E36);
+ --navy-header:#0C1526; --navy-header-end:#162941; --header-text:#F4F7FC;
+ --header-muted:#C4D2E5; --reaction:#FF8199; --reaction-soft:#442637;
+ --shadow-sm:0 4px 16px rgba(0,0,0,.22); --shadow-lg:0 18px 46px rgba(0,0,0,.46);
+ color-scheme:dark;
+}
+body {color:var(--text);background:var(--bg)}
+.topbar {background:linear-gradient(110deg,var(--navy-header),var(--navy-header-end));border-color:var(--gold-edge)}
+.topbar .brand-title {color:var(--header-text)}
+.topbar .brand-tagline {color:var(--header-muted)}
+.brand-logo {background:linear-gradient(145deg,#19365C,#101D35) padding-box,var(--gold-metal) border-box;border:1px solid transparent;color:#F6DFAB;box-shadow:0 3px 12px #0002}
+.topbar .icon-btn {background:transparent;color:var(--header-text);border-color:#FFFFFF35}
+.topbar .icon-btn:hover,.topbar .icon-btn.active {color:#F6DFAB;border-color:var(--gold-edge)}
+.topbar .nav-tab {color:var(--header-muted)}
+.topbar .nav-tab:hover {color:#fff;background:#FFFFFF15}
+.topbar .nav-tab.active {background:linear-gradient(135deg,#254975,#19365C) padding-box,var(--gold-metal) border-box;border:1px solid transparent;color:#fff}
+#astha-auth-btn,.topbar #account-menu-trigger {color:var(--header-text)}
+.topbar #account-menu-trigger[aria-expanded="true"] {color:#F6DFAB;border-color:var(--gold-edge)}
+.post-card,.side-card,.intro-banner,.shop-card,.journal-welcome {
+ border:1px solid transparent;
+ background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--gold-metal) border-box;
+ box-shadow:var(--shadow-sm);
+}
+.post-card.type-card,.post-card.type-news,.post-card.type-puzzle {border-left:1px solid transparent}
+.intro-banner,.journal-welcome {background:linear-gradient(120deg,var(--surface),var(--surface-alt)) padding-box,var(--gold-metal) border-box}
+.post-title,.post-body,.post-body p,.carousel-slide p,.comment-item,.post-drawer {color:var(--text)}
+.post-body blockquote {color:var(--text-muted);background:var(--surface-alt);border-left-color:var(--gold-edge)}
+.post-media,.carousel-box,.post-drawer {background:var(--surface-alt);border-color:var(--border)}
+.carousel-slide .small,.carousel-slide .muted,.comment-meta,.tag-btn,.act-btn {color:var(--text-muted)}
+.carousel-slide h4,.shop-price,.journal-mark,.journal-welcome .eyebrow {color:var(--primary)}
+.carousel-controls,.comment-item,.journal-privacy {background:var(--surface);border-color:var(--border-soft)}
+.carousel-dot {background:var(--border)}
+.carousel-dot.active {background:var(--primary);box-shadow:none}
+.btn-primary,.pick-btn.selected {background:linear-gradient(135deg,#244C7C,#19365C) padding-box,var(--gold-metal) border-box;color:#fff;border:1px solid transparent;box-shadow:0 3px 10px #19365C20}
+.btn-primary:hover {opacity:.94}
+.chip-primary {background:var(--primary-soft);color:var(--primary)}
+.chip-success {background:var(--success-soft);color:var(--success)}
+.journal-mark {background:var(--accent-soft);color:var(--accent)}
+.post-actions {border-top-color:var(--border-soft)}
+.act-btn:hover,.act-btn.active {background:var(--primary-soft);color:var(--primary)}
+.act-btn[data-like].active {background:var(--reaction-soft);color:var(--reaction)}
+.post-actions .act-btn:focus-visible {outline-color:var(--primary)}
+.tag-btn {background:var(--bg)}
+.account-menu-item:hover {background:var(--surface-alt)}
+#astha-auth-card {background:var(--surface);color:var(--text);border:1px solid var(--gold-edge)}
+#astha-auth-card input {background:var(--surface);color:var(--text);border-color:var(--border)}
+#astha-auth-submit {background:linear-gradient(135deg,#244C7C,#19365C) padding-box,var(--gold-metal) border-box;border:1px solid transparent;color:#fff}
+#astha-auth-message {color:var(--danger)}
+#astha-auth-card a {color:var(--primary)}
+html[data-theme="dark"] .astha-visual-strip {background:var(--surface-alt);color:var(--text)}
+html[data-theme="dark"] .astha-visual-mark {background:var(--primary-soft);color:var(--primary)}
+@media(max-width:639px){
+ .topbar .nav-strip {background:var(--surface);border-top-color:var(--gold-edge);box-shadow:0 -4px 18px #101D3514}
+ .topbar .nav-strip .nav-tab {color:var(--text-muted);background:transparent}
+ .topbar .nav-strip .nav-tab.active {background:linear-gradient(135deg,#244C7C,#19365C) padding-box,var(--gold-metal) border-box;border:1px solid transparent;color:#fff}
+ #main-nav #account-menu-trigger {color:var(--text-muted);background:transparent}
+ #main-nav #account-menu-trigger[aria-expanded="true"] {color:var(--primary);background:var(--primary-soft)}
+}
+</style>
   <div id="account-menu-items" class="account-menu-panel" hidden aria-label="অ্যাকাউন্ট অপশন">
     <button id="astha-auth-btn" type="button" class="account-menu-item">Login</button>
     <button id="astha-about-btn" type="button" class="account-menu-item">About</button>
