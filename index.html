@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5c4d'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23faf8f4' font-family='serif' font-size='34' font-weight='700'%3E%E0%A6%86%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f8f6f1;
@@ -2098,7 +2098,22 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         engagementRevision++;engagement=new Map();publicComments=new Map();commentDrafts=new Map();engagementReady=false;
       }
       function renderEngagement(){
-        renderSidebar();renderFeed();
+        // Patch existing controls only: preserve scroll, focus, media and carousel nodes.
+        document.querySelectorAll('#feed-container [data-like]').forEach(btn=>{
+          const p=state.contents.find(x=>x.id===btn.dataset.like),v=p&&engagementFor(p._dbId);
+          btn.disabled=engagementBusy;
+          if(!v)return;
+          btn.classList.toggle('active',v.liked);
+          btn.setAttribute('aria-pressed',String(v.liked));
+          const label=btn.querySelector('span'),svg=btn.querySelector('svg');
+          if(label)label.textContent=(v.liked?'পছন্দ করেছেন':'পছন্দ')+' ('+toBn(v.likes)+')';
+          if(svg)svg.setAttribute('fill',v.liked?'currentColor':'none');
+        });
+        document.querySelectorAll('#feed-container [data-drawer$=":comments"]').forEach(btn=>{
+          const id=btn.dataset.drawer.slice(0,-9),p=state.contents.find(x=>x.id===id),v=p&&engagementFor(p._dbId);
+          if(v&&btn.querySelector('span'))btn.querySelector('span').textContent='মতামত ('+toBn(v.comments)+')';
+        });
+        document.getElementById('stat-liked').textContent=engagementReady?toBn([...engagement.values()].filter(e=>e.liked).length):'—';
         if(AuthAdapter.isAdmin()&&state.ownerTab==='stats'&&!document.getElementById('owner-modal').classList.contains('hidden'))renderOwnerStats();
       }
       async function loadEngagement({repaint=true,quiet=false}={}){
@@ -2314,8 +2329,8 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const idx = Math.max(0, Math.min(post.slides.length - 1, state.carouselIdx[post.id] || 0));
           const slide = post.slides[idx];
           parts.push(`
-            <div class="carousel-box">
-              <div class="carousel-slide">
+            <div class="carousel-box" data-carousel="${ASTHA_SANITIZER.escapeHtml(post.id)}">
+              <div class="carousel-slide" aria-live="polite">
                 <span class="small muted">স্লাইড ${toBn(idx + 1)} / ${toBn(post.slides.length)}</span>
                 <h4>${ASTHA_SANITIZER.escapeHtml(slide.heading)}</h4>
                 <p>${ASTHA_SANITIZER.escapeHtml(slide.text)}</p>
@@ -2927,6 +2942,37 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       }
 
       const pendingCommentIds=new Map();
+      function updateCarousel(id,index){
+        const post=state.contents.find(p=>p.id===id&&p.type==='carousel');
+        if(!post?.slides?.length||!Number.isFinite(index))return;
+        const idx=Math.max(0,Math.min(post.slides.length-1,Math.trunc(index)));
+        const box=document.getElementById('post-'+id)?.querySelector('.carousel-box');
+        if(!box)return;
+        const slide=post.slides[idx];
+        state.carouselIdx[id]=idx;
+        box.querySelector('.carousel-slide .small').textContent='স্লাইড '+toBn(idx+1)+' / '+toBn(post.slides.length);
+        box.querySelector('.carousel-slide h4').textContent=slide.heading;
+        box.querySelector('.carousel-slide p').textContent=slide.text;
+        box.querySelector('[data-cprev]').disabled=idx===0;
+        box.querySelector('[data-cnext]').disabled=idx===post.slides.length-1;
+        box.querySelectorAll('[data-cdot]').forEach((dot,i)=>{
+          dot.classList.toggle('active',i===idx);dot.setAttribute('aria-current',i===idx?'true':'false');
+        });
+      }
+      // Native horizontal swipe; vertical scrolling remains available.
+      const carouselFeed=document.getElementById('feed-container');
+      let carouselTouch=null;
+      carouselFeed.addEventListener('touchstart',e=>{
+        const box=e.target.closest('[data-carousel]');
+        carouselTouch=box&&e.touches.length===1&&!e.target.closest('button,a,input')?{id:box.dataset.carousel,x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
+      },{passive:true});
+      carouselFeed.addEventListener('touchcancel',()=>{carouselTouch=null;},{passive:true});
+      carouselFeed.addEventListener('touchend',e=>{
+        const start=carouselTouch;carouselTouch=null;
+        if(!start||!e.changedTouches.length)return;
+        const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+        if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.4)updateCarousel(start.id,(state.carouselIdx[start.id]||0)+(dx<0?1:-1));
+      },{passive:true});
       // Delegated Feed interactions
       document.getElementById('feed-container').addEventListener('click', async (e) => {
         const tagBtn = e.target.closest('[data-tag]');
@@ -2938,7 +2984,11 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const id = likeBtn.getAttribute('data-like');
           const post=state.contents.find(p=>p.id===id),social=post&&engagementFor(post._dbId);
           if(!social||engagementBusy){showToast('লাইক তথ্য প্রস্তুত নয়।');return;}
-          await mutateEngagement(id,dbId=>databaseClient.rpc('astha_set_like_v1',{p_post:dbId,p_liked:!social.liked}));
+          const owner=currentAccountId, desired=!social.liked;
+          engagement.set(post._dbId,{...social,liked:desired,likes:Math.max(0,social.likes+(desired?1:-1))});
+          renderEngagement();
+          const ok=await mutateEngagement(id,dbId=>databaseClient.rpc('astha_set_like_v1',{p_post:dbId,p_liked:desired}));
+          if(!ok&&owner===currentAccountId){engagement.set(post._dbId,social);renderEngagement();syncEngagement();}
           return;
         }
 
@@ -2999,11 +3049,11 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         }
 
         const cprev = e.target.closest('[data-cprev]');
-        if (cprev) { const id = cprev.getAttribute('data-cprev'); state.carouselIdx[id] = Math.max(0, (state.carouselIdx[id] || 0) - 1); renderFeed(); return; }
+        if (cprev) { const id=cprev.dataset.cprev; updateCarousel(id,(state.carouselIdx[id]||0)-1);return; }
         const cnext = e.target.closest('[data-cnext]');
-        if (cnext) { const id = cnext.getAttribute('data-cnext'); state.carouselIdx[id] = (state.carouselIdx[id] || 0) + 1; renderFeed(); return; }
+        if (cnext) { const id=cnext.dataset.cnext; updateCarousel(id,(state.carouselIdx[id]||0)+1);return; }
         const cdot = e.target.closest('[data-cdot]');
-        if (cdot) { const [id, i] = cdot.getAttribute('data-cdot').split(':'); state.carouselIdx[id] = Number(i); renderFeed(); return; }
+        if (cdot) { const [id,i]=cdot.dataset.cdot.split(':');updateCarousel(id,Number(i));return; }
 
         const hintBtn = e.target.closest('[data-hint]');
         if (hintBtn) { const id = hintBtn.getAttribute('data-hint'); state.revealedHint[id] = !state.revealedHint[id]; renderFeed(); return; }
@@ -3299,18 +3349,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       async function syncEngagement(){
         if(document.hidden||!contentReady||engagementBusy)return;
         if(!await loadEngagement({repaint:false,quiet:true}))return;
-        document.querySelectorAll('[data-like]').forEach(btn=>{
-          const p=state.contents.find(x=>x.id===btn.dataset.like),v=p&&engagementFor(p._dbId);if(!v)return;
-          btn.classList.toggle('active',v.liked);btn.setAttribute('aria-pressed',String(v.liked));
-          btn.querySelector('span').textContent=(v.liked?'পছন্দ করেছেন':'পছন্দ')+' ('+toBn(v.likes)+')';
-          btn.querySelector('svg').setAttribute('fill',v.liked?'currentColor':'none');
-        });
-        document.querySelectorAll('[data-drawer$=":comments"]').forEach(btn=>{
-          const id=btn.dataset.drawer.slice(0,-9),p=state.contents.find(x=>x.id===id),v=p&&engagementFor(p._dbId);
-          if(v)btn.querySelector('span').textContent='মতামত ('+toBn(v.comments)+')';
-        });
-        document.getElementById('stat-liked').textContent=toBn([...engagement.values()].filter(e=>e.liked).length);
-        if(AuthAdapter.isAdmin()&&state.ownerTab==='stats'&&!document.getElementById('owner-modal').classList.contains('hidden'))renderOwnerStats();
+        renderEngagement();
       }
       setInterval(syncEngagement,30000);
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEngagement();});
@@ -3455,6 +3494,16 @@ html[data-theme="dark"] .astha-visual-mark {background:var(--primary-soft);color
  #main-nav #account-menu-trigger {color:var(--text-muted);background:transparent}
  #main-nav #account-menu-trigger[aria-expanded="true"] {color:var(--primary);background:var(--primary-soft)}
 }
+
+/* Stable interactions and consistent Bengali numerals */
+body,button,input,select,textarea,h1,h2,h3,h4,.serif,.carousel-slide h4 {
+ font-family:"Noto Sans Bengali","Hind Siliguri",sans-serif;
+}
+.brand-logo {font-family:"Noto Serif Bengali","Noto Sans Bengali",serif}
+.post-card {animation:none}
+.carousel-slide {touch-action:pan-y;animation:none}
+.post-actions .act-btn,.carousel-controls button {-webkit-tap-highlight-color:transparent}
+.post-actions .act-btn:focus-visible,.carousel-controls button:focus-visible {outline:2px solid var(--primary);outline-offset:2px}
 </style>
   <div id="account-menu-items" class="account-menu-panel" hidden aria-label="অ্যাকাউন্ট অপশন">
     <button id="astha-auth-btn" type="button" class="account-menu-item">Login</button>
