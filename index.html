@@ -946,6 +946,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       <div id="feed-container" class="feed-list"></div>
       <div id="shop-container" class="hidden"></div>
 
+      <div id="feed-db-status" class="small muted" role="status"></div>
       <div id="feed-empty" class="empty-state hidden">
         <h3>কোনো কনটেন্ট পাওয়া যায়নি</h3>
         <p class="small muted">অন্য কোনো শব্দ দিয়ে খুঁজুন অথবা ফিল্টার পরিষ্কার করুন।</p>
@@ -958,7 +959,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
   <footer class="site-footer">
     <div class="container footer-inner">
       <div><strong>আস্থা (ASTHA)</strong> · সময় কাটুক অর্থপূর্ণভাবে।</div>
-      <div>Schema: <code>astha-content-v1</code> · Local MVP (Backend &amp; AI Adapter Ready)</div>
+      <div>Schema: <code>astha-content-v1</code> · Central Content Database</div>
     </div>
   </footer>
 
@@ -1015,7 +1016,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       <div class="modal-head">
         <div>
           <h2 id="owner-modal-title">আস্থা — ওনার কন্টেন্ট ম্যানেজার</h2>
-          <p class="small muted">HTML/JSON প্যাকেজ আপলোড, প্রিভিউ, ইম্পোর্ট ও ব্যাকআপ · আপাতত এই ব্রাউজারে সংরক্ষিত, সবার জন্য প্রকাশ নয়।</p>
+          <p class="small muted">HTML/JSON প্যাকেজ আপলোড, প্রিভিউ, ইম্পোর্ট ও ব্যাকআপ · কেন্দ্রীয় ডেটাবেজে সংরক্ষণ।</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button id="owner-logout-btn" type="button" class="btn btn-outline btn-sm">লক করুন</button>
@@ -1035,7 +1036,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         <!-- TAB 1: IMPORT -->
         <section id="otab-import" class="otab-pane" style="display:flex;flex-direction:column;gap:14px;">
           <div class="notice">
-            একটি HTML বা JSON ফাইলে ৫০, ১০০ বা তার বেশি কনটেন্ট থাকলেও প্ল্যাটফর্ম প্রতিটি কনটেন্টকে <strong>আলাদা পোস্ট</strong> হিসেবে ইম্পোর্ট করবে। <strong>একই ID</strong> থাকলে আপডেট করবে এবং <strong>নতুন ID</strong> হলে নতুন পোস্ট হিসেবে যুক্ত করবে—পুরোনো কোনো কনটেন্ট মুছবে না। সব <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code> ও ক্ষতিকর অ্যাট্রিবিউট স্বয়ংক্রিয়ভাবে স্যানিটাইজ করা হয়।
+            একটি HTML বা JSON ফাইলে ৫০, ১০০ বা তার বেশি কনটেন্ট থাকলেও প্ল্যাটফর্ম প্রতিটি কনটেন্টকে <strong>আলাদা পোস্ট</strong> হিসেবে ইম্পোর্ট করবে। <strong>একই ID</strong> থাকলে ডিফল্টভাবে বাদ যাবে; অনুমতি দিলে আপডেট হবে এবং <strong>নতুন ID</strong> হলে নতুন পোস্ট হিসেবে যুক্ত করবে—পুরোনো কোনো কনটেন্ট মুছবে না। সব <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code> ও ক্ষতিকর অ্যাট্রিবিউট স্বয়ংক্রিয়ভাবে স্যানিটাইজ করা হয়।
           </div>
 
           <div class="field-grid cols-2">
@@ -1064,7 +1065,10 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button id="preview-import-btn" type="button" class="btn btn-primary">প্রিভিউ ও যাচাই করুন</button>
             <button id="confirm-import-btn" type="button" class="btn btn-soft hidden">সব বৈধ কনটেন্ট ইম্পোর্ট করুন</button>
-            <span id="import-status-msg" class="small muted"></span>
+            <span id="import-status-msg" class="small muted" role="status"></span>
+            <label class="small"><input type="checkbox" id="import-allow-update"> একই ID থাকলে আপডেট করুন (না হলে বাদ যাবে)</label>
+            <label class="small"><input type="checkbox" id="import-publish-now"> প্রকাশিত পোস্ট সরাসরি পাবলিক ফিডে দিন (না হলে খসড়া)</label>
+            <button id="legacy-content-export" type="button" class="btn btn-outline btn-sm">পুরোনো ব্রাউজার কনটেন্ট ব্যাকআপ</button>
           </div>
 
           <div id="import-preview-wrap" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
@@ -1095,6 +1099,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
               <option value="all">সব স্ট্যাটাস</option>
               <option value="published">প্রকাশিত (Published)</option>
               <option value="draft">খসড়া (Draft / Unpublished)</option>
+              <option value="archived">Archived</option>
             </select>
           </div>
 
@@ -1418,7 +1423,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const title = ASTHA_SANITIZER.plainText(raw.title || '').trim();
         const bodyRaw = typeof raw.body === 'string' ? raw.body.trim() : '';
         if (!title) return null;
-        const type = CONTENT_TYPES[raw.type] ? raw.type : 'text';
+        const type = Object.prototype.hasOwnProperty.call(CONTENT_TYPES,raw.type) ? raw.type : 'text';
         const tags = Array.isArray(raw.tags)
           ? raw.tags.map((t) => ASTHA_SANITIZER.plainText(t)).filter(Boolean)
           : String(raw.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
@@ -1428,7 +1433,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           type,
           category: normalizeCategory(raw.category),
           title,
-          body: bodyRaw ? ASTHA_SANITIZER.stripUnsafeHtml(bodyRaw) : title,
+          body: bodyRaw ? ASTHA_SANITIZER.stripUnsafeHtml(bodyRaw) : ASTHA_SANITIZER.escapeHtml(title),
           image: ASTHA_SANITIZER.safeUrl(raw.image),
           video: ASTHA_SANITIZER.safeUrl(raw.video),
           tags,
@@ -1988,7 +1993,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         };
       }
       const state = {
-        contents: (() => { const saved = StorageAdapter.get(ASTHA_CONFIG.storageKeys.contents, null); const isSeedOnly = Array.isArray(saved) && saved.length === SEED_CONTENTS.length && saved.every((item, index) => item.id === SEED_CONTENTS[index].id); return !saved || isSeedOnly ? [] : saved; })(),
+        contents: [],
         theme: StorageAdapter.get(ASTHA_CONFIG.storageKeys.theme, 'light'),
         section: 'my-feed',
         search: '',
@@ -2005,7 +2010,70 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         user: readAccountState(null)
       };
 
-      function persistContents() { StorageAdapter.set(ASTHA_CONFIG.storageKeys.contents, state.contents); }
+      // Old browser content remains untouched. Central content is never written into its key.
+      let databaseClient=null, contentRevision=0, contentReady=false, contentBusy=false;
+      const legacyContents=StorageAdapter.get(ASTHA_CONFIG.storageKeys.contents, []);
+      function setContentStatus(message){document.getElementById('feed-db-status').textContent=message;}
+      function fromDatabaseRow(row,index){
+        const raw=row.content_json && typeof row.content_json==='object' && !Array.isArray(row.content_json)?row.content_json:{};
+        const item=normalizeItem({...raw,id:row.external_id||row.id,title:row.title||'Untitled',body:row.body||'',type:row.content_type,status:row.status,createdAt:raw.createdAt||String(row.created_at||'').slice(0,10)},index+1);
+        if(!item)return null;
+        item.id=String(row.external_id||row.id);
+        item.status=row.status;
+        item._dbId=row.id;
+        item._batchId=row.batch_id;
+        delete item._missingId;
+        return item;
+      }
+      function cleanPackageItem(raw){
+        const item=normalizeItem(raw,1);
+        if(!item || item._missingId || !/^[A-Za-z0-9_-]{1,100}$/.test(item.id))throw Error('প্রতিটি পোস্টে বৈধ Unique ID প্রয়োজন।');
+        delete item._missingId;
+        return item;
+      }
+      async function loadCentralContent(){
+        if(!databaseClient)return false;
+        const ticket=++contentRevision;
+        const owner=currentAccountId, admin=AuthAdapter.isAdmin();
+        contentReady=false;
+        setContentStatus('কনটেন্ট লোড হচ্ছে…');
+        try{
+          const all=[];
+          for(let start=0;;start+=500){
+            let query=databaseClient.from('posts').select('id,external_id,title,body,content_type,content_json,status,created_at,batch_id').order('id',{ascending:true}).range(start,start+499);
+            if(!admin)query=query.eq('status','published');
+            const {data,error}=await query;
+            if(error)throw error;
+            if(ticket!==contentRevision||owner!==currentAccountId||admin!==AuthAdapter.isAdmin())return false;
+            all.push(...(data||[]));
+            if(!data||data.length<500)break;
+          }
+          state.contents=all.map(fromDatabaseRow).filter(Boolean);
+          contentReady=true;
+          setContentStatus('');
+          renderFeed();
+          if(AuthAdapter.isAdmin()&&!document.getElementById('owner-modal').classList.contains('hidden')){
+            if(state.ownerTab==='manage')renderOwnerManage();
+            if(state.ownerTab==='stats')renderOwnerStats();
+          }
+          return true;
+        }catch(err){
+          if(ticket===contentRevision){setContentStatus('ডেটাবেজ থেকে কনটেন্ট লোড হয়নি। আবার Reload করুন।');showToast('কনটেন্ট সংযোগে সমস্যা হয়েছে।');}
+          return false;
+        }
+      }
+      async function importCentral(items,name,allowUpdate){
+        if(!databaseClient||!AuthAdapter.isAdmin()||!contentReady)throw Error('ডেটাবেজ প্রস্তুত নয় বা Admin অনুমতি নেই।');
+        const normalized=items.map(cleanPackageItem);
+        const {data,error}=await databaseClient.rpc('astha_import_posts_v1',{p_items:normalized,p_name:name,p_allow_update:allowUpdate});
+        if(error)throw error;
+        if(!data||!data.batch_id)throw Error('ইম্পোর্টের ফল নিশ্চিত করা যায়নি। Reload করে যাচাই করুন।');
+        return data;
+      }
+      function refreshCentralAfterMutation(){
+        contentReady=false;
+        return loadCentralContent();
+      }
       function persistUser() { StorageAdapter.set(accountStorageKey(currentAccountId), state.user); }
 
       function generateNextId(offset = 0) {
@@ -2540,7 +2608,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             <td style="white-space:nowrap;">
               <button type="button" class="btn btn-outline btn-sm" data-oedit="${ASTHA_SANITIZER.escapeHtml(c.id)}">এডিট</button>
               <button type="button" class="btn btn-soft btn-sm" data-otoggle="${ASTHA_SANITIZER.escapeHtml(c.id)}">${c.status === 'published' ? 'আনপাবলিশ' : 'পাবলিশ'}</button>
-              <button type="button" class="btn btn-danger btn-sm" data-odel="${ASTHA_SANITIZER.escapeHtml(c.id)}">মুছুন</button>
+              <button type="button" class="btn btn-danger btn-sm" data-odel="${ASTHA_SANITIZER.escapeHtml(c.id)}">Archive</button>
             </td>
           </tr>
         `).join('') : `<tr><td colspan="6" style="text-align:center;" class="muted">কোনো কনটেন্ট পাওয়া যায়নি।</td></tr>`;
@@ -2573,7 +2641,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.getElementById('ed-title').value = '';
         document.getElementById('ed-body').value = '';
         document.getElementById('ed-tags').value = '';
-        document.getElementById('ed-status').value = 'published';
+        document.getElementById('ed-status').value = 'draft';
         document.getElementById('ed-order').value = state.contents.length + 1;
         document.getElementById('ed-image').value = '';
         document.getElementById('ed-video').value = '';
@@ -2595,7 +2663,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.getElementById('ed-title').value = c.title;
         document.getElementById('ed-body').value = ASTHA_SANITIZER.plainText(c.body);
         document.getElementById('ed-tags').value = (c.tags || []).join(', ');
-        document.getElementById('ed-status').value = c.status;
+        document.getElementById('ed-status').value = c.status==='archived'?'draft':c.status;
         document.getElementById('ed-order').value = c.order || 1;
         document.getElementById('ed-image').value = c.image || '';
         document.getElementById('ed-video').value = c.video || '';
@@ -2634,14 +2702,14 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         msg.style.color = 'var(--success)';
         msg.textContent = `শনাক্ত ফরম্যাট: ${res.format}`;
         banner.className = `notice ${errCount ? 'notice-warn' : 'notice-ok'}`;
-        banner.innerHTML = `মোট শনাক্ত: <strong>${toBn(res.rows.length)}টি</strong> · নতুন যোগ হবে: <strong>${toBn(newCount)}টি</strong> · একই ID আপডেট হবে: <strong>${toBn(updCount)}টি</strong>${errCount ? ` · বাদ পড়বে (ডুপ্লিকেট/ত্রুটিপূর্ণ): <strong>${toBn(errCount)}টি</strong>` : ''}`;
+        banner.innerHTML = `মোট শনাক্ত: <strong>${toBn(res.rows.length)}টি</strong> · নতুন যোগ হবে: <strong>${toBn(newCount)}টি</strong> · একই ID পাওয়া গেছে: <strong>${toBn(updCount)}টি</strong>${errCount ? ` · বাদ পড়বে (ডুপ্লিকেট/ত্রুটিপূর্ণ): <strong>${toBn(errCount)}টি</strong>` : ''}`;
 
         tbody.innerHTML = res.rows.map((r) => {
           if (!r.valid) {
             return `<tr><td><code>${ASTHA_SANITIZER.escapeHtml(r.rawId || r.item?.id || '-')}</code></td><td><span class="chip chip-danger">বাদ</span></td><td colspan="3">${ASTHA_SANITIZER.escapeHtml(r.reason)}</td></tr>`;
           }
           const badge = r.action === 'update'
-            ? '<span class="chip chip-warning">আপডেট (একই ID)</span>'
+            ? '<span class="chip chip-warning">একই ID (সেটিং অনুযায়ী)</span>'
             : '<span class="chip chip-success">নতুন পোস্ট</span>';
           return `<tr>
             <td><code>${ASTHA_SANITIZER.escapeHtml(r.item.id)}</code></td>
@@ -2656,33 +2724,26 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         confirmBtn.classList.toggle('hidden', newCount + updCount === 0);
       }
 
-      function commitStagedImport() {
-        if (!AuthAdapter.isAdmin()) return;
-        if (!state.stagedImport) return;
-        const validRows = state.stagedImport.filter((r) => r.valid);
-        if (!validRows.length) return;
-
-        // Atomic clone so failed state never corrupts existing contents
-        const nextList = [...state.contents];
-        let added = 0, updated = 0;
-        validRows.forEach((r) => {
-          const idx = nextList.findIndex((c) => c.id === r.item.id);
-          if (idx >= 0) {
-            nextList[idx] = { ...nextList[idx], ...r.item };
-            updated++;
-          } else {
-            nextList.unshift(r.item);
-            added++;
-          }
-        });
-        state.contents = nextList;
-        persistContents();
-        state.stagedImport = null;
-        document.getElementById('import-preview-wrap').classList.add('hidden');
-        document.getElementById('confirm-import-btn').classList.add('hidden');
-        document.getElementById('import-status-msg').textContent = '';
-        renderAll();
-        showToast(`সফল! ${toBn(added)}টি নতুন যোগ ও ${toBn(updated)}টি আপডেট হয়েছে।`);
+      async function commitStagedImport() {
+        if(!AuthAdapter.isAdmin()||!state.stagedImport||contentBusy)return;
+        const items=state.stagedImport.filter(r=>r.valid).map(r=>({...r.item,status:document.getElementById('import-publish-now').checked?r.item.status:'draft'}));
+        if(!items.length)return;
+        const allowUpdate=document.getElementById('import-allow-update').checked;
+        const publish=document.getElementById('import-publish-now').checked;
+        if((allowUpdate||publish)&&!window.confirm('নির্বাচিত প্রকাশ/আপডেট সেটিং অনুযায়ী '+items.length+'টি পোস্ট ইম্পোর্ট করবেন?'))return;
+        const account=currentAccountId, btn=document.getElementById('confirm-import-btn'), msg=document.getElementById('import-status-msg');
+        contentBusy=true;btn.disabled=true;msg.textContent='ডেটাবেজে ইম্পোর্ট হচ্ছে…';
+        try{
+          const result=await importCentral(items,'HTML / JSON package',allowUpdate);
+          if(account!==currentAccountId||!AuthAdapter.isAdmin())return;
+          state.stagedImport=null;
+          document.getElementById('import-preview-wrap').classList.add('hidden');
+          btn.classList.add('hidden');
+          msg.textContent='Batch: '+result.batch_id;
+          await refreshCentralAfterMutation();
+          showToast('ইম্পোর্ট সম্পন্ন: '+result.inserted+' নতুন, '+result.updated+' আপডেট, '+result.skipped+' বাদ।');
+        }catch(err){if(account===currentAccountId){msg.textContent='ইম্পোর্ট হয়নি অথবা ফল নিশ্চিত নয়: '+(err.message||'সংযোগ সমস্যা');}}
+        finally{contentBusy=false;btn.disabled=false;}
       }
 
       /* =========================================================================
@@ -2887,16 +2948,21 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.getElementById('confirm-import-btn').classList.add('hidden');
         document.getElementById('import-status-msg').textContent = '';
       }
-      function openOwnerFlow() {
+      async function openOwnerFlow() {
         if (!AuthAdapter.isAdmin()) { showToast('Admin অনুমতি প্রয়োজন।'); return; }
+        if(!contentReady && !await loadCentralContent()){showToast('ডেটাবেজ প্রস্তুত নয়। Reload করুন।');return;}
+        if(!AuthAdapter.isAdmin())return;
         populateOwnerSelects();
         document.getElementById('owner-modal').classList.remove('hidden');
         switchOwnerTab(state.ownerTab);
       }
       window.ASTHA_UI = Object.freeze({
+        attachDatabase(client){databaseClient=client;loadCentralContent();},
         setIdentity(id, role) {
           const nextId = id || null;
           const nextRole = nextId ? (role || 'user') : 'guest';
+          const changed=nextId!==currentAccountId || nextRole!==currentRole;
+          if(changed){contentRevision++;contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
           if (nextId !== currentAccountId) {
             closeOwnerFlow();
             closeGoalModal();
@@ -2911,6 +2977,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           state.role = nextRole;
           if (!AuthAdapter.isAdmin()) closeOwnerFlow();
           renderAll();
+          if(changed&&databaseClient)loadCentralContent();
         },
         openOwnerFlow
       });
@@ -2972,33 +3039,31 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       document.getElementById('owner-search-input').addEventListener('input', renderOwnerManage);
       document.getElementById('owner-cat-filter').addEventListener('change', renderOwnerManage);
       document.getElementById('owner-status-filter').addEventListener('change', renderOwnerManage);
-      document.getElementById('owner-manage-tbody').addEventListener('click', (e) => {
+      document.getElementById('owner-manage-tbody').addEventListener('click', async (e) => {
         const eb = e.target.closest('[data-oedit]');
         if (eb) { loadIntoEditor(eb.getAttribute('data-oedit')); return; }
-        const tb = e.target.closest('[data-otoggle]');
-        if (tb) {
-          const item = state.contents.find((c) => c.id === tb.getAttribute('data-otoggle'));
-          if (item) {
-            item.status = item.status === 'published' ? 'draft' : 'published';
-            persistContents(); renderOwnerManage(); renderAll();
-            showToast(item.status === 'published' ? 'প্রকাশিত হয়েছে।' : 'আনপাবলিশ করা হয়েছে।');
-          }
-          return;
-        }
-        const db = e.target.closest('[data-odel]');
-        if (db) {
-          const id = db.getAttribute('data-odel');
-          if (window.confirm(`আপনি কি নিশ্চিতভাবে "${id}" কনটেন্টটি মুছতে চান?`)) {
-            state.contents = state.contents.filter((c) => c.id !== id);
-            persistContents(); renderOwnerManage(); renderAll();
-            showToast('কনটেন্ট মুছে ফেলা হয়েছে।');
-          }
-        }
+        const tb=e.target.closest('[data-otoggle]');
+        const db=e.target.closest('[data-odel]');
+        if(!tb&&!db)return;
+        if(!AuthAdapter.isAdmin()||!contentReady||contentBusy)return;
+        const item=state.contents.find(c=>c.id===(tb?tb.getAttribute('data-otoggle'):db.getAttribute('data-odel')));
+        if(!item?._dbId)return;
+        // Archive instead of destructive deletion to preserve engagement and batch relationships.
+        const status=db?'archived':item.status==='published'?'draft':'published';
+        if(db&&!window.confirm('পোস্টটি Archive করবেন? তথ্য স্থায়ীভাবে মুছে যাবে না।'))return;
+        const owner=currentAccountId;
+        contentBusy=true;
+        try{
+          const {data,error}=await databaseClient.from('posts').update({status,published_at:status==='published'?new Date().toISOString():null}).eq('id',item._dbId).select('id').single();
+          if(error||!data)throw error||Error('পরিবর্তন নিশ্চিত নয়');
+          if(owner===currentAccountId&&AuthAdapter.isAdmin()){await refreshCentralAfterMutation();showToast(status==='archived'?'আর্কাইভ করা হয়েছে।':status==='published'?'প্রকাশিত হয়েছে।':'আনপাবলিশ করা হয়েছে।');}
+        }catch(err){showToast('পরিবর্তন করা যায়নি: '+(err.message||'সংযোগ সমস্যা'));}
+        finally{contentBusy=false;}
       });
 
       // Editor submit
       document.getElementById('ed-reset-btn').addEventListener('click', resetEditorForm);
-      document.getElementById('editor-form').addEventListener('submit', (e) => {
+      document.getElementById('editor-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const type = document.getElementById('ed-type').value;
         const expl = document.getElementById('ed-explanation').value.trim();
@@ -3024,10 +3089,18 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         }, state.contents.length + 1);
         if (!item) return;
 
-        const idx = state.contents.findIndex((c) => c.id === item.id);
-        if (idx >= 0) { state.contents[idx] = { ...state.contents[idx], ...item }; showToast(`${item.id} আপডেট হয়েছে!`); }
-        else { state.contents.unshift(item); showToast(`${item.id} নতুন পোস্ট হিসেবে যুক্ত হয়েছে!`); }
-        persistContents(); renderAll(); switchOwnerTab('manage');
+        if(!AuthAdapter.isAdmin()||!contentReady||contentBusy)return;
+        const existing=state.contents.find(c=>c.id===state.editingId);
+        if(existing && existing.id!==item.id){showToast('এডিটের সময় Unique ID বদলানো যাবে না।');return;}
+        if(!existing&&state.contents.some(c=>c.id===item.id)){showToast('এই ID রয়েছে। তালিকা থেকে এডিট করুন।');return;}
+        if(existing){for(const k of ['slides','stats','steps','artTheme','hint'])item[k]=existing[k];}
+        const owner=currentAccountId;
+        contentBusy=true;
+        try{
+          await importCentral([item],'Individual editor',!!existing);
+          if(owner===currentAccountId&&AuthAdapter.isAdmin()){await refreshCentralAfterMutation();switchOwnerTab('manage');showToast('ডেটাবেজে সংরক্ষিত হয়েছে।');}
+        }catch(err){showToast('সংরক্ষণ হয়নি: '+(err.message||'সংযোগ সমস্যা'));}
+        finally{contentBusy=false;}
       });
 
       // Exports & Settings
@@ -3037,6 +3110,9 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }
+      document.getElementById('legacy-content-export').addEventListener('click',()=>{
+        downloadFile('astha-legacy-browser-backup.json',JSON.stringify({format:'astha-content-v1',contents:Array.isArray(legacyContents)?legacyContents:[]},null,2),'application/json');
+      });
       document.getElementById('export-json-btn').addEventListener('click', () => {
         const payload = { format: 'astha-content-v1', exportedAt: new Date().toISOString(), contents: state.contents };
         downloadFile('astha-backup.json', JSON.stringify(payload, null, 2), 'application/json');
@@ -3414,6 +3490,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     function boot(){
       if(!window.supabase||!window.supabase.createClient){setMessage('লগইন সার্ভিস লোড হয়নি। পেজ রিফ্রেশ করুন।');return;}
       supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      window.ASTHA_UI.attachDatabase(supabase);
       supabase.auth.onAuthStateChange((event,s)=>{
         if(event==='PASSWORD_RECOVERY' && s?.user){
           lockRecoveryUI();
