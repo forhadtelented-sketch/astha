@@ -854,13 +854,9 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           <button id="theme-toggle-btn" type="button" class="icon-btn" title="লাইট / ডার্ক মোড" aria-label="থিম পরিবর্তন">
             <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
-          <details id="account-menu" class="account-menu">
-            <summary class="icon-btn" aria-label="আরও অপশন" title="আরও অপশন">⋮</summary>
-            <div id="account-menu-items" class="account-menu-panel">
-              <button id="astha-auth-btn" type="button" class="account-menu-item">লগইন</button>
-              <button id="astha-header-signout" type="button" class="account-menu-item" hidden>লগআউট</button>
-            </div>
-          </details>
+          <div id="account-menu" class="account-menu">
+            <button id="account-menu-trigger" type="button" class="icon-btn" aria-label="আরও অপশন" aria-expanded="false" aria-controls="account-menu-items" title="আরও অপশন">⋮</button>
+          </div>
         </div>
       </div>
 
@@ -2054,7 +2050,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const nav = document.getElementById('main-nav');
         const accountMenu = document.getElementById('account-menu');
         const topbarActions = document.querySelector('.topbar-actions');
-        if (accountMenu) accountMenu.open = false;
+        // Account popover is outside the navigation.
         nav.innerHTML = NAV_SECTIONS.map((s) => {
           return `<button type="button" data-nav="${s.key}" class="nav-tab ${state.section === s.key ? 'active' : ''}" aria-label="${s.label}" aria-current="${state.section === s.key ? 'page' : 'false'}">${s.icon}<span>${ASTHA_SANITIZER.escapeHtml(s.label)}</span></button>`;
         }).join('');
@@ -3074,45 +3070,48 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
   </style>
   <style id="astha-account-menu-final-fix">
-    /* Final menu rules: placed after all legacy styles so they cannot be overridden. */
-    #account-menu { position:relative; }
-    #account-menu:not([open]) > #account-menu-items { display:none !important; }
-    #account-menu[open] > #account-menu-items {
-      display:grid !important;
-      position:absolute;
-      top:calc(100% + 8px);
-      right:0;
-      left:auto;
-      bottom:auto;
-      z-index:2000;
-      min-width:190px;
-      max-width:min(88vw,280px);
-      max-height:min(60vh,360px);
-      overflow-y:auto;
-      padding:7px;
-      border:1px solid var(--line,#e7e2d9);
-      border-radius:13px;
-      background:var(--surface,#fff);
-      box-shadow:0 12px 32px #0003;
-    }
+    #account-menu { position:relative; display:flex; align-items:center; justify-content:center; }
+    #account-menu-trigger { width:36px; height:36px; display:grid; place-items:center; font-size:25px; line-height:1; font-weight:700; cursor:pointer; touch-action:manipulation; }
+    #account-menu-trigger[aria-expanded="true"] { color:var(--primary); border-color:var(--primary); }
+    #account-menu-items { position:fixed; z-index:12000; width:min(224px,calc(100vw - 24px)); max-height:min(60vh,360px); overflow-y:auto; display:grid; gap:3px; padding:7px; border:1px solid var(--border,#e7e2d9); border-radius:13px; background:var(--surface,#fff); color:var(--text,#252525); box-shadow:0 12px 32px #0003; }
+    #account-menu-items[hidden], #account-menu-items [hidden] { display:none !important; }
+    #account-menu-items .account-menu-item { min-height:44px; padding:10px 12px; font:inherit; font-size:14px; text-align:left; border-radius:8px; touch-action:manipulation; }
+    #account-menu-items .account-menu-item + .account-menu-item { border-top:1px solid var(--border,#eee8dc); }
+    #astha-about-layer { position:fixed; inset:0; z-index:12001; display:grid; place-items:center; background:#12161890; padding:18px; }
+    #astha-about-layer[hidden], #astha-profile-info[hidden] { display:none !important; }
+    #astha-about-card { width:min(100%,420px); max-height:85vh; overflow:auto; border-radius:20px; padding:24px; background:var(--surface,#fff); color:var(--text,#252525); box-shadow:0 22px 70px #0003; }
+    #astha-profile-info { margin:16px 0; overflow-wrap:anywhere; }
     @media (max-width:639px) {
-      #main-nav > #account-menu { grid-column:5; grid-row:1; }
-      #account-menu[open] > #account-menu-items {
-        position:fixed !important;
-        top:auto;
-        right:10px;
-        left:auto;
-        bottom:calc(76px + env(safe-area-inset-bottom)) !important;
-        z-index:3000;
-        min-width:190px;
-      }
+      #main-nav > #account-menu { grid-column:5; grid-row:1; width:auto; height:auto; min-width:0; align-items:stretch; }
+      #main-nav #account-menu-trigger { width:100%; height:100%; min-height:44px; border:0; border-radius:12px; background:transparent; color:#89847a; }
+      #main-nav #account-menu-trigger[aria-expanded="true"] { color:#9a7538; background:#f8f3e9; }
     }
   </style>
+  <div id="account-menu-items" class="account-menu-panel" hidden aria-label="অ্যাকাউন্ট অপশন">
+    <button id="astha-auth-btn" type="button" class="account-menu-item">Login</button>
+    <button id="astha-about-btn" type="button" class="account-menu-item">About</button>
+    <button id="astha-header-signout" type="button" class="account-menu-item" hidden>Logout</button>
+  </div>
+  <div id="astha-about-layer" hidden>
+    <section id="astha-about-card" role="dialog" aria-modal="true" aria-labelledby="astha-about-title">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h2 id="astha-about-title" style="margin:0;font-size:23px">About Astha</h2>
+        <button id="astha-about-close" class="icon-btn" type="button" aria-label="বন্ধ করুন">×</button>
+      </div>
+      <p style="margin-top:16px"><strong>আস্থা — সময় কাটুক অর্থপূর্ণভাবে।</strong></p>
+      <p>জ্ঞান, বিনোদন, গল্প, সংবাদ ও অনুপ্রেরণার মাধ্যমে সামাজিক যোগাযোগের সময়কে আরও অর্থপূর্ণ করার একটি প্ল্যাটফর্ম।</p>
+    </section>
+  </div>
   <div id="astha-auth-layer" hidden>
     <section id="astha-auth-card" role="dialog" aria-modal="true" aria-labelledby="astha-auth-title">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-        <div><h2 id="astha-auth-title">আস্থায় প্রবেশ</h2><p style="color:#69727a;font-size:13px">আপনার অ্যাকাউন্টে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p></div>
+        <div><h2 id="astha-auth-title">আস্থায় প্রবেশ</h2><p id="astha-auth-description" style="color:#69727a;font-size:13px">আপনার অ্যাকাউন্টে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p></div>
         <button id="astha-auth-close" aria-label="বন্ধ করুন" style="border:0;background:transparent;font-size:22px">×</button>
+      </div>
+      <div id="astha-profile-info" hidden>
+        <p id="astha-profile-name" style="font-weight:700;font-size:17px"></p>
+        <p id="astha-profile-email" style="color:#69727a;font-size:13px"></p>
+        <p id="astha-profile-role" style="font-size:13px"></p>
       </div>
       <form id="astha-auth-form" style="margin-top:18px">
         <label for="astha-auth-email">ইমেইল</label><input id="astha-auth-email" type="email" autocomplete="email" required placeholder="name@example.com">
@@ -3143,7 +3142,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     let supabase=null, session=null, profile=null, mode='login', authRevision=0;
     const authBtn=document.getElementById('astha-auth-btn');
     const actions=document.getElementById('account-menu-items');
-    function showAuth(){layer.hidden=false;message.textContent='';document.getElementById('astha-auth-password').value='';}
+    function showAuth(){closeAccountMenu();layer.hidden=false;message.textContent='';document.getElementById('astha-auth-password').value='';}
     function hideAuth(){layer.hidden=true;}
     function setMessage(s,good){message.textContent=s||'';message.style.color=good?'#23734f':'#9b3d32';}
     async function refreshUser(user){
@@ -3159,7 +3158,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       let nextProfile=null;
       if(user){
         try {
-          const {data,error}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
+          const {data,error}=await supabase.from('profiles').select('role,display_name').eq('id',user.id).maybeSingle();
           if(!error) nextProfile=data;
         } catch (_) { /* fail closed */ }
       }
@@ -3167,13 +3166,18 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       session=user?{user}:null;
       profile=nextProfile;
       window.ASTHA_UI.setIdentity(nextId, profile?.role || (user?'user':'guest'));
-      authBtn.textContent=user?'আমার অ্যাকাউন্ট':'লগইন';
+      authBtn.textContent=user?'Profile':'Login';
+      document.getElementById('astha-profile-info').hidden=!user;
+      document.getElementById('astha-profile-name').textContent=user?(profile?.display_name || 'আস্থা ব্যবহারকারী'):'';
+      document.getElementById('astha-profile-email').textContent=user?.email || '';
+      document.getElementById('astha-profile-role').textContent=user?('Account type: '+(profile?.role==='admin'?'Admin':profile?.role==='creator'?'Creator':'User')):'';
+      document.getElementById('astha-auth-description').textContent=user?'আপনার অ্যাকাউন্টের তথ্য':'আপনার অ্যাকাউন্টে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন।';
       authBtn.title=user?(user.email||'অ্যাকাউন্ট'):'আস্থায় লগইন করুন';
       signout.hidden=!user;
       if(headerSignout) headerSignout.hidden=!user;
       toggle.hidden=!!user;
       form.hidden=!!user;
-      document.getElementById('astha-auth-title').textContent=user?'অ্যাকাউন্ট':'আস্থায় প্রবেশ';
+      document.getElementById('astha-auth-title').textContent=user?'Profile':'আস্থায় প্রবেশ';
       if(user && profile?.role==='admin'){
         if(!document.getElementById('astha-admin-btn')){
           const b=document.createElement('button');
@@ -3181,19 +3185,51 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           b.addEventListener('click',()=>{
             if(session && profile?.role==='admin') window.ASTHA_UI.openOwnerFlow();
           });
-          actions.appendChild(b);
+          actions.insertBefore(b,headerSignout);
         }
       } else document.getElementById('astha-admin-btn')?.remove();
       setMessage(user?('লগইন হয়েছে'+(profile?.role==='admin'?' • Admin':'')):'',true);
     }
 
     const accountMenu=document.getElementById('account-menu');
+    const menuTrigger=document.getElementById('account-menu-trigger');
+    const aboutLayer=document.getElementById('astha-about-layer');
+    function closeAccountMenu(){
+      actions.hidden=true;
+      menuTrigger.setAttribute('aria-expanded','false');
+    }
+    function positionAccountMenu(){
+      const rect=menuTrigger.getBoundingClientRect();
+      const width=actions.offsetWidth;
+      const height=actions.offsetHeight;
+      const mobile=window.matchMedia('(max-width:639px)').matches;
+      actions.style.left=Math.max(12,Math.min(window.innerWidth-width-12,rect.right-width))+'px';
+      actions.style.top=Math.max(12,Math.min(window.innerHeight-height-12,mobile?rect.top-height-10:rect.bottom+8))+'px';
+      actions.style.right='auto';
+      actions.style.bottom='auto';
+    }
+    function openAccountMenu(){
+      actions.hidden=false;
+      positionAccountMenu();
+      menuTrigger.setAttribute('aria-expanded','true');
+    }
+    menuTrigger.addEventListener('click',()=>{
+      if(actions.hidden) openAccountMenu(); else closeAccountMenu();
+    });
     document.addEventListener('click',e=>{
-      if(accountMenu && accountMenu.open && !accountMenu.contains(e.target)) accountMenu.open=false;
+      if(!actions.hidden && !accountMenu.contains(e.target) && !actions.contains(e.target)) closeAccountMenu();
     });
-    if(accountMenu) accountMenu.addEventListener('click',e=>{
-      if(e.target.closest('button.account-menu-item')) accountMenu.open=false;
+    actions.addEventListener('click',e=>{
+      if(e.target.closest('button.account-menu-item')) closeAccountMenu();
     });
+    window.addEventListener('resize',()=>{if(!actions.hidden) closeAccountMenu();});
+    window.addEventListener('scroll',()=>{if(!actions.hidden) positionAccountMenu();},{passive:true});
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){closeAccountMenu();aboutLayer.hidden=true;hideAuth();}
+    });
+    document.getElementById('astha-about-btn').addEventListener('click',()=>{closeAccountMenu();aboutLayer.hidden=false;});
+    document.getElementById('astha-about-close').addEventListener('click',()=>{aboutLayer.hidden=true;});
+    aboutLayer.addEventListener('click',e=>{if(e.target===aboutLayer)aboutLayer.hidden=true;});
 
     authBtn.addEventListener('click',()=>{showAuth();});
     document.getElementById('astha-auth-close').addEventListener('click',hideAuth);
@@ -3221,7 +3257,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       if(error){showAuth();setMessage(error.message);return;}
       await refreshUser(null);
       hideAuth();
-      authBtn.textContent='লগইন';
+      authBtn.textContent='Login';
     }
     signout.addEventListener('click',doSignOut);
     if(headerSignout) headerSignout.addEventListener('click',doSignOut);
