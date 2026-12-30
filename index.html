@@ -1968,6 +1968,43 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 }
 <\/script>
 
+
+  <style id="astha-account-menu-final-fix">
+    /* Final menu rules: placed after all legacy styles so they cannot be overridden. */
+    #account-menu { position:relative; }
+    #account-menu:not([open]) > #account-menu-items { display:none !important; }
+    #account-menu[open] > #account-menu-items {
+      display:grid !important;
+      position:absolute;
+      top:calc(100% + 8px);
+      right:0;
+      left:auto;
+      bottom:auto;
+      z-index:2000;
+      min-width:190px;
+      max-width:min(88vw,280px);
+      max-height:min(60vh,360px);
+      overflow-y:auto;
+      padding:7px;
+      border:1px solid var(--line,#e7e2d9);
+      border-radius:13px;
+      background:var(--surface,#fff);
+      box-shadow:0 12px 32px #0003;
+    }
+    @media (max-width:639px) {
+      #main-nav > #account-menu { grid-column:5; grid-row:1; }
+      #account-menu[open] > #account-menu-items {
+        position:fixed;
+        top:auto;
+        right:10px;
+        left:auto;
+        bottom:calc(76px + env(safe-area-inset-bottom));
+        z-index:3000;
+        min-width:190px;
+      }
+    }
+  </style>
+
 </body>
 </html>`;
 
