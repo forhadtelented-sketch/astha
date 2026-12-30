@@ -953,6 +953,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       </div>
 
       <div id="feed-container" class="feed-list"></div>
+      <div id="feed-more-wrap" hidden style="text-align:center;padding:12px 0"><button id="feed-more" type="button" class="btn btn-outline">আরও পোস্ট দেখুন</button><p id="feed-page-info" class="small muted" style="margin-top:6px"></p></div>
       <div id="shop-container" class="hidden"></div>
 
       <div id="feed-db-status" class="small muted" role="status"></div>
@@ -2120,7 +2121,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         StorageAdapter.set(key,{...old,likes:state.user.likes,comments:state.user.comments,wishlist:state.user.wishlist,activeSeconds:state.user.activeSeconds});
       }
       function resetPrivate(){
-        privateRevision++;privateReady=false;privateBusy=false;pollTotals=new Map();privatePending.clear();
+        privateRevision++;privateReady=false;privateBusy=false;pollTotals=new Map();privatePending.clear();pollLoading.clear();
       }
       function defaultProfile(){return {goals:['knowledge','growth'],challenge:'',dailyMinutes:15,stage:'student'};}
       function validProfile(v){
@@ -2157,7 +2158,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           }
           for(const b of ballots){const p=byDb.get(b.post_id);if(p&&b.choice>=0&&b.choice<p.options.length)next.pollVotes[p.id]=b.choice;}
           Object.assign(state.user,next);privateReady=true;
-          await Promise.all(state.contents.filter(p=>p.type==='poll'&&p.status==='published').map(p=>loadPoll(p.id,false)));
+          // Poll totals are requested only for displayed polls already answered by this account.
           return owner===currentAccountId&&ticket===privateRevision;
         }catch(err){if(owner===currentAccountId&&ticket===privateRevision)showToast('ব্যক্তিগত তথ্য লোড হয়নি। Reload করুন।');return false;}
       }
@@ -2219,10 +2220,11 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.getElementById('stat-liked').textContent=engagementReady?toBn([...engagement.values()].filter(e=>e.liked).length):'—';
         if(AuthAdapter.isAdmin()&&state.ownerTab==='stats'&&!document.getElementById('owner-modal').classList.contains('hidden'))renderOwnerStats();
       }
-      async function loadEngagement({repaint=true,quiet=false}={}){
+      async function loadEngagement({repaint=true,quiet=false,ids=null}={}){
         if(!databaseClient)return false;
         const ticket=++engagementRevision,owner=currentAccountId,contentTicket=contentRevision;
-        const next=new Map(), posts=state.contents.filter(p=>p.status==='published'&&p._dbId);
+        const wanted=ids?new Set(ids):null;
+        const next=wanted?new Map(engagement):new Map(), posts=state.contents.filter(p=>p.status==='published'&&p._dbId&&(!wanted||wanted.has(p._dbId)));
         try{
           for(let i=0;i<posts.length;i+=150){
             const {data,error}=await databaseClient.rpc('astha_post_engagement_v1',{p_posts:posts.slice(i,i+150).map(p=>p._dbId)});
@@ -2275,7 +2277,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const result=await operation(post._dbId,owner);
           if(result?.error)throw result.error;
           if(owner!==currentAccountId)return false;
-          await loadEngagement({repaint:false});
+          await loadEngagement({repaint:false,ids:[post._dbId]});
           return owner===currentAccountId;
         }catch(err){if(owner===currentAccountId)showToast('পরিবর্তন নিশ্চিত হয়নি। আবার চেষ্টা করুন।');return false;}
         finally{engagementBusy=false;if(owner===currentAccountId)renderEngagement();}
@@ -2413,7 +2415,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         // Image media
         if (post.type === 'image' || (post.image && !['video','carousel'].includes(post.type))) {
           parts.push(`<div class="post-media">${post.image
-            ? `<img src="${ASTHA_SANITIZER.escapeHtml(post.image)}" alt="${ASTHA_SANITIZER.escapeHtml(post.title)}" loading="lazy" />`
+            ? `<img src="${ASTHA_SANITIZER.escapeHtml(post.image)}" alt="${ASTHA_SANITIZER.escapeHtml(post.title)}" loading="lazy" decoding="async" />`
             : `<div class="post-art-cover">${artCover(post.artTheme || 'compute')}</div>`}</div>`);
         }
 
@@ -2435,7 +2437,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             <div class="carousel-box" data-carousel="${ASTHA_SANITIZER.escapeHtml(post.id)}">
               <div class="carousel-slide" aria-live="polite">
                 <span class="small muted">স্লাইড ${toBn(idx + 1)} / ${toBn(post.slides.length)}</span>
-                <img class="carousel-image" ${slide.image?`src="${ASTHA_SANITIZER.escapeHtml(slide.image)}"`:'hidden'} alt="" loading="lazy" />
+                <img class="carousel-image" ${slide.image?`src="${ASTHA_SANITIZER.escapeHtml(slide.image)}"`:'hidden'} alt="" loading="lazy" decoding="async" />
                 <h4>${ASTHA_SANITIZER.escapeHtml(slide.heading)}</h4>
                 <p>${ASTHA_SANITIZER.escapeHtml(slide.text)}</p>
               </div>
@@ -2481,21 +2483,22 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         // Poll
         if (post.type === 'poll' && post.options && post.options.length) {
           const voted = state.user.pollVotes[post.id];
+          const totalsReady=pollTotals.has(post.id);
           const baseVotes = pollTotals.get(post.id)||post.options.map(()=>0);
           const total = baseVotes.reduce((a, b) => a + b, 0);
           parts.push(`
             <div class="poll-options">
               ${post.options.map((opt, i) => {
-                const pct = voted !== undefined && total>0 ? Math.round((baseVotes[i] / total) * 100) : 0;
+                const pct = voted !== undefined && totalsReady && total>0 ? Math.round((baseVotes[i] / total) * 100) : 0;
                 return `<button type="button" class="poll-opt ${voted === i ? 'voted' : ''}" data-poll="${ASTHA_SANITIZER.escapeHtml(post.id)}:${i}">
                   <div class="poll-bar" style="width:${pct}%;"></div>
                   <div class="poll-opt-content">
                     <span>${ASTHA_SANITIZER.escapeHtml(opt)}</span>
-                    ${voted !== undefined ? `<span>${toBn(pct)}%</span>` : ''}
+                    ${voted !== undefined && totalsReady ? `<span>${toBn(pct)}%</span>` : ''}
                   </div>
                 </button>`;
               }).join('')}
-              ${voted !== undefined ? `<p class="small muted">মোট ভোট: ${toBn(total)}</p>` : ''}
+              ${voted !== undefined ? `<p class="small muted">${totalsReady?'মোট ভোট: '+toBn(total):'ভোটের ফলাফল লোড হচ্ছে…'}</p>` : ''}
             </div>
           `);
         }
@@ -2624,7 +2627,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const allowed=new Set(posts.map(p=>p.id));return ranked.filter(p=>allowed.has(p.id));
       }
       function refreshMix(){
-        mixOrder.clear();mixRandom.clear();renderFeed();
+        mixOrder.clear();mixRandom.clear();resetFeedWindow();renderFeed();
       }
       function updateFeedbackControls(){
         const btn=document.getElementById('mix-reset-feedback');
@@ -2654,12 +2657,28 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       }
       setInterval(sampleViewing,5000);
       document.addEventListener('visibilitychange',()=>{viewLast=0;});
-      function renderFeed() {
+      const FEED_PAGE_SIZE=12;
+      let feedLimit=FEED_PAGE_SIZE,feedScope='',renderedFeedIds=[],pollLoading=new Map(),lastSocialSync=0,socialSyncBusy=false;
+      function resetFeedWindow(){feedLimit=FEED_PAGE_SIZE;feedScope='';renderedFeedIds=[];}
+      function loadVisiblePolls(){
+        if(!currentAccountId||!privateReady)return;
+        for(const id of renderedFeedIds){
+          const p=state.contents.find(x=>x.id===id);
+          if(p?.type==='poll'&&state.user.pollVotes[id]!==undefined&&!pollTotals.has(id)&&!pollLoading.has(id)){
+            const token=Symbol();pollLoading.set(id,token);
+            loadPoll(id).finally(()=>{if(pollLoading.get(id)===token)pollLoading.delete(id);});
+          }
+        }
+      }
+      function renderFeed(append=false) {
         const feedEl = document.getElementById('feed-container');
         const shopEl = document.getElementById('shop-container');
         const toolbar = document.getElementById('feed-toolbar');
         const emptyEl = document.getElementById('feed-empty');
         const tagBar = document.getElementById('active-tag-bar');
+        const moreWrap=document.getElementById('feed-more-wrap');moreWrap.hidden=true;
+        const scope=JSON.stringify([currentAccountId,state.section,state.search,state.typeFilter,state.tagFilter]);
+        if(scope!==feedScope){feedScope=scope;feedLimit=FEED_PAGE_SIZE;renderedFeedIds=[];append=false;}
         const mix=state.section==='my-feed';
         document.getElementById('mix-reset-feedback').hidden=!mix||!personalized()||![...lessTopics.values()].some(t=>t>Date.now());
         document.getElementById('mix-refresh').hidden=!mix;
@@ -2758,15 +2777,21 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         }
 
         document.getElementById('feed-count').textContent = `${toBn(list.length)}টি পোস্ট`;
+        const total=list.length,visible=list.slice(0,feedLimit),prior=renderedFeedIds;
+        const canAppend=append&&prior.length<=visible.length&&prior.every((id,i)=>id===visible[i].id)&&feedEl.children.length===prior.length;
+        renderedFeedIds=visible.map(p=>p.id);
+        moreWrap.hidden=visible.length>=total;
+        document.getElementById('feed-page-info').textContent=toBn(visible.length)+' / '+toBn(total)+' পোস্ট';
+        list=canAppend?visible.slice(prior.length):visible;
 
-        if (!list.length) {
+        if (!visible.length) {
           feedEl.innerHTML = '';
           emptyEl.classList.remove('hidden');
           return;
         }
         emptyEl.classList.add('hidden');
 
-        feedEl.innerHTML = list.map((post) => {
+        const feedHtml = list.map((post) => {
           const tMeta = CONTENT_TYPES[post.type] || CONTENT_TYPES.text;
           const social=engagementFor(post._dbId);
           const liked=!!social?.liked;
@@ -2826,6 +2851,8 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             </article>
           `;
         }).join('');
+        if(canAppend)feedEl.insertAdjacentHTML('beforeend',feedHtml);else feedEl.innerHTML=feedHtml;
+        loadVisiblePolls();
       }
 
       function renderAll() {
@@ -3386,7 +3413,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const nextId = id || null;
           const nextRole = nextId ? (role || 'user') : 'guest';
           const changed=nextId!==currentAccountId || nextRole!==currentRole;
-          if(changed){mixOrder.clear();resetPrivate();resetEngagement();commentRequest.clear();contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
+          if(changed){mixOrder.clear();resetFeedWindow();lastSocialSync=0;resetPrivate();resetEngagement();commentRequest.clear();contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
           if (nextId !== currentAccountId) {
             closeOwnerFlow();
             closeGoalModal();
@@ -3585,11 +3612,14 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
       // Poll only while visible, refresh counts in place to avoid losing input or focus.
       async function syncEngagement(){
-        if(document.hidden||!contentReady||engagementBusy)return;
-        if(!await loadEngagement({repaint:false,quiet:true}))return;
-        renderEngagement();
+        if(document.hidden||!document.hasFocus()||!contentReady||engagementBusy||socialSyncBusy||Date.now()-lastSocialSync<115000)return;
+        if(!['my-feed','saved',...CATEGORIES].includes(state.section))return;
+        const visible=new Set(renderedFeedIds),ids=state.contents.filter(p=>visible.has(p.id)&&p.status==='published').map(p=>p._dbId);
+        if(!ids.length)return;
+        socialSyncBusy=true;lastSocialSync=Date.now();
+        try{if(await loadEngagement({repaint:false,quiet:true,ids}))renderEngagement();}finally{socialSyncBusy=false;}
       }
-      setInterval(syncEngagement,30000);
+      setInterval(syncEngagement,120000);
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEngagement();});
       // Mindful time tracker (only counts while tab is visible)
       setInterval(() => {
@@ -3611,6 +3641,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         }
       });
 
+      document.getElementById('feed-more').addEventListener('click',()=>{feedLimit+=FEED_PAGE_SIZE;renderFeed(true);});
       document.getElementById('mix-refresh').addEventListener('click',refreshMix);
       document.getElementById('mix-reset-feedback').addEventListener('click',()=>{
         if(!personalized())return;lessTopics.clear();StorageAdapter.set(feedbackKey(),[]);updateFeedbackControls();showToast('ফিডের কম দেখানোর পছন্দ মুছে ফেলা হয়েছে।');
