@@ -940,6 +940,8 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             <option value="all">সব ধরন</option>
           </select>
           <span id="feed-count" class="small muted">০টি পোস্ট</span>
+          <button id="mix-refresh" type="button" class="btn btn-outline btn-sm" hidden>নতুন মিক্স</button>
+          <button id="mix-personalization" type="button" class="btn btn-outline btn-sm" hidden aria-pressed="true">ব্যক্তিগত ফিড</button>
         </div>
       </div>
 
@@ -2067,8 +2069,9 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           setContentStatus('');
           if(owner)await loadPrivate();
           if(ticket!==contentRevision||owner!==currentAccountId)return false;
-          renderSidebar();renderFeed();
-          await loadEngagement();
+          await loadEngagement({repaint:false});
+          if(ticket!==contentRevision||owner!==currentAccountId)return false;
+          mixOrder.clear();renderSidebar();renderFeed();
           if(AuthAdapter.isAdmin()&&!document.getElementById('owner-modal').classList.contains('hidden')){
             if(state.ownerTab==='manage')renderOwnerManage();
             if(state.ownerTab==='stats')renderOwnerStats();
@@ -2536,47 +2539,98 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       }
 
       // Generate one stable shuffle per document load, never on a like/comment repaint.
-      const mixRandom = new Map();
-      const mixPrevious = new Map();
-      const mixFirst = new Map();
-      function rankMixFeed(posts, profile) {
-        const account = currentAccountId || 'guest';
-        if (!mixPrevious.has(account)) {
-          const prior = StorageAdapter.get('astha_mix_first_v1:' + account, '');
-          mixPrevious.set(account, typeof prior === 'string' ? prior : '');
-        }
-        const remaining = posts.map(post => {
-          if (!mixRandom.has(post.id)) mixRandom.set(post.id, Math.random());
-          const score = Math.max(0, PersonalizationAdapter.scorePost(post, profile) || 0);
-          // Interest gives a bounded advantage without permanently burying other content.
-          return { post, rank: mixRandom.get(post.id) + Math.min(score, 12) * 0.07 };
-        }).sort((a,b) => b.rank-a.rank || String(a.post.id).localeCompare(String(b.post.id)));
-        const ordered = [];
-        while (remaining.length) {
-          let idx = 0;
-          if (ordered.length) {
-            const last = ordered[ordered.length-1];
-            const different = remaining.findIndex(x => x.post.category !== last.category && x.post.type !== last.type);
-            if (different >= 0 && remaining[0].rank - remaining[different].rank <= 0.32) idx = different;
-          } else if (remaining.length > 1 && remaining[0].post.id === mixPrevious.get(account)) {
-            idx = 1;
+      // Phase 3: bounded recommendation signals, stable order until explicit refresh.
+      const mixRandom=new Map(),mixOrder=new Map(),mixPrevious=new Map();
+      let viewing=new Map(),viewOwner=null,viewLast=0;
+      const feedPreferenceKey=()=> 'astha_mix_preference_v1:'+currentAccountId;
+      function personalized(){return !!currentAccountId&&StorageAdapter.get(feedPreferenceKey(),true)!==false;}
+      function viewKey(){return 'astha_mix_view_v1:'+currentAccountId;}
+      function resetMix(){
+        mixRandom.clear();mixOrder.clear();mixPrevious.clear();viewing=new Map();viewOwner=currentAccountId;viewLast=0;
+        if(personalized()){
+          const raw=StorageAdapter.get(viewKey(),[])||[];
+          if(Array.isArray(raw))for(const row of raw.slice(0,300)){
+            if(Array.isArray(row)&&typeof row[0]==='string'&&Number.isFinite(row[1])&&Number.isFinite(row[2])&&Date.now()-row[2]<7*86400000)viewing.set(row[0],{seconds:Math.max(0,Math.min(30,row[1])),at:row[2]});
           }
-          ordered.push(remaining.splice(idx,1)[0].post);
         }
-        // Remember only the first unfiltered result, not personal content or interactions.
-        if (ordered.length && !state.search && !state.tagFilter && state.typeFilter === 'all' && !mixFirst.has(account)) {
-          mixFirst.set(account, ordered[0].id);
-          StorageAdapter.set('astha_mix_first_v1:' + account, ordered[0].id);
+      }
+      function recommendationOrder(posts,signals,previous=''){
+        const remaining=posts.map(post=>({post,...signals(post)})).sort((a,b)=>b.rank-a.rank||String(a.post.id).localeCompare(String(b.post.id)));
+        const ordered=[];
+        while(remaining.length){
+          const last=ordered[ordered.length-1],recent=ordered.slice(-4);
+          let best=0,bestScore=-Infinity;
+          for(let i=0;i<remaining.length;i++){
+            const x=remaining[i],p=x.post;
+            if(!ordered.length&&remaining.length>1&&p.id===previous)continue;
+            const diversity=last?(.10*(p.category!==last.category)+.06*(p.type!==last.type)+.04*(recent.every(y=>y.category!==p.category))):0;
+            const score=x.rank+diversity;
+            if(score>bestScore){bestScore=score;best=i;}
+          }
+          ordered.push(remaining.splice(best,1)[0].post);
         }
         return ordered;
       }
-
+      function rankMixFeed(posts,profile){
+        const account=currentAccountId||'guest';
+        if(viewOwner!==currentAccountId)resetMix();
+        const known=mixOrder.get(account);
+        if(known){
+          const positions=new Map(known.map((id,i)=>[id,i]));
+          if(posts.every(p=>positions.has(p.id)))return [...posts].sort((a,b)=>positions.get(a.id)-positions.get(b.id));
+        }
+        const all=state.contents.filter(p=>p.status==='published');
+        const enabled=personalized(),cats=new Map(),types=new Map(),tags=new Map(),saved=new Set(state.user.saved);
+        const add=(map,key,w)=>map.set(key,Math.min(12,(map.get(key)||0)+w));
+        if(enabled)for(const p of all){
+          const w=(engagementFor(p._dbId)?.liked?3:0)+(saved.has(p.id)?4:0)+(state.user.quizAnswers[p.id]!==undefined?1:0)+(state.user.pollVotes[p.id]!==undefined?1:0);
+          if(w){add(cats,p.category,w);add(types,p.type,w);for(const tag of new Set((p.tags||[]).slice(0,12)))add(tags,tag,w);}
+        }
+        const previous=StorageAdapter.get('astha_mix_first_v1:'+account,'');
+        const ranked=recommendationOrder(all,p=>{
+          if(!mixRandom.has(p.id))mixRandom.set(p.id,Math.random());
+          const social=engagementFor(p._dbId),age=Math.max(0,(Date.now()-Date.parse(p.createdAt||''))/86400000);
+          const goal=enabled?Math.min(1,Math.max(0,PersonalizationAdapter.scorePost(p,profile)||0)/12):0;
+          const affinity=enabled?Math.min(1,((cats.get(p.category)||0)/12*.55+(types.get(p.type)||0)/12*.20+Math.max(0,...(p.tags||[]).slice(0,12).map(t=>(tags.get(t)||0)/12))*.25)):0;
+          const novelty=.65*mixRandom.get(p.id)+.35*(Number.isFinite(age)?Math.exp(-age/30):0);
+          const popularity=Math.min(1,Math.log1p((social?.likes||0)+(social?.comments||0)*.5)/Math.log(101));
+          const seen=enabled?Math.min(1,(viewing.get(p.id)?.seconds||0)/30):0;
+          // Viewing time reduces repeated exposure; it is not a reward for prolonged attention.
+          return {rank:.30*goal+.25*affinity+.15*novelty+.05*popularity+.05*(1-seen)};
+        },typeof previous==='string'?previous:'');
+        mixOrder.set(account,ranked.map(p=>p.id));
+        if(ranked.length)StorageAdapter.set('astha_mix_first_v1:'+account,ranked[0].id);
+        const allowed=new Set(posts.map(p=>p.id));return ranked.filter(p=>allowed.has(p.id));
+      }
+      function refreshMix(){
+        mixOrder.clear();mixRandom.clear();renderFeed();
+      }
+      function sampleViewing(){
+        const now=Date.now(),elapsed=viewLast?Math.min(5,Math.max(0,(now-viewLast)/1000)):0;viewLast=now;
+        if(!elapsed||!personalized()||viewOwner!==currentAccountId||document.hidden||!document.hasFocus()||state.section!=='my-feed'||!contentReady)return;
+        if(document.querySelector('.modal-backdrop:not(.hidden),#astha-auth-layer:not([hidden]),#astha-about-layer:not([hidden])'))return;
+        const h=window.innerHeight;let best=null,bestRatio=0;
+        for(const card of document.querySelectorAll('#feed-container .post-card')){
+          const rect=card.getBoundingClientRect();const ratio=Math.max(0,Math.min(h,rect.bottom)-Math.max(0,rect.top))/Math.max(1,Math.min(h,rect.height));
+          if(ratio>=.55&&ratio>bestRatio){best=card;bestRatio=ratio;}
+        }
+        if(!best)return;const id=best.id.slice(5),old=viewing.get(id);
+        if((old?.seconds||0)>=30)return;
+        viewing.set(id,{seconds:Math.min(30,(old?.seconds||0)+elapsed),at:now});
+        if(viewing.size>300)viewing.delete(viewing.keys().next().value);
+        StorageAdapter.set(viewKey(),[...viewing].map(([id,v])=>[id,v.seconds,v.at]));
+      }
+      setInterval(sampleViewing,5000);
+      document.addEventListener('visibilitychange',()=>{viewLast=0;});
       function renderFeed() {
         const feedEl = document.getElementById('feed-container');
         const shopEl = document.getElementById('shop-container');
         const toolbar = document.getElementById('feed-toolbar');
         const emptyEl = document.getElementById('feed-empty');
         const tagBar = document.getElementById('active-tag-bar');
+        const mix=state.section==='my-feed';
+        document.getElementById('mix-refresh').hidden=!mix;
+        const pref=document.getElementById('mix-personalization');pref.hidden=!mix||!currentAccountId;pref.setAttribute('aria-pressed',String(personalized()));pref.textContent=personalized()?'ব্যক্তিগত ফিড':'সাধারণ ফিড';
 
         if (state.section === 'journal') {
           toolbar.classList.add('hidden');
@@ -3252,7 +3306,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           stage: document.getElementById('goal-stage-select').value
         };
         if(!await writePrivate('profile','main',profile))return;
-        state.user.profile=validProfile(profile);closeGoalModal(); state.section = 'my-feed'; renderAll();
+        state.user.profile=validProfile(profile);mixOrder.clear();closeGoalModal(); state.section = 'my-feed'; renderAll();
         showToast('আপনার লক্ষ্য অনুযায়ী ফিড সাজানো হয়েছে!');
       });
 
@@ -3280,11 +3334,12 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const nextId = id || null;
           const nextRole = nextId ? (role || 'user') : 'guest';
           const changed=nextId!==currentAccountId || nextRole!==currentRole;
-          if(changed){resetPrivate();resetEngagement();commentRequest.clear();contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
+          if(changed){mixOrder.clear();resetPrivate();resetEngagement();commentRequest.clear();contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
           if (nextId !== currentAccountId) {
             closeOwnerFlow();
             closeGoalModal();
             currentAccountId = nextId;
+            resetMix();
             state.user = readAccountState(nextId);
             if(nextId)Object.assign(state.user,{saved:[],notes:Object.create(null),quizAnswers:Object.create(null),pollVotes:Object.create(null),stepChecks:Object.create(null),profile:defaultProfile()});
             state.openDrawer = {};
@@ -3476,6 +3531,13 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         }
       });
 
+      document.getElementById('mix-refresh').addEventListener('click',refreshMix);
+      document.getElementById('mix-personalization').addEventListener('click',()=>{
+        if(!requireAccount())return;
+        const enabled=!personalized();StorageAdapter.set(feedPreferenceKey(),enabled);
+        if(!enabled)StorageAdapter.set(viewKey(),[]);
+        resetMix();renderFeed();showToast(enabled?'ব্যক্তিগত ফিড চালু':'সাধারণ ফিড চালু; দেখার তথ্য মুছে ফেলা হয়েছে।');
+      });
       renderAll();
     })();
   </script>
