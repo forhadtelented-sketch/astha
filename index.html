@@ -1222,7 +1222,15 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
               </div>
             </div>
 
-            <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <div class="field-grid cols-2">
+              <div class="field"><label for="ed-slides">Carousel / Story slides (JSON array)</label><textarea id="ed-slides" rows="5" class="field-textarea" placeholder='[{"heading":"শিরোনাম","text":"বর্ণনা","image":"https://..."}]'></textarea></div>
+              <div class="field"><label for="ed-stats">Infographic stats (JSON array)</label><textarea id="ed-stats" rows="5" class="field-textarea" placeholder='[{"value":"১০","label":"তথ্য"}]'></textarea></div>
+              <div class="field"><label for="ed-steps">Interactive checklist (প্রতি লাইনে একটি)</label><textarea id="ed-steps" rows="3" class="field-textarea"></textarea></div>
+              <div class="field"><label for="ed-media-ratio">Video format</label><select id="ed-media-ratio" class="field-select"><option value="">Default</option><option value="portrait">Portrait (9:16)</option><option value="square">Square</option><option value="landscape">Landscape</option></select><label for="ed-poster">Video poster URL</label><input id="ed-poster" type="url" class="field-input"/></div>
+            </div>
+            <div id="ed-live-preview" class="post-card hidden"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+              <button id="ed-preview-btn" type="button" class="btn btn-outline">Preview</button>
               <button id="ed-reset-btn" type="button" class="btn btn-outline">নতুন ফর্ম</button>
               <button type="submit" class="btn btn-primary">সংরক্ষণ করুন</button>
             </div>
@@ -1465,16 +1473,19 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           moral: ASTHA_SANITIZER.plainText(raw.moral || ''),
           hint: ASTHA_SANITIZER.plainText(raw.hint || ''),
           solution: ASTHA_SANITIZER.plainText(raw.solution || ''),
-          slides: Array.isArray(raw.slides) ? raw.slides.map((s) => ({
+          slides: Array.isArray(raw.slides) ? raw.slides.filter(s=>s&&typeof s==='object').slice(0,40).map((s) => ({
             heading: ASTHA_SANITIZER.plainText(s.heading || ''),
-            text: ASTHA_SANITIZER.plainText(s.text || '')
-          })).filter((s) => s.heading || s.text) : [],
-          stats: Array.isArray(raw.stats) ? raw.stats.map((s) => ({
+            text: ASTHA_SANITIZER.plainText(s.text || ''),
+            image: ASTHA_SANITIZER.safeUrl(s.image)
+          })).filter((s) => s.heading || s.text || s.image) : [],
+          stats: Array.isArray(raw.stats) ? raw.stats.filter(s=>s&&typeof s==='object').slice(0,30).map((s) => ({
             value: ASTHA_SANITIZER.plainText(s.value || ''),
             label: ASTHA_SANITIZER.plainText(s.label || '')
           })).filter((s) => s.value || s.label) : [],
           steps: Array.isArray(raw.steps) ? raw.steps.map((s) => ASTHA_SANITIZER.plainText(s)).filter(Boolean) : [],
-          artTheme: ASTHA_SANITIZER.plainText(raw.artTheme || '')
+          artTheme: ASTHA_SANITIZER.plainText(raw.artTheme || ''),
+          mediaRatio: ['portrait','square','landscape'].includes(raw.mediaRatio)?raw.mediaRatio:'',
+          poster: ASTHA_SANITIZER.safeUrl(raw.poster)
         };
       }
 
@@ -1903,6 +1914,9 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 - সব কনটেন্ট বাংলায়, নির্ভুল ও তথ্যবহুল হবে। কোনো বানানো সংবাদ থাকবে না।
 - Supported type: text, image, video, card, carousel, quiz, poll, puzzle, story, news, infographic, interactive
 - Supported category: জ্ঞান, জীবন ও উন্নয়ন, গল্প ও অনুপ্রেরণা, বিনোদন, কুইজ ও চ্যালেঞ্জ, সংবাদ
+- Carousel ও story slides: [{"heading":"শিরোনাম","text":"বর্ণনা","image":"https://..."}]; image ঐচ্ছিক।
+- Video: video URL, poster URL, mediaRatio: portrait (9:16), square বা landscape।
+- Card/story/news/infographic-এ image URL ব্যবহার করা যাবে।
 
 <!DOCTYPE html>
 <html lang="bn">
@@ -2039,6 +2053,8 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         item.status=row.status;
         item._dbId=row.id;
         item._batchId=row.batch_id;
+        item._scheduledAt=row.scheduled_at||null;
+        item._publishedAt=row.published_at||null;
         delete item._missingId;
         return item;
       }
@@ -2057,7 +2073,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         try{
           const all=[];
           for(let start=0;;start+=500){
-            let query=databaseClient.from('posts').select('id,external_id,title,body,content_type,content_json,status,created_at,batch_id').order('id',{ascending:true}).range(start,start+499);
+            let query=databaseClient.from('posts').select('id,external_id,title,body,content_type,content_json,status,created_at,batch_id,scheduled_at,published_at').order('id',{ascending:true}).range(start,start+499);
             if(!admin)query=query.eq('status','published');
             const {data,error}=await query;
             if(error)throw error;
@@ -2395,7 +2411,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           parts.push('<div class="astha-visual-strip" style="--av-bg:'+bg+';--av-fg:'+fg+'"><span class="astha-visual-mark" aria-hidden="true">'+mark+'</span><span>'+label+'</span><span class="astha-visual-line"></span></div>');
         }
         // Image media
-        if (post.type === 'image') {
+        if (post.type === 'image' || (post.image && !['video','carousel'].includes(post.type))) {
           parts.push(`<div class="post-media">${post.image
             ? `<img src="${ASTHA_SANITIZER.escapeHtml(post.image)}" alt="${ASTHA_SANITIZER.escapeHtml(post.title)}" loading="lazy" />`
             : `<div class="post-art-cover">${artCover(post.artTheme || 'compute')}</div>`}</div>`);
@@ -2404,7 +2420,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         // Video media
         if (post.type === 'video') {
           parts.push(`<div class="post-media">${post.video
-            ? `<video controls preload="metadata" src="${ASTHA_SANITIZER.escapeHtml(post.video)}">আপনার ব্রাউজার ভিডিও প্লে করতে পারছে না।</video>`
+            ? `<video class="${post.mediaRatio==='portrait'?'portrait-video':''}" controls playsinline preload="none" ${post.poster?`poster="${ASTHA_SANITIZER.escapeHtml(post.poster)}"`:''} src="${ASTHA_SANITIZER.escapeHtml(post.video)}">আপনার ব্রাউজার ভিডিও প্লে করতে পারছে না।</video>`
             : `<div class="post-art-cover" style="position:relative;">${artCover(post.artTheme || 'solar')}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(16,20,23,0.22);"><span class="chip" style="background:var(--surface);padding:6px 14px;font-weight:600;">▶ ভিডিও প্লেয়ার (লিঙ্ক যুক্ত করলে চালু হবে)</span></div></div>`}</div>`);
         }
 
@@ -2412,13 +2428,14 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         parts.push(`<div class="post-body">${post.body}</div>`);
 
         // Carousel
-        if (post.type === 'carousel' && post.slides && post.slides.length) {
+        if (['carousel','story'].includes(post.type) && post.slides && post.slides.length) {
           const idx = Math.max(0, Math.min(post.slides.length - 1, state.carouselIdx[post.id] || 0));
           const slide = post.slides[idx];
           parts.push(`
             <div class="carousel-box" data-carousel="${ASTHA_SANITIZER.escapeHtml(post.id)}">
               <div class="carousel-slide" aria-live="polite">
                 <span class="small muted">স্লাইড ${toBn(idx + 1)} / ${toBn(post.slides.length)}</span>
+                <img class="carousel-image" ${slide.image?`src="${ASTHA_SANITIZER.escapeHtml(slide.image)}"`:'hidden'} alt="" loading="lazy" />
                 <h4>${ASTHA_SANITIZER.escapeHtml(slide.heading)}</h4>
                 <p>${ASTHA_SANITIZER.escapeHtml(slide.text)}</p>
               </div>
@@ -2918,10 +2935,11 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             <td style="min-width:200px;"><strong>${ASTHA_SANITIZER.escapeHtml(c.title)}</strong></td>
             <td>${ASTHA_SANITIZER.escapeHtml(c.category)}</td>
             <td>${ASTHA_SANITIZER.escapeHtml(CONTENT_TYPES[c.type]?.label || c.type)}</td>
-            <td><span class="chip ${c.status === 'published' ? 'chip-success' : 'chip-warning'}">${c.status === 'published' ? 'প্রকাশিত' : 'খসড়া'}</span></td>
+            <td><span class="chip ${c.status === 'published' ? 'chip-success' : 'chip-warning'}">${c.status === 'published' ? 'প্রকাশিত' : c.status==='archived'?'Archived':c._scheduledAt?'Scheduled':'খসড়া'}</span>${c._scheduledAt?`<div class="small muted">${ASTHA_SANITIZER.escapeHtml(new Date(c._scheduledAt).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka'}))} (BD)</div>`:''}</td>
             <td style="white-space:nowrap;">
               <button type="button" class="btn btn-outline btn-sm" data-oedit="${ASTHA_SANITIZER.escapeHtml(c.id)}">এডিট</button>
               <button type="button" class="btn btn-soft btn-sm" data-otoggle="${ASTHA_SANITIZER.escapeHtml(c.id)}">${c.status === 'published' ? 'আনপাবলিশ' : 'পাবলিশ'}</button>
+              ${c.status==='draft'?`<button type="button" class="btn btn-outline btn-sm" data-schedule="${ASTHA_SANITIZER.escapeHtml(c.id)}">Schedule</button>${c._scheduledAt?`<button type="button" class="btn btn-outline btn-sm" data-unschedule="${ASTHA_SANITIZER.escapeHtml(c.id)}">Cancel schedule</button>`:''}`:''}
               <button type="button" class="btn btn-danger btn-sm" data-odel="${ASTHA_SANITIZER.escapeHtml(c.id)}">Archive</button>
             </td>
           </tr>
@@ -2966,6 +2984,8 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.getElementById('ed-options').value = '';
         document.getElementById('ed-answer').value = '0';
         document.getElementById('ed-explanation').value = '';
+        ['ed-slides','ed-stats','ed-steps','ed-media-ratio','ed-poster'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('ed-live-preview').classList.add('hidden');
       }
 
       function loadIntoEditor(id) {
@@ -2988,6 +3008,12 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.getElementById('ed-options').value = (c.options || []).join('\n');
         document.getElementById('ed-answer').value = c.answer !== undefined ? c.answer : 0;
         document.getElementById('ed-explanation').value = c.explanation || c.moral || c.solution || '';
+        document.getElementById('ed-slides').value=c.slides?.length?JSON.stringify(c.slides,null,2):'';
+        document.getElementById('ed-stats').value=c.stats?.length?JSON.stringify(c.stats,null,2):'';
+        document.getElementById('ed-steps').value=(c.steps||[]).join('\n');
+        document.getElementById('ed-media-ratio').value=c.mediaRatio||'';
+        document.getElementById('ed-poster').value=c.poster||'';
+        document.getElementById('ed-live-preview').classList.add('hidden');
         switchOwnerTab('editor');
       }
 
@@ -3096,7 +3122,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
       const pendingCommentIds=new Map();
       function updateCarousel(id,index){
-        const post=state.contents.find(p=>p.id===id&&p.type==='carousel');
+        const post=state.contents.find(p=>p.id===id&&['carousel','story'].includes(p.type));
         if(!post?.slides?.length||!Number.isFinite(index))return;
         const idx=Math.max(0,Math.min(post.slides.length-1,Math.trunc(index)));
         const box=document.getElementById('post-'+id)?.querySelector('.carousel-box');
@@ -3104,6 +3130,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const slide=post.slides[idx];
         state.carouselIdx[id]=idx;
         box.querySelector('.carousel-slide .small').textContent='স্লাইড '+toBn(idx+1)+' / '+toBn(post.slides.length);
+        const img=box.querySelector('.carousel-image');if(img){img.hidden=!slide.image;if(slide.image)img.src=slide.image;else img.removeAttribute('src');}
         box.querySelector('.carousel-slide h4').textContent=slide.heading;
         box.querySelector('.carousel-slide p').textContent=slide.text;
         box.querySelector('[data-cprev]').disabled=idx===0;
@@ -3441,6 +3468,26 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       document.getElementById('owner-manage-tbody').addEventListener('click', async (e) => {
         const eb = e.target.closest('[data-oedit]');
         if (eb) { loadIntoEditor(eb.getAttribute('data-oedit')); return; }
+        const sched=e.target.closest('[data-schedule],[data-unschedule]');
+        if(sched){
+          if(!AuthAdapter.isAdmin()||contentBusy||!contentReady)return;
+          const p=state.contents.find(c=>c.id===(sched.dataset.schedule||sched.dataset.unschedule));
+          if(!p?._dbId||p.status!=='draft')return;
+          let when=null;
+          if(sched.dataset.schedule){
+            const input=window.prompt('প্রকাশের সময় (বাংলাদেশ): YYYY-MM-DD HH:MM',p._scheduledAt?new Date(new Date(p._scheduledAt).getTime()+21600000).toISOString().slice(0,16).replace('T',' '):'');
+            if(input===null)return;
+            const v=input.trim();if(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(v)){showToast('সঠিক ফরম্যাটে সময় লিখুন।');return;}
+            const d=new Date(v.replace(' ','T')+':00+06:00');
+            if(!Number.isFinite(d.getTime())||d.getTime()<=Date.now()||new Date(d.getTime()+21600000).toISOString().slice(0,16).replace('T',' ')!==v){showToast('ভবিষ্যতের বৈধ সময় দিন।');return;}
+            when=d.toISOString();
+          }else if(!window.confirm('প্রকাশের সময়সূচি বাতিল করবেন?'))return;
+          const owner=currentAccountId;contentBusy=true;sched.disabled=true;
+          try{const {error}=await databaseClient.rpc('astha_schedule_post_v1',{p_post:p._dbId,p_when:when});if(error)throw error;
+            if(owner===currentAccountId&&AuthAdapter.isAdmin()){await refreshCentralAfterMutation();showToast(when?'প্রকাশের সময় নির্ধারিত হয়েছে।':'সময়সূচি বাতিল হয়েছে।');}
+          }catch(err){if(owner===currentAccountId)showToast('সময়সূচি পরিবর্তন হয়নি: '+(err.message||'সংযোগ সমস্যা'));}
+          finally{contentBusy=false;sched.disabled=false;}return;
+        }
         const tb=e.target.closest('[data-otoggle]');
         const db=e.target.closest('[data-odel]');
         if(!tb&&!db)return;
@@ -3462,8 +3509,8 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
       // Editor submit
       document.getElementById('ed-reset-btn').addEventListener('click', resetEditorForm);
-      document.getElementById('editor-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
+      function readEditorItem(){
+        const arrayField=id=>{const raw=document.getElementById(id).value.trim();if(!raw)return [];const v=JSON.parse(raw);if(!Array.isArray(v))throw Error('JSON array প্রয়োজন');return v;};
         const type = document.getElementById('ed-type').value;
         const expl = document.getElementById('ed-explanation').value.trim();
         const item = normalizeItem({
@@ -3484,15 +3531,23 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           answer: Number(document.getElementById('ed-answer').value) || 0,
           explanation: expl,
           moral: type === 'story' ? expl : '',
-          solution: type === 'puzzle' ? expl : ''
+          solution: type === 'puzzle' ? expl : '',
+          slides:arrayField('ed-slides'),stats:arrayField('ed-stats'),steps:document.getElementById('ed-steps').value.split('\n').map(x=>x.trim()).filter(Boolean),mediaRatio:document.getElementById('ed-media-ratio').value,poster:document.getElementById('ed-poster').value
         }, state.contents.length + 1);
+        return item;
+      }
+      document.getElementById('ed-preview-btn').addEventListener('click',()=>{
+        if(!AuthAdapter.isAdmin())return;try{const item=readEditorItem();if(!item)throw Error('শিরোনাম প্রয়োজন');const el=document.getElementById('ed-live-preview');el.innerHTML='<h3 class="post-title">'+ASTHA_SANITIZER.escapeHtml(item.title)+'</h3>'+renderPostBody(item);el.classList.remove('hidden');}catch(err){showToast('Preview: '+err.message);}
+      });
+      document.getElementById('editor-form').addEventListener('submit', async (e) => {
+        e.preventDefault();let item;try{item=readEditorItem();}catch(err){showToast('ফরম্যাট ঠিক করুন: '+err.message);return;}
         if (!item) return;
 
         if(!AuthAdapter.isAdmin()||!contentReady||contentBusy)return;
         const existing=state.contents.find(c=>c.id===state.editingId);
         if(existing && existing.id!==item.id){showToast('এডিটের সময় Unique ID বদলানো যাবে না।');return;}
         if(!existing&&state.contents.some(c=>c.id===item.id)){showToast('এই ID রয়েছে। তালিকা থেকে এডিট করুন।');return;}
-        if(existing){for(const k of ['slides','stats','steps','artTheme','hint'])item[k]=existing[k];}
+        if(existing){for(const k of ['artTheme','hint'])item[k]=existing[k];if(existing._scheduledAt&&!window.confirm('এডিট করলে আগের Schedule বাতিল হবে। সংরক্ষণ করবেন?'))return;}
         const owner=currentAccountId;
         contentBusy=true;
         try{
@@ -3707,6 +3762,10 @@ body,button,input,select,textarea,h1,h2,h3,h4,.serif,.carousel-slide h4 {
 .mix-post-menu-panel{position:absolute;right:0;top:100%;z-index:10;width:min(240px,70vw);display:grid;gap:9px;background:var(--surface);border:1px solid var(--gold-edge);border-radius:12px;padding:12px;box-shadow:var(--shadow-lg)}
 .mix-post-menu-panel button{white-space:normal;text-align:left}
 .mix-post-menu:not([open]) .mix-post-menu-panel{display:none}
+
+.carousel-image{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:var(--surface)}
+.carousel-image[hidden]{display:none!important}
+.post-media video.portrait-video{aspect-ratio:9/16;width:auto;max-width:100%;max-height:min(65vh,560px);margin:auto;display:block;object-fit:contain}
 </style>
   <div id="account-menu-items" class="account-menu-panel" hidden aria-label="অ্যাকাউন্ট অপশন">
     <button id="astha-auth-btn" type="button" class="account-menu-item">Login</button>
