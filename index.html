@@ -2275,6 +2275,42 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         return parts.join('');
       }
 
+      // Generate one stable shuffle per document load, never on a like/comment repaint.
+      const mixRandom = new Map();
+      const mixPrevious = new Map();
+      const mixFirst = new Map();
+      function rankMixFeed(posts, profile) {
+        const account = currentAccountId || 'guest';
+        if (!mixPrevious.has(account)) {
+          const prior = StorageAdapter.get('astha_mix_first_v1:' + account, '');
+          mixPrevious.set(account, typeof prior === 'string' ? prior : '');
+        }
+        const remaining = posts.map(post => {
+          if (!mixRandom.has(post.id)) mixRandom.set(post.id, Math.random());
+          const score = Math.max(0, PersonalizationAdapter.scorePost(post, profile) || 0);
+          // Interest gives a bounded advantage without permanently burying other content.
+          return { post, rank: mixRandom.get(post.id) + Math.min(score, 12) * 0.07 };
+        }).sort((a,b) => b.rank-a.rank || String(a.post.id).localeCompare(String(b.post.id)));
+        const ordered = [];
+        while (remaining.length) {
+          let idx = 0;
+          if (ordered.length) {
+            const last = ordered[ordered.length-1];
+            const different = remaining.findIndex(x => x.post.category !== last.category && x.post.type !== last.type);
+            if (different >= 0 && remaining[0].rank - remaining[different].rank <= 0.32) idx = different;
+          } else if (remaining.length > 1 && remaining[0].post.id === mixPrevious.get(account)) {
+            idx = 1;
+          }
+          ordered.push(remaining.splice(idx,1)[0].post);
+        }
+        // Remember only the first unfiltered result, not personal content or interactions.
+        if (ordered.length && !state.search && !state.tagFilter && state.typeFilter === 'all' && !mixFirst.has(account)) {
+          mixFirst.set(account, ordered[0].id);
+          StorageAdapter.set('astha_mix_first_v1:' + account, ordered[0].id);
+        }
+        return ordered;
+      }
+
       function renderFeed() {
         const feedEl = document.getElementById('feed-container');
         const shopEl = document.getElementById('shop-container');
@@ -2367,14 +2403,9 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           list = list.filter((p) => `${p.id} ${p.title} ${ASTHA_SANITIZER.plainText(p.body)} ${(p.tags || []).join(' ')} ${p.category}`.toLowerCase().includes(q));
         }
 
-        // Personalization ranking in My Feed
+        // Only Mix is refreshed; other sections keep their normal order.
         if (state.section === 'my-feed') {
-          list = [...list].sort((a, b) => {
-            const sa = PersonalizationAdapter.scorePost(a, state.user.profile);
-            const sb = PersonalizationAdapter.scorePost(b, state.user.profile);
-            if (sb !== sa) return sb - sa;
-            return (a.order || 999) - (b.order || 999);
-          });
+          list = rankMixFeed(list, state.user.profile);
         } else {
           list = [...list].sort((a, b) => (a.order || 999) - (b.order || 999));
         }
@@ -3116,9 +3147,25 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       <form id="astha-auth-form" style="margin-top:18px">
         <label for="astha-auth-email">ইমেইল</label><input id="astha-auth-email" type="email" autocomplete="email" required placeholder="name@example.com">
         <label for="astha-auth-password">পাসওয়ার্ড</label><input id="astha-auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর">
-        <div id="astha-auth-message" role="status"></div>
         <button id="astha-auth-submit" type="submit">লগইন</button>
       </form>
+      <form id="astha-recovery-request" hidden style="margin-top:18px">
+        <label for="astha-recovery-email">আপনার অ্যাকাউন্টের ইমেইল</label>
+        <input id="astha-recovery-email" type="email" autocomplete="email" required placeholder="name@example.com">
+        <button id="astha-recovery-send" class="btn btn-primary" type="submit" style="width:100%">Reset link পাঠান</button>
+        <button id="astha-recovery-back" class="btn btn-outline" type="button" style="width:100%;margin-top:8px">লগইনে ফিরুন</button>
+      </form>
+      <form id="astha-recovery-update" hidden style="margin-top:18px">
+        <p class="small muted">অন্তত ৮ অক্ষরের নতুন পাসওয়ার্ড দিন।</p>
+        <label for="astha-new-password">নতুন পাসওয়ার্ড</label>
+        <input id="astha-new-password" type="password" minlength="8" autocomplete="new-password" required>
+        <label for="astha-confirm-password">পাসওয়ার্ড আবার লিখুন</label>
+        <input id="astha-confirm-password" type="password" minlength="8" autocomplete="new-password" required>
+        <button id="astha-recovery-save" class="btn btn-primary" type="submit" style="width:100%">পাসওয়ার্ড পরিবর্তন করুন</button>
+        <button id="astha-recovery-cancel" class="btn btn-outline" type="button" style="width:100%;margin-top:8px">বাতিল ও লগআউট</button>
+      </form>
+      <div id="astha-auth-message" role="status" aria-live="polite"></div>
+      <button id="astha-forgot-btn" type="button" style="border:0;background:none;color:#8b6a32;padding:4px 0">Forgot password?</button>
       <div style="display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:13px">
         <button id="astha-auth-toggle" type="button" style="border:0;background:none;color:#8b6a32">নতুন অ্যাকাউন্ট খুলুন</button>
         <button id="astha-auth-modal-signout" type="button" hidden style="border:0;background:none;color:#9b3d32">লগআউট</button>
@@ -3140,12 +3187,50 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     const signout=document.getElementById('astha-auth-modal-signout');
     const headerSignout=document.getElementById('astha-header-signout');
     let supabase=null, session=null, profile=null, mode='login', authRevision=0;
+    const RECOVERY_REDIRECT='https://forhadtelented-sketch.github.io/astha/';
+    const requestForm=document.getElementById('astha-recovery-request');
+    const updateForm=document.getElementById('astha-recovery-update');
+    const forgot=document.getElementById('astha-forgot-btn');
+    const recoverySend=document.getElementById('astha-recovery-send');
+    const recoverySave=document.getElementById('astha-recovery-save');
+    const recoveryBack=document.getElementById('astha-recovery-back');
+    const newPassword=document.getElementById('astha-new-password');
+    const confirmPassword=document.getElementById('astha-confirm-password');
+    let recoveryActive=false, recoveryBusy=false;
+    // Only the SDK's PASSWORD_RECOVERY event may activate the reset form.
+    const incomingAuth=new URLSearchParams(location.hash.replace(/^#/, ''));
+    const incomingQuery=new URLSearchParams(location.search);
+    const recoveryLandingError=incomingAuth.get('error_code') || incomingQuery.get('error_code');
+    const initialRecovery=incomingAuth.get('type')==='recovery';
+    function setAuthView(view){
+      mode=view;
+      const signed=!!session;
+      form.hidden=view!=='login' && view!=='signup';
+      requestForm.hidden=view!=='forgot';
+      updateForm.hidden=view!=='recovery';
+      document.getElementById('astha-profile-info').hidden=view!=='profile';
+      forgot.hidden=view!=='login';
+      toggle.hidden=view!=='login' && view!=='signup';
+      signout.hidden=view!=='profile';
+      document.getElementById('astha-auth-title').textContent=({login:'আস্থায় প্রবেশ',signup:'নতুন অ্যাকাউন্ট',forgot:'Forgot Password',recovery:'Reset Password',profile:'Profile'})[view];
+      document.getElementById('astha-auth-description').textContent=({login:'আপনার অ্যাকাউন্টে লগইন করুন।',signup:'নতুন অ্যাকাউন্ট তৈরি করুন।',forgot:'ইমেইলে নিরাপদ Password Reset Link পাবেন।',recovery:'নতুন পাসওয়ার্ড নির্ধারণ করুন।',profile:'আপনার অ্যাকাউন্টের তথ্য'})[view];
+      submit.textContent=view==='signup'?'অ্যাকাউন্ট তৈরি করুন':'লগইন';
+      toggle.textContent=view==='signup'?'আগে থেকেই অ্যাকাউন্ট আছে? লগইন':'নতুন অ্যাকাউন্ট খুলুন';
+      document.getElementById('astha-auth-password').autocomplete=view==='signup'?'new-password':'current-password';
+    }
+    function clearAuthURL(){
+      const url=new URL(location.href);
+      url.hash='';
+      ['code','error','error_code','error_description','type','token_hash'].forEach(k=>url.searchParams.delete(k));
+      history.replaceState(null,'',url.pathname+url.search);
+    }
     const authBtn=document.getElementById('astha-auth-btn');
     const actions=document.getElementById('account-menu-items');
-    function showAuth(){closeAccountMenu();layer.hidden=false;message.textContent='';document.getElementById('astha-auth-password').value='';}
-    function hideAuth(){layer.hidden=true;}
+    function showAuth(){closeAccountMenu();layer.hidden=false;message.textContent='';document.getElementById('astha-auth-password').value='';setAuthView(recoveryActive?'recovery':session?'profile':'login');}
+    function hideAuth(){if(recoveryActive)return;layer.hidden=true;}
     function setMessage(s,good){message.textContent=s||'';message.style.color=good?'#23734f':'#9b3d32';}
     async function refreshUser(user){
+      if(recoveryActive)return;
       const revision=++authRevision;
       const previousId=session?.user?.id || null;
       const nextId=user?.id || null;
@@ -3162,7 +3247,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           if(!error) nextProfile=data;
         } catch (_) { /* fail closed */ }
       }
-      if(revision!==authRevision) return;
+      if(revision!==authRevision || recoveryActive) return;
       session=user?{user}:null;
       profile=nextProfile;
       window.ASTHA_UI.setIdentity(nextId, profile?.role || (user?'user':'guest'));
@@ -3175,9 +3260,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       authBtn.title=user?(user.email||'অ্যাকাউন্ট'):'আস্থায় লগইন করুন';
       signout.hidden=!user;
       if(headerSignout) headerSignout.hidden=!user;
-      toggle.hidden=!!user;
-      form.hidden=!!user;
-      document.getElementById('astha-auth-title').textContent=user?'Profile':'আস্থায় প্রবেশ';
+      if(user || (mode!=='forgot' && mode!=='signup')) setAuthView(user?'profile':'login');
       if(user && profile?.role==='admin'){
         if(!document.getElementById('astha-admin-btn')){
           const b=document.createElement('button');
@@ -3188,7 +3271,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           actions.insertBefore(b,headerSignout);
         }
       } else document.getElementById('astha-admin-btn')?.remove();
-      setMessage(user?('লগইন হয়েছে'+(profile?.role==='admin'?' • Admin':'')):'',true);
+      if(mode!=='forgot')setMessage(user?('লগইন হয়েছে'+(profile?.role==='admin'?' • Admin':'')):'',true);
     }
 
     const accountMenu=document.getElementById('account-menu');
@@ -3234,9 +3317,74 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     authBtn.addEventListener('click',()=>{showAuth();});
     document.getElementById('astha-auth-close').addEventListener('click',hideAuth);
     layer.addEventListener('click',e=>{if(e.target===layer)hideAuth();});
-    toggle.addEventListener('click',()=>{mode=mode==='login'?'signup':'login';submit.textContent=mode==='login'?'লগইন':'অ্যাকাউন্ট তৈরি করুন';toggle.textContent=mode==='login'?'নতুন অ্যাকাউন্ট খুলুন':'আগে থেকেই অ্যাকাউন্ট আছে? লগইন';setMessage('');});
+    toggle.addEventListener('click',()=>{setAuthView(mode==='login'?'signup':'login');setMessage('');});
+    forgot.addEventListener('click',()=>{
+      document.getElementById('astha-recovery-email').value=document.getElementById('astha-auth-email').value;
+      setAuthView('forgot');setMessage('');
+    });
+    recoveryBack.addEventListener('click',()=>{setAuthView('login');setMessage('');});
+    requestForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!supabase){setMessage('লগইন সার্ভিস লোড হয়নি। পেজ রিফ্রেশ করুন।');return;}
+      if(recoverySend.disabled)return;
+      recoverySend.disabled=true;setMessage('অনুরোধ পাঠানো হচ্ছে…');
+      try{
+        const email=document.getElementById('astha-recovery-email').value.trim();
+        const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:RECOVERY_REDIRECT});
+        if(error)throw error;
+        setMessage('এই ইমেইলের অ্যাকাউন্ট থাকলে Reset Link পাঠানো হবে। Inbox ও Spam দেখুন।',true);
+      }catch(err){
+        setMessage(err?.status===429?'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।':'Reset Link পাঠানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+      }finally{recoverySend.disabled=false;}
+    });
+    function lockRecoveryUI(){
+      authRevision++;
+      recoveryActive=true;
+      session=null;profile=null;
+      document.getElementById('astha-admin-btn')?.remove();
+      window.ASTHA_UI.setIdentity(null,'guest');
+      authBtn.textContent='Reset Password';
+      headerSignout.hidden=true;
+      closeAccountMenu();
+      layer.hidden=false;
+      setAuthView('recovery');
+      newPassword.value='';confirmPassword.value='';
+      setMessage('');
+    }
+    async function finishRecovery(success){
+      // Revoke the temporary recovery session on this browser only.
+      const {error}=await supabase.auth.signOut({scope:'local'});
+      if(error)throw error;
+      recoveryActive=false;
+      clearAuthURL();
+      await refreshUser(null);
+      setAuthView('login');
+      layer.hidden=false;
+      setMessage(success?'পাসওয়ার্ড পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।':'Reset বাতিল করা হয়েছে।',true);
+    }
+    updateForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!recoveryActive || recoveryBusy || !supabase)return;
+      if(newPassword.value.length<8){setMessage('কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।');return;}
+      if(newPassword.value!==confirmPassword.value){setMessage('দুইটি পাসওয়ার্ড মিলছে না।');return;}
+      recoveryBusy=true;recoverySave.disabled=true;setMessage('পাসওয়ার্ড পরিবর্তন করা হচ্ছে…');
+      try{
+        const {error}=await supabase.auth.updateUser({password:newPassword.value});
+        if(error)throw error;
+        newPassword.value='';confirmPassword.value='';
+        try{await finishRecovery(true);}catch(_){setMessage('পাসওয়ার্ড পরিবর্তন হয়েছে, তবে সেশন বন্ধ করা যায়নি। বাতিল ও লগআউট চাপুন।',true);}
+      }catch(err){setMessage(err?.message||'পাসওয়ার্ড পরিবর্তন করা যায়নি। নতুন Reset Link নিয়ে আবার চেষ্টা করুন।');}
+      finally{recoveryBusy=false;recoverySave.disabled=false;}
+    });
+    document.getElementById('astha-recovery-cancel').addEventListener('click',async()=>{
+      if(!recoveryActive||recoveryBusy)return;
+      recoveryBusy=true;
+      try{await finishRecovery(false);}catch(_){setMessage('লগআউট করা যায়নি। আবার চেষ্টা করুন।');}
+      finally{recoveryBusy=false;}
+    });
     form.addEventListener('submit',async e=>{
       e.preventDefault();
+      if(recoveryActive || !['login','signup'].includes(mode))return;
       if(!supabase){setMessage('সার্ভিস লোড হচ্ছে, একটু পরে চেষ্টা করুন।');return;}
       const email=document.getElementById('astha-auth-email').value.trim();
       const password=document.getElementById('astha-auth-password').value;
@@ -3244,7 +3392,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       try{
         const result=mode==='login'
           ? await supabase.auth.signInWithPassword({email,password})
-          : await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+          : await supabase.auth.signUp({email,password,options:{emailRedirectTo:RECOVERY_REDIRECT}});
         if(result.error) throw result.error;
         if(mode==='signup'&&!result.data.session){setMessage('অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলে পাঠানো confirmation link খুলে তারপর লগইন করুন।',true);}
         else {await refreshUser(result.data.user);hideAuth();}
@@ -3253,7 +3401,8 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     });
     async function doSignOut(){
       if(!supabase) return;
-      const {error}=await supabase.auth.signOut();
+      if(recoveryActive)return;
+      const {error}=await supabase.auth.signOut({scope:'local'});
       if(error){showAuth();setMessage(error.message);return;}
       await refreshUser(null);
       hideAuth();
@@ -3265,7 +3414,13 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     function boot(){
       if(!window.supabase||!window.supabase.createClient){setMessage('লগইন সার্ভিস লোড হয়নি। পেজ রিফ্রেশ করুন।');return;}
       supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-      supabase.auth.onAuthStateChange((_event,s)=>{
+      supabase.auth.onAuthStateChange((event,s)=>{
+        if(event==='PASSWORD_RECOVERY' && s?.user){
+          lockRecoveryUI();
+          clearAuthURL();
+          return;
+        }
+        if(recoveryActive)return;
         const user=s?.user || null;
         if(!user || user.id!==session?.user?.id){
           authRevision++;
@@ -3274,8 +3429,16 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           document.getElementById('astha-admin-btn')?.remove();
           window.ASTHA_UI.setIdentity(null,'guest');
         }
-        setTimeout(()=>refreshUser(user),0);
+        const ticket=++authRevision;
+        setTimeout(()=>{if(ticket===authRevision && !recoveryActive)refreshUser(user);},0);
       });
+      if(recoveryLandingError){
+        clearAuthURL();showAuth();setAuthView('forgot');
+        setMessage('Reset Link মেয়াদোত্তীর্ণ অথবা অকার্যকর। নতুন Link অনুরোধ করুন।');
+      }else if(initialRecovery){
+        // Wait for Supabase to validate the URL session; never trust URL text alone.
+        layer.hidden=false;setAuthView('login');setMessage('Reset Link যাচাই করা হচ্ছে…');
+      }
       document.querySelectorAll('#demo-role-select').forEach(el=>el.closest('.side-card')?.remove());
       ['open-owner-btn','banner-owner-btn','creator-open-owner-btn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
       document.querySelectorAll('.side-card').forEach(card=>{if(/Local MVP ডেমো/.test(card.textContent))card.remove();});
