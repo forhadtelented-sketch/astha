@@ -777,6 +777,31 @@
 .account-menu-panel { z-index:200; }
 .account-menu-item { font-family:inherit; font-size:13px; line-height:1.4; }
 
+
+/* Mobile account menu is the fifth bottom-navigation item, beside Journal */
+@media (max-width:639px) {
+  .nav-strip { grid-template-columns:repeat(5,minmax(0,1fr)); align-items:stretch; }
+  .nav-strip > .account-menu {
+    position:relative; z-index:160; display:flex; align-items:stretch;
+    justify-content:center; min-width:0; width:auto; height:auto; flex:initial;
+    grid-column:5; grid-row:1; overflow:visible;
+  }
+  .nav-strip > .account-menu > summary {
+    display:flex; align-items:center; justify-content:center;
+    width:100%; height:100%; min-height:44px; margin:0; padding:3px 2px;
+    border:0; border-radius:12px; background:transparent;
+    color:#89847a; font-size:25px; line-height:1; cursor:pointer;
+  }
+  .nav-strip > .account-menu[open] > summary { color:#9a7538; background:#f8f3e9; }
+  .nav-strip > .account-menu .account-menu-panel {
+    position:absolute; right:4px; left:auto; top:auto; bottom:calc(100% + 9px);
+    min-width:180px; z-index:220;
+  }
+  .nav-strip > .account-menu .account-menu-item {
+    width:100%; min-height:42px; text-align:left;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -2053,9 +2078,20 @@
 
       function renderNav() {
         const nav = document.getElementById('main-nav');
+        const accountMenu = document.getElementById('account-menu');
+        const topbarActions = document.querySelector('.topbar-actions');
         nav.innerHTML = NAV_SECTIONS.map((s) => {
           return `<button type="button" data-nav="${s.key}" class="nav-tab ${state.section === s.key ? 'active' : ''}" aria-label="${s.label}" aria-current="${state.section === s.key ? 'page' : 'false'}">${s.icon}<span>${ASTHA_SANITIZER.escapeHtml(s.label)}</span></button>`;
         }).join('');
+
+        // On phones, keep account actions as the fifth item beside Journal.
+        // On desktop, return it to the header action group.
+        if (accountMenu && topbarActions) {
+          const onMobile = window.matchMedia('(max-width: 639px)').matches;
+          if (onMobile) nav.appendChild(accountMenu);
+          else topbarActions.appendChild(accountMenu);
+        }
+
         nav.querySelectorAll('button[data-nav]').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.section = btn.getAttribute('data-nav');
@@ -2064,6 +2100,12 @@
           });
         });
       }
+
+      let navViewportTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(navViewportTimer);
+        navViewportTimer = setTimeout(() => renderNav(), 120);
+      });
 
       function renderSidebar() {
         const prof = state.user.profile;
