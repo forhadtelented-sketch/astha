@@ -2670,6 +2670,105 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           }
         }
       }
+
+      // Phase 5: private journal, on-demand paginated queries, no feed profiling.
+      let journalEpoch=0,journalOwner=null,journalRows=[],goalRows=[],journalLoaded=false,journalLoading=false,journalSaving=false,journalMore=false,goalMore=false,journalMonth='',journalError='',journalEditor=null;
+      const journalEsc=v=>ASTHA_SANITIZER.escapeHtml(String(v??''));
+      const dhakaToday=()=>new Date(Date.now()+21600000).toISOString().slice(0,10);
+      function resetJournal(){
+        journalEpoch++;journalOwner=null;journalRows=[];goalRows=[];journalLoaded=false;journalLoading=false;journalSaving=false;journalMore=false;goalMore=false;journalMonth='';journalError='';journalEditor=null;
+        const el=document.getElementById('journal-preview');if(el)el.textContent='';
+      }
+      function journalPaint(){const el=document.getElementById('journal-preview');if(el&&state.section==='journal')renderJournal(el);}
+      async function loadJournal(mode='both',append=false){
+        if(!currentAccountId||!databaseClient||journalLoading||journalSaving)return;
+        const owner=currentAccountId,epoch=journalEpoch; journalLoading=true;journalError='';journalPaint();
+        const valid=()=>owner===currentAccountId&&epoch===journalEpoch;
+        try{
+          if(mode==='both'||mode==='entries'){
+            const from=append?journalRows.length:0;
+            let q=databaseClient.from('astha_journal_entries').select('id,entry_date,title,body,achievement,updated_at').eq('user_id',owner).order('entry_date',{ascending:false}).order('id',{ascending:false});
+            if(journalMonth){const [y,m]=journalMonth.split('-').map(Number);const next=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);q=q.gte('entry_date',journalMonth+'-01').lt('entry_date',next);}
+            const {data,error}=await q.range(from,from+12);if(error)throw error;if(!valid())return;
+            const rows=data||[];journalMore=rows.length>12;journalRows=(append?journalRows:[]).concat(rows.slice(0,12));
+          }
+          if(mode==='both'||mode==='goals'){
+            const from=append?goalRows.length:0;
+            const {data,error}=await databaseClient.from('user_goals').select('id,title,description,status,target_date,progress,updated_at').eq('user_id',owner).order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+12);
+            if(error)throw error;if(!valid())return;const rows=data||[];goalMore=rows.length>12;goalRows=(append?goalRows:[]).concat(rows.slice(0,12));
+          }
+          journalLoaded=true;
+        }catch(err){if(valid())journalError='ব্যক্তিগত তথ্য লোড হয়নি। আবার চেষ্টা করুন।';}
+        finally{if(valid()){journalLoading=false;journalPaint();}}
+      }
+      function renderJournal(el){
+        if(journalOwner!==currentAccountId){resetJournal();journalOwner=currentAccountId;}
+        const owner=currentAccountId,esc=journalEsc;
+        if(!owner){el.innerHTML='<div class="journal-welcome"><span class="journal-mark">✦</span><h3>নিজের জন্য একটু সময়</h3><p>আপনার ভাবনা ও লক্ষ্য ব্যক্তিগতভাবে সংরক্ষণ করুন।</p><button type="button" class="btn btn-primary" data-j-action="login">লগইন করুন</button></div>';return;}
+        if(!databaseClient){el.textContent='সংযোগ প্রস্তুত হচ্ছে…';return;}
+        if(!journalLoaded&&!journalLoading&&!journalError&&!journalSaving){loadJournal();return;}
+        // Do not replace an active editor when unrelated feed refresh finishes.
+        if(journalEditor&&el.querySelector('form[data-j-form]'))return;
+        const busy=journalLoading||journalSaving?' disabled':'';
+        const editor=journalEditor;
+        const row=editor?.row||{};
+        const form=editor?(editor.kind==='entry'?
+          '<form data-j-form="entry" class="journal-form side-card"><h3>'+ (row.id?'লেখা সম্পাদনা':'নতুন লেখা')+'</h3><label>তারিখ<input name="date" type="date" required class="field-input" value="'+esc(row.entry_date||dhakaToday())+'" max="'+dhakaToday()+'"></label><label>শিরোনাম<input name="title" class="field-input" maxlength="150" value="'+esc(row.title)+'" placeholder="ঐচ্ছিক"></label><label>আজকের ভাবনা<textarea name="body" required maxlength="5000" rows="5" class="field-textarea">'+esc(row.body)+'</textarea></label><label>আজকের ছোট অর্জন<textarea name="achievement" maxlength="500" rows="2" class="field-textarea">'+esc(row.achievement)+'</textarea></label><div class="journal-actions"><button class="btn btn-primary" type="submit"'+busy+'>সংরক্ষণ</button><button class="btn btn-outline" type="button" data-j-action="cancel"'+busy+'>বাতিল</button></div></form>':
+          '<form data-j-form="goal" class="journal-form side-card"><h3>'+ (row.id?'লক্ষ্য সম্পাদনা':'নতুন লক্ষ্য')+'</h3><label>লক্ষ্য<input name="title" required maxlength="150" class="field-input" value="'+esc(row.title)+'"></label><label>পরিকল্পনা<textarea name="description" maxlength="1000" rows="3" class="field-textarea">'+esc(row.description)+'</textarea></label><label>লক্ষ্যের তারিখ<input name="date" type="date" class="field-input" value="'+esc(row.target_date)+'"></label><label>অগ্রগতি (%)<input name="progress" type="number" min="0" max="100" required class="field-input" value="'+esc(row.progress??0)+'"></label><div class="journal-actions"><button class="btn btn-primary" type="submit"'+busy+'>সংরক্ষণ</button><button type="button" class="btn btn-outline" data-j-action="cancel"'+busy+'>বাতিল</button></div></form>'):'';
+        el.innerHTML='<div class="journal-welcome"><span class="journal-mark">✦</span><p class="eyebrow">A SPACE OF YOUR OWN</p><h3>আজকের দিনটা কেমন গেল?</h3><p>নিজের ভাবনা, অর্জন ও আগামী দিনের পরিকল্পনা।</p><div class="journal-actions"><button type="button" class="btn btn-primary" data-j-action="new-entry"'+busy+'>+ নতুন লেখা</button><button type="button" class="btn btn-outline" data-j-action="new-goal"'+busy+'>+ নতুন লক্ষ্য</button></div></div><div class="journal-privacy"><span>🔒</span><div><strong>শুধু আপনার অ্যাকাউন্টের জন্য</strong><p>লেখা অন্য ব্যবহারকারী বা ফিডে প্রকাশিত হবে না।</p></div></div>'+form+
+          (journalError?'<div class="notice" role="alert">'+esc(journalError)+' <button type="button" class="btn btn-outline btn-sm" data-j-action="refresh"'+busy+'>আবার চেষ্টা করুন</button></div>':'')+
+          '<div class="side-card journal-form"><div class="journal-actions"><h3>আমার লক্ষ্য</h3><button type="button" class="btn btn-outline btn-sm" data-j-action="refresh"'+busy+'>রিফ্রেশ</button></div>'+
+          (goalRows.map(g=>{const progress=Math.max(0,Math.min(100,Number(g.progress)||0));return '<div class="journal-item"><strong>'+esc(g.title)+'</strong><p>'+esc(g.description)+'</p><p class="small muted">'+(g.target_date?'লক্ষ্যের তারিখ: '+esc(g.target_date)+' · ':'')+toBn(progress)+'%'+(progress===100?' · সম্পন্ন':'')+'</p><progress max="100" value="'+progress+'" aria-label="লক্ষ্যের অগ্রগতি"></progress><div class="journal-actions"><button type="button" class="btn btn-outline btn-sm" data-j-action="edit-goal" data-j-id="'+esc(g.id)+'"'+busy+'>অগ্রগতি / এডিট</button><button type="button" class="btn btn-outline btn-sm" data-j-action="delete-goal" data-j-id="'+esc(g.id)+'"'+busy+'>মুছুন</button></div></div>';}).join('')||'<p class="small muted">এখনো লক্ষ্য যোগ করা হয়নি।</p>')+
+          (goalMore?'<button class="btn btn-outline btn-sm" type="button" data-j-action="more-goals"'+busy+'>আরও লক্ষ্য</button>':'')+'</div>'+
+          '<div class="side-card journal-form"><h3>আমার লেখার ইতিহাস</h3><label>মাস অনুযায়ী দেখুন<input type="month" data-j-month class="field-input" value="'+esc(journalMonth)+'"'+busy+'></label><button type="button" class="btn btn-outline btn-sm" data-j-action="all-months"'+busy+'>সব মাস</button>'+
+          (journalRows.map(j=>'<div class="journal-item"><p class="small muted">'+esc(j.entry_date)+'</p><strong>'+esc(j.title||'দিনের ভাবনা')+'</strong><p class="journal-body-text">'+esc(j.body)+'</p>'+(j.achievement?'<p><strong>ছোট অর্জন:</strong> '+esc(j.achievement)+'</p>':'')+'<div class="journal-actions"><button type="button" class="btn btn-outline btn-sm" data-j-action="edit-entry" data-j-id="'+esc(j.id)+'"'+busy+'>এডিট</button><button type="button" class="btn btn-outline btn-sm" data-j-action="delete-entry" data-j-id="'+esc(j.id)+'"'+busy+'>মুছুন</button></div></div>').join('')||'<p class="small muted">'+(journalLoading?'লোড হচ্ছে…':'এই সময়ে কোনো লেখা নেই।')+'</p>')+
+          (journalMore?'<button class="btn btn-outline btn-sm" type="button" data-j-action="more-entries"'+busy+'>আরও লেখা</button>':'')+'</div>';
+      }
+      async function journalWrite(kind,row,remove=false){
+        if(!currentAccountId||!databaseClient||journalSaving||journalLoading)return false;
+        const owner=currentAccountId,epoch=journalEpoch,table=kind==='entry'?'astha_journal_entries':'user_goals';
+        journalSaving=true;const el=document.getElementById('journal-preview');el?.querySelectorAll('button,input,textarea').forEach(b=>b.disabled=true);
+        try{
+          let q=databaseClient.from(table);
+          if(remove)q=q.delete().eq('id',row.id).eq('user_id',owner);
+          else if(row.id){const {id,...values}=row;q=q.update({...values,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',owner);}
+          else q=q.insert({...row,user_id:owner});
+          const {data,error}=await q.select('id').single();if(error||!data)throw error||Error('not confirmed');
+          if(owner!==currentAccountId||epoch!==journalEpoch)return false;
+          journalEditor=null;el?.querySelector('form[data-j-form]')?.remove();journalSaving=false;
+          showToast(remove?'মুছে ফেলা হয়েছে।':'সংরক্ষিত হয়েছে।');
+          await loadJournal(kind==='entry'?'entries':'goals');return true;
+        }catch(err){if(owner===currentAccountId&&epoch===journalEpoch){showToast('পরিবর্তন নিশ্চিত হয়নি। আবার চেষ্টা করুন।');}return false;}
+        finally{if(owner===currentAccountId&&epoch===journalEpoch){journalSaving=false;el?.querySelectorAll('button,input,textarea').forEach(b=>b.disabled=false);}}
+      }
+      document.addEventListener('click',e=>{
+        const b=e.target.closest('#journal-preview [data-j-action]');if(!b||state.section!=='journal')return;
+        const action=b.dataset.jAction,id=b.dataset.jId;if(action==='login'){requireAccount();return;}
+        if(!currentAccountId||journalLoading||journalSaving)return;
+        if(action==='cancel'){journalEditor=null;journalPaint();return;}
+        if(journalEditor&&!window.confirm('অসম্পন্ন লেখা বাদ দেবেন?'))return;
+        journalEditor=null;document.querySelector('#journal-preview form[data-j-form]')?.remove();
+        if(action==='refresh'){loadJournal();return;}
+        if(action==='all-months'){journalMonth='';loadJournal('entries');return;}
+        if(action==='more-entries'||action==='more-goals'){loadJournal(action==='more-entries'?'entries':'goals',true);return;}
+        const kind=action.endsWith('goal')?'goal':'entry',rows=kind==='goal'?goalRows:journalRows,row=rows.find(x=>x.id===id);
+        if(action.startsWith('delete-')){if(row&&window.confirm('এই ব্যক্তিগত তথ্য স্থায়ীভাবে মুছে ফেলবেন?'))journalWrite(kind,{id},true);return;}
+        if(action.startsWith('new-')||action.startsWith('edit-')){if(action.startsWith('edit-')&&!row)return;journalEditor={kind,row:row||{}};journalPaint();document.querySelector('#journal-preview form')?.scrollIntoView({block:'nearest'});}
+      });
+      document.addEventListener('change',e=>{
+        if(!e.target.matches('#journal-preview [data-j-month]')||journalLoading||journalSaving)return;
+        if(journalEditor){e.target.value=journalMonth;showToast('আগে লেখা সংরক্ষণ বা বাতিল করুন।');return;}
+        const v=e.target.value;if(v&&!/^\d{4}-\d{2}$/.test(v))return;journalMonth=v;loadJournal('entries');
+      });
+      document.addEventListener('submit',e=>{
+        const form=e.target.closest('#journal-preview form[data-j-form]');if(!form)return;e.preventDefault();
+        if(!journalEditor||journalSaving||journalLoading||!form.reportValidity())return;
+        const f=new FormData(form),kind=journalEditor.kind,row={};if(journalEditor.row.id)row.id=journalEditor.row.id;
+        if(kind==='entry'){row.entry_date=String(f.get('date'));row.title=String(f.get('title')).trim();row.body=String(f.get('body')).trim();row.achievement=String(f.get('achievement')).trim();if(!row.body||row.entry_date>dhakaToday())return;}
+        else{row.title=String(f.get('title')).trim();row.description=String(f.get('description')).trim();row.target_date=String(f.get('date'))||null;row.progress=Number(f.get('progress'));if(!row.title||!Number.isInteger(row.progress)||row.progress<0||row.progress>100)return;}
+        journalWrite(kind,row);
+      });
+
       function renderFeed(append=false) {
         const feedEl = document.getElementById('feed-container');
         const shopEl = document.getElementById('shop-container');
@@ -2698,17 +2797,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             document.querySelector('.main-col').appendChild(journalEl);
           }
           journalEl.classList.remove('hidden');
-          journalEl.innerHTML = `
-            <div class="journal-welcome">
-              <span class="journal-mark">✦</span>
-              <p class="eyebrow">A SPACE OF YOUR OWN</p>
-              <h3>আজকের দিনটা কেমন গেল?</h3>
-              <p>আপনার ভাবনা, ছোট অর্জন কিংবা আগামীকালের পরিকল্পনা লিখে রাখুন।</p>
-              <button type="button" class="btn btn-primary" disabled title="জার্নাল ডাটাবেজ সংযোগের পর চালু হবে">+ নতুন এন্ট্রি · শীঘ্রই</button>
-            </div>
-            <div class="journal-privacy"><span>🔒</span><div><strong>আপনার লেখা আপনার নিয়ন্ত্রণে</strong><p>প্রতিটি এন্ট্রি Private অথবা Mutual Friends-এর সঙ্গে শেয়ার করার অপশন পাবে।</p></div></div>
-            <p class="journal-note">জার্নাল এখন ডিজাইন প্রিভিউ। ব্যক্তিগত লেখা সংরক্ষণ চালু হবে নিরাপদ অ্যাকাউন্ট ও ডাটাবেজ সংযোগের পর।</p>
-          `;
+          renderJournal(journalEl);
           return;
         } else {
           const journalEl = document.getElementById('journal-preview');
@@ -3413,7 +3502,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const nextId = id || null;
           const nextRole = nextId ? (role || 'user') : 'guest';
           const changed=nextId!==currentAccountId || nextRole!==currentRole;
-          if(changed){mixOrder.clear();resetFeedWindow();lastSocialSync=0;resetPrivate();resetEngagement();commentRequest.clear();contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
+          if(changed){resetJournal();mixOrder.clear();resetFeedWindow();lastSocialSync=0;resetPrivate();resetEngagement();commentRequest.clear();contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
           if (nextId !== currentAccountId) {
             closeOwnerFlow();
             closeGoalModal();
@@ -3797,6 +3886,8 @@ body,button,input,select,textarea,h1,h2,h3,h4,.serif,.carousel-slide h4 {
 .carousel-image{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:var(--surface)}
 .carousel-image[hidden]{display:none!important}
 .post-media video.portrait-video{aspect-ratio:9/16;width:auto;max-width:100%;max-height:min(65vh,560px);margin:auto;display:block;object-fit:contain}
+
+.journal-form{display:grid;gap:12px}.journal-form label{display:grid;gap:5px;font-size:13px;font-weight:600}.journal-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.journal-welcome .journal-actions{justify-content:center}.journal-item{border-top:1px solid var(--border);padding:12px 0;display:grid;gap:6px;overflow-wrap:anywhere}.journal-item p{margin:0}.journal-body-text{white-space:pre-wrap}.journal-item progress{width:100%;height:12px;accent-color:var(--primary)}.journal-preview{display:grid;gap:12px}.journal-preview .side-card{min-width:0}
 </style>
   <div id="account-menu-items" class="account-menu-panel" hidden aria-label="অ্যাকাউন্ট অপশন">
     <button id="astha-auth-btn" type="button" class="account-menu-item">Login</button>
