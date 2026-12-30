@@ -805,6 +805,25 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
   }
 }
 
+
+    /* Final account-menu overrides: this style block is loaded after the responsive rules. */
+    details.account-menu:not([open]) > .account-menu-panel { display:none !important; }
+    details.account-menu[open] > .account-menu-panel {
+      display:grid !important;
+      position:absolute;
+      min-width:190px;
+      max-height:min(60vh,360px);
+      overflow-y:auto;
+    }
+    @media (max-width:639px) {
+      .nav-strip > details.account-menu[open] > .account-menu-panel {
+        top:auto !important;
+        bottom:calc(100% + 9px) !important;
+        right:4px !important;
+        left:auto !important;
+        z-index:9999 !important;
+      }
+    }
   </style>
 </head>
 <body>
