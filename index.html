@@ -775,6 +775,9 @@
 .account-menu > summary { list-style:none; }
 .account-menu > summary::-webkit-details-marker { display:none; }
 .account-menu-panel { z-index:200; }
+/* Keep the native details menu hidden until the three-dot control is opened. */
+details.account-menu:not([open]) > .account-menu-panel { display:none !important; }
+details.account-menu[open] > .account-menu-panel { display:grid !important; }
 .account-menu-item { font-family:inherit; font-size:13px; line-height:1.4; }
 
 
