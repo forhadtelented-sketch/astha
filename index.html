@@ -895,7 +895,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         </div>
       </div>
 
-      <div class="side-card">
+      <div class="side-card hidden">
         <h3>অ্যাকাউন্ট ও ভূমিকা (MVP ডেমো)</h3>
         <select id="demo-role-select" class="field-select" aria-label="ডেমো ভূমিকা">
           <option value="user">সাধারণ ব্যবহারকারী (User)</option>
@@ -907,7 +907,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         </div>
       </div>
 
-      <div class="side-card">
+      <div class="side-card hidden">
         <h3>স্বচ্ছতা ও MVP নোট</h3>
         <p class="small muted">
           এটি একটি একক-ফাইল <strong>Local MVP ডেমো</strong>। সব কনটেন্ট, লাইক, কমেন্ট, কুইজ ও নোট আপনার ব্রাউজারের LocalStorage-এ থাকে। প্রোডাকশন সংস্করণের জন্য ব্যাকএন্ড ডাটাবেস ও সার্ভার-সাইড Auth অ্যাডাপ্টার প্রস্তুত রাখা হয়েছে।
@@ -1013,37 +1013,13 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     </div>
   </div>
 
-  <!-- Owner PIN Auth Modal -->
-  <div id="owner-pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
-    <div class="modal" style="max-width:440px;">
-      <div class="modal-head">
-        <h2 id="pin-modal-title">ওনার প্যানেল প্রবেশ</h2>
-        <button id="pin-close-btn" type="button" class="icon-btn" aria-label="বন্ধ করুন">✕</button>
-      </div>
-      <form id="pin-form" class="modal-body">
-        <div class="notice notice-warn">
-          <strong>নিরাপত্তা নোট (MVP):</strong> এটি একক-ফাইল ব্রাউজার ডেমো। সাধারণ ব্যবহারকারীকে ওনার প্যানেল থেকে আলাদা রাখতে পাসকি চেক রাখা হয়েছে (ডিফল্ট পাসকি: <code>astha2026</code>)। আসল প্রোডাকশনে সার্ভার-সাইড Auth ও RBAC বাধ্যতামূলক।
-        </div>
-        <div class="field">
-          <label for="owner-pin-input">ওনার পাসকি লিখুন</label>
-          <input id="owner-pin-input" type="password" class="field-input" autocomplete="off" required placeholder="পাসকি দিন..." />
-        </div>
-        <p id="owner-pin-error" class="small hidden" style="color:var(--danger);font-weight:600;"></p>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button id="pin-cancel-btn" type="button" class="btn btn-outline">বাতিল</button>
-          <button type="submit" class="btn btn-primary">প্রবেশ করুন</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Owner Panel Modal -->
   <div id="owner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="owner-modal-title">
     <div class="modal modal-xl">
       <div class="modal-head">
         <div>
           <h2 id="owner-modal-title">আস্থা — ওনার কন্টেন্ট ম্যানেজার</h2>
-          <p class="small muted">HTML/JSON প্যাকেজ আপলোড ও পেস্ট, ডুপ্লিকেট ID শনাক্তকরণ, প্রিভিউ, ইম্পোর্ট, এডিট ও ব্যাকআপ</p>
+          <p class="small muted">HTML/JSON প্যাকেজ আপলোড, প্রিভিউ, ইম্পোর্ট ও ব্যাকআপ · আপাতত এই ব্রাউজারে সংরক্ষিত, সবার জন্য প্রকাশ নয়।</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button id="owner-logout-btn" type="button" class="btn btn-outline btn-sm">লক করুন</button>
@@ -1250,11 +1226,8 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             </div>
 
             <div class="side-card">
-              <h3>ওনার পাসকি ও রিসেট (ডেমো)</h3>
-              <div class="inline-form">
-                <input id="new-pin-input" type="password" class="field-input" placeholder="নতুন পাসকি (কমপক্ষে ৪ অক্ষর)" />
-                <button id="save-pin-btn" type="button" class="btn btn-outline btn-sm">বদলান</button>
-              </div>
+              <h3>অ্যাকাউন্ট নিরাপত্তা</h3>
+              <p class="small muted">ওনার অ্যাক্সেস Supabase অ্যাকাউন্টের অনুমতির মাধ্যমে যাচাই করা হয়।</p>
             </div>
           </div>
 
@@ -1293,12 +1266,10 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       const ASTHA_CONFIG = {
         schemaVersion: 'astha-content-v1',
         htmlSchemaVersion: 'astha-html-v1',
-        defaultPin: 'astha2026',
         storageKeys: {
           contents: 'astha_mvp_contents_v1',
           userState: 'astha_mvp_user_v1',
-          theme: 'astha_mvp_theme_v1',
-          pinHash: 'astha_mvp_pin_hash_v1'
+          theme: 'astha_mvp_theme_v1'
         }
       };
 
@@ -1318,30 +1289,12 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         }
       };
 
-      // Simple deterministic hash fallback when SubtleCrypto isn't available on file://
-      async function hashSecret(str) {
-        try {
-          if (window.crypto && window.crypto.subtle) {
-            const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('astha:' + str));
-            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-          }
-        } catch (e) {}
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-        return 'fnv:' + (h >>> 0).toString(16);
-      }
-
-      const AuthAdapter = window.ASTHA_AUTH_ADAPTER = {
-        sessionUnlocked: false,
-        async verifyOwnerPin(pin) {
-          const savedHash = StorageAdapter.get(ASTHA_CONFIG.storageKeys.pinHash, null);
-          const target = savedHash || (await hashSecret(ASTHA_CONFIG.defaultPin));
-          return (await hashSecret(pin)) === target;
-        },
-        async updateOwnerPin(newPin) {
-          StorageAdapter.set(ASTHA_CONFIG.storageKeys.pinHash, await hashSecret(newPin));
-        }
-      };
+      let currentAccountId = null;
+      let currentRole = 'guest';
+      const AuthAdapter = Object.freeze({
+        isAdmin: () => !!currentAccountId && currentRole === 'admin',
+        isSignedIn: () => !!currentAccountId
+      });
 
       // Future AI Personalization Adapter hook
       const PersonalizationAdapter = {
@@ -1969,41 +1922,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 <\/script>
 
 
-  <style id="astha-account-menu-final-fix">
-    /* Final menu rules: placed after all legacy styles so they cannot be overridden. */
-    #account-menu { position:relative; }
-    #account-menu:not([open]) > #account-menu-items { display:none !important; }
-    #account-menu[open] > #account-menu-items {
-      display:grid !important;
-      position:absolute;
-      top:calc(100% + 8px);
-      right:0;
-      left:auto;
-      bottom:auto;
-      z-index:2000;
-      min-width:190px;
-      max-width:min(88vw,280px);
-      max-height:min(60vh,360px);
-      overflow-y:auto;
-      padding:7px;
-      border:1px solid var(--line,#e7e2d9);
-      border-radius:13px;
-      background:var(--surface,#fff);
-      box-shadow:0 12px 32px #0003;
-    }
-    @media (max-width:639px) {
-      #main-nav > #account-menu { grid-column:5; grid-row:1; }
-      #account-menu[open] > #account-menu-items {
-        position:fixed;
-        top:auto;
-        right:10px;
-        left:auto;
-        bottom:calc(76px + env(safe-area-inset-bottom));
-        z-index:3000;
-        min-width:190px;
-      }
-    }
-  </style>
+
 
 </body>
 </html>`;
@@ -2059,7 +1978,19 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       /* =========================================================================
        * 6. STATE MANAGEMENT
        * ========================================================================= */
-      const savedUser = StorageAdapter.get(ASTHA_CONFIG.storageKeys.userState, {});
+      // The old unscoped key is retained untouched, because its owner is unknown.
+      function accountStorageKey(id) { return ASTHA_CONFIG.storageKeys.userState + ':' + (id || 'guest'); }
+      function readAccountState(id) {
+        const savedUser = StorageAdapter.get(accountStorageKey(id), {}) || {};
+        return {
+          likes: savedUser.likes || [], saved: savedUser.saved || [],
+          comments: savedUser.comments || {}, notes: savedUser.notes || {},
+          quizAnswers: savedUser.quizAnswers || {}, pollVotes: savedUser.pollVotes || {},
+          stepChecks: savedUser.stepChecks || {}, wishlist: savedUser.wishlist || [],
+          profile: savedUser.profile || { goals: ['knowledge','growth'], challenge:'', dailyMinutes:15, stage:'student' },
+          activeSeconds: savedUser.activeSeconds || 0
+        };
+      }
       const state = {
         contents: (() => { const saved = StorageAdapter.get(ASTHA_CONFIG.storageKeys.contents, null); const isSeedOnly = Array.isArray(saved) && saved.length === SEED_CONTENTS.length && saved.every((item, index) => item.id === SEED_CONTENTS[index].id); return !saved || isSeedOnly ? [] : saved; })(),
         theme: StorageAdapter.get(ASTHA_CONFIG.storageKeys.theme, 'light'),
@@ -2075,27 +2006,11 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         revealedHint: {},
         revealedSol: {},
         openDrawer: {}, // { [id]: 'comments' | 'notes' | null }
-        user: {
-          likes: savedUser.likes || [],
-          saved: savedUser.saved || [],
-          comments: savedUser.comments || {},
-          notes: savedUser.notes || {},
-          quizAnswers: savedUser.quizAnswers || {},
-          pollVotes: savedUser.pollVotes || {},
-          stepChecks: savedUser.stepChecks || {},
-          wishlist: savedUser.wishlist || [],
-          profile: savedUser.profile || {
-            goals: ['knowledge', 'growth'],
-            challenge: '',
-            dailyMinutes: 15,
-            stage: 'student'
-          },
-          activeSeconds: savedUser.activeSeconds || 0
-        }
+        user: readAccountState(null)
       };
 
       function persistContents() { StorageAdapter.set(ASTHA_CONFIG.storageKeys.contents, state.contents); }
-      function persistUser() { StorageAdapter.set(ASTHA_CONFIG.storageKeys.userState, state.user); }
+      function persistUser() { StorageAdapter.set(accountStorageKey(currentAccountId), state.user); }
 
       function generateNextId(offset = 0) {
         let max = state.contents.length;
@@ -2139,6 +2054,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const nav = document.getElementById('main-nav');
         const accountMenu = document.getElementById('account-menu');
         const topbarActions = document.querySelector('.topbar-actions');
+        if (accountMenu) accountMenu.open = false;
         nav.innerHTML = NAV_SECTIONS.map((s) => {
           return `<button type="button" data-nav="${s.key}" class="nav-tab ${state.section === s.key ? 'active' : ''}" aria-label="${s.label}" aria-current="${state.section === s.key ? 'page' : 'false'}">${s.icon}<span>${ASTHA_SANITIZER.escapeHtml(s.label)}</span></button>`;
         }).join('');
@@ -2184,15 +2100,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.getElementById('stat-quiz').textContent = toBn(Object.keys(state.user.quizAnswers).length);
         document.getElementById('stat-saved').textContent = toBn(state.user.saved.length);
 
-        const roleDesc = document.getElementById('role-desc');
-        const creatorHint = document.getElementById('creator-hint');
-        if (state.role === 'creator') {
-          roleDesc.textContent = 'ক্রিয়েটর প্রিভিউ: প্রোডাকশনে অ্যাপ্রুভাল ছাড়া পাবলিক পোস্ট করা যাবে না। এখানে ওনার প্যানেল দিয়ে ডেমো দেখুন।';
-          creatorHint.classList.remove('hidden');
-        } else {
-          roleDesc.textContent = 'সাধারণ ব্যবহারকারী: লাইক, কমেন্ট, কুইজ, পোল, লক্ষ্য নির্বাচন ও ব্যক্তিগত নোট ব্যবহার করতে পারবেন।';
-          creatorHint.classList.add('hidden');
-        }
+        // The legacy demo role card has been retired.
       }
 
       function renderBanner() {
@@ -2674,6 +2582,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       }
 
       function runImportPreview(rawText) {
+        if (!AuthAdapter.isAdmin()) return;
         const res = ASTHA_PARSER.parseInput(rawText);
         const msg = document.getElementById('import-status-msg');
         const wrap = document.getElementById('import-preview-wrap');
@@ -2721,6 +2630,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       }
 
       function commitStagedImport() {
+        if (!AuthAdapter.isAdmin()) return;
         if (!state.stagedImport) return;
         const validRows = state.stagedImport.filter((r) => r.valid);
         if (!validRows.length) return;
@@ -2775,9 +2685,11 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         renderAll();
       });
 
-      document.getElementById('demo-role-select').addEventListener('change', (e) => {
-        state.role = e.target.value; renderSidebar();
-      });
+      function requireAccount() {
+        if (AuthAdapter.isSignedIn()) return true;
+        document.getElementById('astha-auth-btn')?.click();
+        return false;
+      }
 
       // Delegated Feed interactions
       document.getElementById('feed-container').addEventListener('click', (e) => {
@@ -2786,6 +2698,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
         const likeBtn = e.target.closest('[data-like]');
         if (likeBtn) {
+          if (!requireAccount()) { e.preventDefault(); return; }
           const id = likeBtn.getAttribute('data-like');
           const i = state.user.likes.indexOf(id);
           if (i >= 0) state.user.likes.splice(i, 1); else state.user.likes.push(id);
@@ -2794,6 +2707,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
         const saveBtn = e.target.closest('[data-save]');
         if (saveBtn) {
+          if (!requireAccount()) { e.preventDefault(); return; }
           const id = saveBtn.getAttribute('data-save');
           const i = state.user.saved.indexOf(id);
           if (i >= 0) { state.user.saved.splice(i, 1); showToast('সংরক্ষিত তালিকা থেকে সরানো হয়েছে।'); }
@@ -2815,12 +2729,14 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const drawerBtn = e.target.closest('[data-drawer]');
         if (drawerBtn) {
           const [id, mode] = drawerBtn.getAttribute('data-drawer').split(':');
+          if (mode === 'notes' && !requireAccount()) return;
           state.openDrawer[id] = state.openDrawer[id] === mode ? null : mode;
           renderFeed(); return;
         }
 
         const quizBtn = e.target.closest('[data-quiz]');
         if (quizBtn) {
+          if (!requireAccount()) { e.preventDefault(); return; }
           const [id, idx] = quizBtn.getAttribute('data-quiz').split(':');
           state.user.quizAnswers[id] = Number(idx);
           persistUser(); renderSidebar(); renderFeed(); return;
@@ -2828,6 +2744,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
         const pollBtn = e.target.closest('[data-poll]');
         if (pollBtn) {
+          if (!requireAccount()) { e.preventDefault(); return; }
           const [id, idx] = pollBtn.getAttribute('data-poll').split(':');
           state.user.pollVotes[id] = Number(idx);
           persistUser(); renderFeed(); return;
@@ -2849,6 +2766,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       document.getElementById('feed-container').addEventListener('change', (e) => {
         const chk = e.target.closest('[data-step]');
         if (chk) {
+          if (!requireAccount()) { e.preventDefault(); return; }
           const [id, i] = chk.getAttribute('data-step').split(':');
           if (!state.user.stepChecks[id]) state.user.stepChecks[id] = {};
           state.user.stepChecks[id][i] = chk.checked;
@@ -2860,13 +2778,14 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const form = e.target.closest('[data-comment-form]');
         if (!form) return;
         e.preventDefault();
+        if (!requireAccount()) return;
         const id = form.getAttribute('data-comment-form');
         const inp = form.querySelector('input');
         const txt = inp.value.trim();
         if (!txt) return;
         if (!state.user.comments[id]) state.user.comments[id] = [];
         state.user.comments[id].push({
-          author: state.role === 'creator' ? 'ক্রিয়েটর (ডেমো)' : 'আপনি (ডেমো)',
+          author: state.role === 'creator' ? 'ক্রিয়েটর' : 'আপনি',
           date: new Date().toLocaleDateString('bn-BD'),
           text: txt
         });
@@ -2876,6 +2795,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       document.getElementById('feed-container').addEventListener('input', (e) => {
         const ta = e.target.closest('[data-note-input]');
         if (ta) {
+          if (!requireAccount()) { e.preventDefault(); return; }
           state.user.notes[ta.getAttribute('data-note-input')] = ta.value;
           persistUser();
         }
@@ -2884,6 +2804,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       document.getElementById('shop-container').addEventListener('click', (e) => {
         const w = e.target.closest('[data-wish]');
         if (w) {
+          if (!requireAccount()) { e.preventDefault(); return; }
           const id = w.getAttribute('data-wish');
           const i = state.user.wishlist.indexOf(id);
           if (i >= 0) state.user.wishlist.splice(i, 1); else state.user.wishlist.push(id);
@@ -2894,6 +2815,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       // Goal Modal
       let tempGoals = [];
       function openGoalModal() {
+        if (!requireAccount()) return;
         tempGoals = [...state.user.profile.goals];
         const wrap = document.getElementById('goal-options');
         wrap.innerHTML = GOAL_CHOICES.map((g) => `<button type="button" class="pick-btn ${tempGoals.includes(g.key) ? 'selected' : ''}" data-gkey="${g.key}">${ASTHA_SANITIZER.escapeHtml(g.label)}</button>`).join('');
@@ -2917,6 +2839,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       document.getElementById('goal-close-btn').addEventListener('click', closeGoalModal);
       document.getElementById('goal-cancel-btn').addEventListener('click', closeGoalModal);
       document.getElementById('goal-save-btn').addEventListener('click', () => {
+        if (!requireAccount()) return;
         state.user.profile = {
           goals: tempGoals.length ? tempGoals : ['knowledge'],
           challenge: document.getElementById('goal-challenge-input').value.trim(),
@@ -2927,42 +2850,54 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         showToast('আপনার লক্ষ্য অনুযায়ী ফিড সাজানো হয়েছে!');
       });
 
-      // Owner Gate & Panel
-      function openOwnerFlow() {
-        if (AuthAdapter.sessionUnlocked) {
-          populateOwnerSelects();
-          document.getElementById('owner-modal').classList.remove('hidden');
-          switchOwnerTab(state.ownerTab);
-        } else {
-          document.getElementById('owner-pin-error').classList.add('hidden');
-          document.getElementById('owner-pin-input').value = '';
-          document.getElementById('owner-pin-modal').classList.remove('hidden');
-          document.getElementById('owner-pin-input').focus();
-        }
-      }
-      document.getElementById('open-owner-btn').addEventListener('click', openOwnerFlow);
-      document.getElementById('banner-owner-btn').addEventListener('click', openOwnerFlow);
-      document.getElementById('creator-open-owner-btn').addEventListener('click', openOwnerFlow);
-      document.getElementById('pin-close-btn').addEventListener('click', () => document.getElementById('owner-pin-modal').classList.add('hidden'));
-      document.getElementById('pin-cancel-btn').addEventListener('click', () => document.getElementById('owner-pin-modal').classList.add('hidden'));
-      document.getElementById('pin-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const pin = document.getElementById('owner-pin-input').value;
-        if (await AuthAdapter.verifyOwnerPin(pin)) {
-          AuthAdapter.sessionUnlocked = true;
-          document.getElementById('owner-pin-modal').classList.add('hidden');
-          openOwnerFlow();
-        } else {
-          const err = document.getElementById('owner-pin-error');
-          err.textContent = 'ভুল পাসকি! ডিফল্ট পাসকি: astha2026';
-          err.classList.remove('hidden');
-        }
-      });
-      document.getElementById('owner-close-btn').addEventListener('click', () => document.getElementById('owner-modal').classList.add('hidden'));
-      document.getElementById('owner-logout-btn').addEventListener('click', () => {
-        AuthAdapter.sessionUnlocked = false;
+      // Owner panel is a local editor until the database migration in Phase 2/3.
+      function closeOwnerFlow() {
         document.getElementById('owner-modal').classList.add('hidden');
-        showToast('ওনার প্যানেল লক করা হয়েছে।');
+        state.stagedImport = null;
+        state.editingId = null;
+        document.getElementById('paste-import-area').value = '';
+        document.getElementById('import-preview-wrap').classList.add('hidden');
+        document.getElementById('confirm-import-btn').classList.add('hidden');
+        document.getElementById('import-status-msg').textContent = '';
+      }
+      function openOwnerFlow() {
+        if (!AuthAdapter.isAdmin()) { showToast('Admin অনুমতি প্রয়োজন।'); return; }
+        populateOwnerSelects();
+        document.getElementById('owner-modal').classList.remove('hidden');
+        switchOwnerTab(state.ownerTab);
+      }
+      window.ASTHA_UI = Object.freeze({
+        setIdentity(id, role) {
+          const nextId = id || null;
+          const nextRole = nextId ? (role || 'user') : 'guest';
+          if (nextId !== currentAccountId) {
+            closeOwnerFlow();
+            closeGoalModal();
+            currentAccountId = nextId;
+            state.user = readAccountState(nextId);
+            state.openDrawer = {};
+            state.carouselIdx = {};
+            state.revealedHint = {};
+            state.revealedSol = {};
+          }
+          currentRole = nextRole;
+          state.role = nextRole;
+          if (!AuthAdapter.isAdmin()) closeOwnerFlow();
+          renderAll();
+        },
+        openOwnerFlow
+      });
+      ['open-owner-btn','banner-owner-btn','creator-open-owner-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.style.display = 'none'; el.addEventListener('click', openOwnerFlow); }
+      });
+      document.getElementById('owner-close-btn').addEventListener('click', closeOwnerFlow);
+      document.getElementById('owner-logout-btn').addEventListener('click', closeOwnerFlow);
+      // Stop stale/hidden owner controls after logout or role changes.
+      ['click','submit','change','input'].forEach(type => {
+        document.getElementById('owner-modal').addEventListener(type, e => {
+          if (!AuthAdapter.isAdmin()) { e.preventDefault(); e.stopImmediatePropagation(); }
+        }, true);
       });
 
       document.querySelectorAll('#owner-tabs button').forEach((btn) => {
@@ -3086,14 +3021,6 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         downloadFile('astha-content-package.html', htmlPkg, 'text/html');
         showToast('HTML প্যাকেজ ব্যাকআপ ডাউনলোড হয়েছে!');
       });
-      document.getElementById('save-pin-btn').addEventListener('click', async () => {
-        const np = document.getElementById('new-pin-input').value.trim();
-        if (np.length < 4) { showToast('কমপক্ষে ৪ অক্ষরের পাসকি দিন।'); return; }
-        await AuthAdapter.updateOwnerPin(np);
-        document.getElementById('new-pin-input').value = '';
-        showToast('নতুন ওনার পাসকি সংরক্ষিত হয়েছে।');
-      });
-
       document.getElementById('copy-ai-prompt-btn').addEventListener('click', () => {
         if (navigator.clipboard) navigator.clipboard.writeText(AI_PACKAGE_SPEC).catch(() => {});
         showToast('AI Prompt কপি হয়েছে!');
@@ -3115,8 +3042,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           document.getElementById('goal-modal').classList.add('hidden');
-          document.getElementById('owner-pin-modal').classList.add('hidden');
-          document.getElementById('owner-modal').classList.add('hidden');
+          closeOwnerFlow();
         }
       });
 
@@ -3144,7 +3070,43 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     #astha-auth-submit{width:100%;padding:11px;border:0;border-radius:10px;background:#b99a62;color:#fff;font-weight:700}
     #astha-auth-message{font-size:13px;color:#9b3d32;min-height:20px;margin:8px 0}
     #astha-auth-layer[hidden]{display:none}
+    #astha-auth-layer [hidden], #account-menu-items [hidden]{display:none !important;}
 
+  </style>
+  <style id="astha-account-menu-final-fix">
+    /* Final menu rules: placed after all legacy styles so they cannot be overridden. */
+    #account-menu { position:relative; }
+    #account-menu:not([open]) > #account-menu-items { display:none !important; }
+    #account-menu[open] > #account-menu-items {
+      display:grid !important;
+      position:absolute;
+      top:calc(100% + 8px);
+      right:0;
+      left:auto;
+      bottom:auto;
+      z-index:2000;
+      min-width:190px;
+      max-width:min(88vw,280px);
+      max-height:min(60vh,360px);
+      overflow-y:auto;
+      padding:7px;
+      border:1px solid var(--line,#e7e2d9);
+      border-radius:13px;
+      background:var(--surface,#fff);
+      box-shadow:0 12px 32px #0003;
+    }
+    @media (max-width:639px) {
+      #main-nav > #account-menu { grid-column:5; grid-row:1; }
+      #account-menu[open] > #account-menu-items {
+        position:fixed !important;
+        top:auto;
+        right:10px;
+        left:auto;
+        bottom:calc(76px + env(safe-area-inset-bottom)) !important;
+        z-index:3000;
+        min-width:190px;
+      }
+    }
   </style>
   <div id="astha-auth-layer" hidden>
     <section id="astha-auth-card" role="dialog" aria-modal="true" aria-labelledby="astha-auth-title">
@@ -3178,18 +3140,33 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     const toggle=document.getElementById('astha-auth-toggle');
     const signout=document.getElementById('astha-auth-modal-signout');
     const headerSignout=document.getElementById('astha-header-signout');
-    let supabase=null, session=null, profile=null, mode='login', ready=false;
+    let supabase=null, session=null, profile=null, mode='login', authRevision=0;
     const authBtn=document.getElementById('astha-auth-btn');
     const actions=document.getElementById('account-menu-items');
     function showAuth(){layer.hidden=false;message.textContent='';document.getElementById('astha-auth-password').value='';}
     function hideAuth(){layer.hidden=true;}
     function setMessage(s,good){message.textContent=s||'';message.style.color=good?'#23734f':'#9b3d32';}
     async function refreshUser(user){
-      session=user?{user}:null; profile=null;
-      if(user){
-        const {data,error}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
-        if(!error) profile=data;
+      const revision=++authRevision;
+      const previousId=session?.user?.id || null;
+      const nextId=user?.id || null;
+      if(previousId!==nextId || !user){
+        profile=null;
+        session=user?{user}:null;
+        document.getElementById('astha-admin-btn')?.remove();
+        window.ASTHA_UI.setIdentity(nextId, user?'user':'guest');
       }
+      let nextProfile=null;
+      if(user){
+        try {
+          const {data,error}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle();
+          if(!error) nextProfile=data;
+        } catch (_) { /* fail closed */ }
+      }
+      if(revision!==authRevision) return;
+      session=user?{user}:null;
+      profile=nextProfile;
+      window.ASTHA_UI.setIdentity(nextId, profile?.role || (user?'user':'guest'));
       authBtn.textContent=user?'আমার অ্যাকাউন্ট':'লগইন';
       authBtn.title=user?(user.email||'অ্যাকাউন্ট'):'আস্থায় লগইন করুন';
       signout.hidden=!user;
@@ -3197,25 +3174,18 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       toggle.hidden=!!user;
       form.hidden=!!user;
       document.getElementById('astha-auth-title').textContent=user?'অ্যাকাউন্ট':'আস্থায় প্রবেশ';
-      if(user){
-        setMessage('লগইন হয়েছে'+(profile&&profile.role==='admin'?' • Admin':''),true);
-        const oldAdmin=document.getElementById('astha-admin-btn');
-        if(profile&&profile.role==='admin'&&!oldAdmin){
-          const b=document.createElement('button');b.id='astha-admin-btn';b.type='button';b.className='btn btn-outline btn-sm';b.textContent='Admin';
+      if(user && profile?.role==='admin'){
+        if(!document.getElementById('astha-admin-btn')){
+          const b=document.createElement('button');
+          b.id='astha-admin-btn';b.type='button';b.className='account-menu-item';b.textContent='Admin';
           b.addEventListener('click',()=>{
-            if(!session||!profile||profile.role!=='admin'){setMessage('Admin অনুমতি নেই।');showAuth();return;}
-            if(window.ASTHA_AUTH_ADAPTER) window.ASTHA_AUTH_ADAPTER.sessionUnlocked=true;
-            const old=document.getElementById('open-owner-btn'); if(old) old.click();
+            if(session && profile?.role==='admin') window.ASTHA_UI.openOwnerFlow();
           });
-          if(actions) actions.appendChild(b);
+          actions.appendChild(b);
         }
-        if(!(profile&&profile.role==='admin')) document.getElementById('astha-admin-btn')?.remove();
-      } else {
-        setMessage('');
-        document.getElementById('astha-admin-btn')?.remove();
-      }
+      } else document.getElementById('astha-admin-btn')?.remove();
+      setMessage(user?('লগইন হয়েছে'+(profile?.role==='admin'?' • Admin':'')):'',true);
     }
-    function requireLogin(){if(!session){showAuth();return false;}return true;}
 
     const accountMenu=document.getElementById('account-menu');
     document.addEventListener('click',e=>{
@@ -3257,13 +3227,19 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
     if(headerSignout) headerSignout.addEventListener('click',doSignOut);
     // Journal preview remains publicly navigable; private journal actions will require login when enabled.
     function boot(){
-      if(!window.supabase||!window.supabase.createClient){setMessage('লগইন সার্ভিস লোড হয়নি। পেজ রিফ্রেশ করুন。');return;}
+      if(!window.supabase||!window.supabase.createClient){setMessage('লগইন সার্ভিস লোড হয়নি। পেজ রিফ্রেশ করুন।');return;}
       supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-      ready=true;
-      supabase.auth.getSession().then(async({data})=>{await refreshUser(data.session&&data.session.user);});
-      supabase.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>refreshUser(s&&s.user),0);});
-      document.getElementById('owner-pin-modal')?.classList.add('hidden');
-      document.getElementById('owner-pin-modal')?.remove();
+      supabase.auth.onAuthStateChange((_event,s)=>{
+        const user=s?.user || null;
+        if(!user || user.id!==session?.user?.id){
+          authRevision++;
+          profile=null;
+          session=null;
+          document.getElementById('astha-admin-btn')?.remove();
+          window.ASTHA_UI.setIdentity(null,'guest');
+        }
+        setTimeout(()=>refreshUser(user),0);
+      });
       document.querySelectorAll('#demo-role-select').forEach(el=>el.closest('.side-card')?.remove());
       ['open-owner-btn','banner-owner-btn','creator-open-owner-btn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
       document.querySelectorAll('.side-card').forEach(card=>{if(/Local MVP ডেমো/.test(card.textContent))card.remove();});
