@@ -2066,6 +2066,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           contentReady=true;
           setContentStatus('');
           renderFeed();
+          await loadEngagement();
           if(AuthAdapter.isAdmin()&&!document.getElementById('owner-modal').classList.contains('hidden')){
             if(state.ownerTab==='manage')renderOwnerManage();
             if(state.ownerTab==='stats')renderOwnerStats();
@@ -2090,6 +2091,77 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         return loadCentralContent();
       }
       function persistUser() { StorageAdapter.set(accountStorageKey(currentAccountId), state.user); }
+      // Legacy local likes/comments remain in account storage, never automatically published.
+      let engagement=new Map(), publicComments=new Map(), commentDrafts=new Map(), engagementRevision=0, engagementReady=false, engagementBusy=false;
+      const engagementFor=id=>engagement.get(id);
+      function resetEngagement(){
+        engagementRevision++;engagement=new Map();publicComments=new Map();commentDrafts=new Map();engagementReady=false;
+      }
+      function renderEngagement(){
+        renderSidebar();renderFeed();
+        if(AuthAdapter.isAdmin()&&state.ownerTab==='stats'&&!document.getElementById('owner-modal').classList.contains('hidden'))renderOwnerStats();
+      }
+      async function loadEngagement({repaint=true,quiet=false}={}){
+        if(!databaseClient)return false;
+        const ticket=++engagementRevision,owner=currentAccountId,contentTicket=contentRevision;
+        const next=new Map(), posts=state.contents.filter(p=>p.status==='published'&&p._dbId);
+        try{
+          for(let i=0;i<posts.length;i+=150){
+            const {data,error}=await databaseClient.rpc('astha_post_engagement_v1',{p_posts:posts.slice(i,i+150).map(p=>p._dbId)});
+            if(error)throw error;
+            for(const row of data||[])next.set(row.post_id,{likes:Number(row.like_count)||0,comments:Number(row.comment_count)||0,liked:!!owner&&!!row.liked});
+          }
+          if(ticket!==engagementRevision||owner!==currentAccountId||contentTicket!==contentRevision)return false;
+          engagement=next;engagementReady=true;
+          if(repaint)renderEngagement();
+          return true;
+        }catch(err){
+          if(ticket===engagementRevision&&owner===currentAccountId&&!quiet)showToast('লাইক ও মতামতের তথ্য লোড হয়নি। Reload করুন।');
+          return false;
+        }
+      }
+      const commentRequest=new Map();
+      async function loadPostComments(id,more=false){
+        const post=state.contents.find(p=>p.id===id&&p.status==='published');
+        if(!post?._dbId||!databaseClient)return;
+        const owner=currentAccountId,request=Symbol(),contentTicket=contentRevision;
+        commentRequest.set(id,request);
+        const old=publicComments.get(id);
+        const rows=more?(old?.rows||[]):[];
+        publicComments.set(id,{rows,loading:true,more:old?.more||false});
+        renderFeed();
+        const valid=()=>commentRequest.get(id)===request&&owner===currentAccountId&&contentTicket===contentRevision;
+        try{
+          const {data,error}=await databaseClient.from('comments').select('id,post_id,user_id,body,created_at').eq('post_id',post._dbId).order('created_at',{ascending:false}).order('id',{ascending:false}).range(rows.length,rows.length+49);
+          if(error)throw error;
+          if(!valid())return;
+          let names=new Map();
+          if(owner&&data?.length){
+            const users=[...new Set(data.map(c=>c.user_id))];
+            const {data:profiles,error:profileError}=await databaseClient.from('profiles').select('id,display_name').in('id',users);
+            if(!profileError)names=new Map((profiles||[]).map(p=>[p.id,p.display_name]));
+          }
+          if(!valid())return;
+          const result=(data||[]).map(c=>({id:c.id,own:!!owner&&c.user_id===owner,author:c.user_id===owner?'আপনি':names.get(c.user_id)||'আস্থা ব্যবহারকারী',date:new Date(c.created_at).toLocaleString('bn-BD'),text:c.body}));
+          publicComments.set(id,{rows:[...rows,...result],loading:false,more:(data||[]).length===50});
+        }catch(err){if(valid())publicComments.set(id,{rows,loading:false,more:old?.more||false,error:true});}
+        if(valid()&&state.openDrawer[id]==='comments')renderFeed();
+      }
+      async function mutateEngagement(id,operation){
+        if(!databaseClient||!currentAccountId||!engagementReady||engagementBusy){showToast('সংযোগ প্রস্তুত হলে আবার চেষ্টা করুন।');return false;}
+        const post=state.contents.find(p=>p.id===id&&p.status==='published');
+        if(!post?._dbId)return false;
+        const owner=currentAccountId;
+        engagementBusy=true;engagementRevision++;
+        try{
+          const result=await operation(post._dbId,owner);
+          if(result?.error)throw result.error;
+          if(owner!==currentAccountId)return false;
+          await loadEngagement({repaint:false});
+          return owner===currentAccountId;
+        }catch(err){if(owner===currentAccountId)showToast('পরিবর্তন নিশ্চিত হয়নি। আবার চেষ্টা করুন।');return false;}
+        finally{engagementBusy=false;if(owner===currentAccountId)renderEngagement();}
+      }
 
       function generateNextId(offset = 0) {
         let max = state.contents.length;
@@ -2175,7 +2247,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const goalMins = prof.dailyMinutes || 15;
         document.getElementById('mindful-time-label').textContent = `${toBn(mins)} / ${toBn(goalMins)} মিনিট`;
         document.getElementById('mindful-fill').style.width = `${Math.min(100, Math.round((mins / goalMins) * 100))}%`;
-        document.getElementById('stat-liked').textContent = toBn(state.user.likes.length);
+        document.getElementById('stat-liked').textContent = engagementReady?toBn([...engagement.values()].filter(e=>e.liked).length):'—';
         document.getElementById('stat-quiz').textContent = toBn(Object.keys(state.user.quizAnswers).length);
         document.getElementById('stat-saved').textContent = toBn(state.user.saved.length);
 
@@ -2512,9 +2584,11 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
         feedEl.innerHTML = list.map((post) => {
           const tMeta = CONTENT_TYPES[post.type] || CONTENT_TYPES.text;
-          const liked = state.user.likes.includes(post.id);
-          const saved = state.user.saved.includes(post.id);
-          const comments = state.user.comments[post.id] || [];
+          const social=engagementFor(post._dbId);
+          const liked=!!social?.liked;
+          const saved=state.user.saved.includes(post.id);
+          const commentState=publicComments.get(post.id);
+          const comments=commentState?.rows||[];
           const hasNote = Boolean((state.user.notes[post.id] || '').trim());
           const drawer = state.openDrawer[post.id] || null;
           const relScore = state.section === 'my-feed' ? PersonalizationAdapter.scorePost(post, state.user.profile) : 0;
@@ -2526,13 +2600,13 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
               <div class="post-actions">
                 <div class="action-group">
-                  <button type="button" class="act-btn ${liked ? 'active' : ''}" data-like="${ASTHA_SANITIZER.escapeHtml(post.id)}">
+                  <button type="button" class="act-btn ${liked ? 'active' : ''}" data-like="${ASTHA_SANITIZER.escapeHtml(post.id)}" aria-pressed="${liked}" ${engagementBusy?'disabled':''}>
                     <svg viewBox="0 0 24 24" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-                    <span>${liked ? 'পছন্দ করেছেন' : 'পছন্দ'}</span>
+                    <span>${liked ? 'পছন্দ করেছেন' : 'পছন্দ'} (${social?toBn(social.likes):'—'})</span>
                   </button>
                   <button type="button" class="act-btn ${drawer === 'comments' ? 'active' : ''}" data-drawer="${ASTHA_SANITIZER.escapeHtml(post.id)}:comments">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                    <span>মতামত (${toBn(comments.length)})</span>
+                    <span>মতামত (${social?toBn(social.comments):'—'})</span>
                   </button>
                   <button type="button" class="act-btn" data-share="${ASTHA_SANITIZER.escapeHtml(post.id)}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
@@ -2552,9 +2626,9 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
               ${drawer === 'comments' ? `
                 <div class="post-drawer">
-                  ${comments.length ? comments.map((cm) => `<div class="comment-item"><div class="comment-meta">${ASTHA_SANITIZER.escapeHtml(cm.author)} · ${ASTHA_SANITIZER.escapeHtml(cm.date)}</div><div>${ASTHA_SANITIZER.escapeHtml(cm.text)}</div></div>`).join('') : '<p class="small muted">এখনো কোনো মতামত নেই—প্রথম মতামতটি আপনি দিন।</p>'}
+                  ${comments.map(cm=>`<div class="comment-item"><div class="comment-meta">${ASTHA_SANITIZER.escapeHtml(cm.author)} · ${ASTHA_SANITIZER.escapeHtml(cm.date)}</div><div>${ASTHA_SANITIZER.escapeHtml(cm.text)}</div>${cm.own?`<button type="button" class="btn btn-outline btn-sm" data-comment-delete="${ASTHA_SANITIZER.escapeHtml(cm.id)}" data-comment-post="${ASTHA_SANITIZER.escapeHtml(post.id)}">মুছুন</button>`:''}</div>`).join('')}${commentState?.loading?'<p class="small muted">মতামত লোড হচ্ছে…</p>':commentState?.error?`<button type="button" class="btn btn-outline btn-sm" data-comment-retry="${ASTHA_SANITIZER.escapeHtml(post.id)}">আবার চেষ্টা করুন</button>`:!comments.length?'<p class="small muted">এখনো কোনো মতামত নেই।</p>':''}${commentState?.more&&!commentState.loading?`<button type="button" class="btn btn-outline btn-sm" data-comment-more="${ASTHA_SANITIZER.escapeHtml(post.id)}">আরও মতামত</button>`:''}
                   <form class="inline-form" data-comment-form="${ASTHA_SANITIZER.escapeHtml(post.id)}">
-                    <input type="text" class="field-input" required placeholder="আপনার গঠনমূলক মতামত লিখুন..." />
+                    <input type="text" class="field-input" maxlength="5000" required placeholder="আপনার গঠনমূলক মতামত লিখুন..." value="${ASTHA_SANITIZER.escapeHtml(commentDrafts.get(post.id)||'')}" />
                     <button type="submit" class="btn btn-primary btn-sm">পোস্ট</button>
                   </form>
                 </div>` : ''}
@@ -2690,13 +2764,14 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const total = state.contents.length;
         const pub = state.contents.filter((c) => c.status === 'published').length;
         const draft = total - pub;
-        const totalComments = Object.values(state.user.comments).reduce((sum, arr) => sum + arr.length, 0);
+        const totalComments=[...engagement.values()].reduce((sum,x)=>sum+x.comments,0);
+        const totalLikes=[...engagement.values()].reduce((sum,x)=>sum+x.likes,0);
         document.getElementById('owner-stats-grid').innerHTML = `
           <div class="stat-box"><strong>${toBn(total)}</strong><span>মোট কনটেন্ট</span></div>
           <div class="stat-box"><strong>${toBn(pub)}</strong><span>প্রকাশিত</span></div>
           <div class="stat-box"><strong>${toBn(draft)}</strong><span>খসড়া / অপ্রকাশিত</span></div>
-          <div class="stat-box"><strong>${toBn(state.user.likes.length)}</strong><span>মোট লাইক (ডেমো)</span></div>
-          <div class="stat-box"><strong>${toBn(totalComments)}</strong><span>মোট মতামত (ডেমো)</span></div>
+          <div class="stat-box"><strong>${engagementReady?toBn(totalLikes):'—'}</strong><span>প্রকাশিত পোস্টে মোট লাইক</span></div>
+          <div class="stat-box"><strong>${engagementReady?toBn(totalComments):'—'}</strong><span>প্রকাশিত পোস্টে মোট মতামত</span></div>
           <div class="stat-box"><strong>${toBn(Object.keys(state.user.quizAnswers).length)}</strong><span>কুইজ অংশগ্রহণ</span></div>
         `;
         const byCat = {};
@@ -2851,8 +2926,9 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         return false;
       }
 
+      const pendingCommentIds=new Map();
       // Delegated Feed interactions
-      document.getElementById('feed-container').addEventListener('click', (e) => {
+      document.getElementById('feed-container').addEventListener('click', async (e) => {
         const tagBtn = e.target.closest('[data-tag]');
         if (tagBtn) { state.tagFilter = tagBtn.getAttribute('data-tag'); renderFeed(); return; }
 
@@ -2860,11 +2936,22 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         if (likeBtn) {
           if (!requireAccount()) { e.preventDefault(); return; }
           const id = likeBtn.getAttribute('data-like');
-          const i = state.user.likes.indexOf(id);
-          if (i >= 0) state.user.likes.splice(i, 1); else state.user.likes.push(id);
-          persistUser(); renderSidebar(); renderFeed(); return;
+          const post=state.contents.find(p=>p.id===id),social=post&&engagementFor(post._dbId);
+          if(!social||engagementBusy){showToast('লাইক তথ্য প্রস্তুত নয়।');return;}
+          await mutateEngagement(id,dbId=>databaseClient.rpc('astha_set_like_v1',{p_post:dbId,p_liked:!social.liked}));
+          return;
         }
 
+        const more=e.target.closest('[data-comment-more],[data-comment-retry]');
+        if(more){await loadPostComments(more.dataset.commentMore||more.dataset.commentRetry,!!more.dataset.commentMore);return;}
+        const del=e.target.closest('[data-comment-delete]');
+        if(del){
+          if(!requireAccount()||engagementBusy||!window.confirm('নিজের মতামতটি মুছে ফেলবেন?'))return;
+          const id=del.dataset.commentPost,cm=publicComments.get(id)?.rows.find(c=>c.id===del.dataset.commentDelete&&c.own);
+          if(!cm)return;
+          if(await mutateEngagement(id,(dbId,owner)=>databaseClient.from('comments').delete().eq('id',cm.id).eq('post_id',dbId).eq('user_id',owner).select('id').single()))await loadPostComments(id);
+          return;
+        }
         const saveBtn = e.target.closest('[data-save]');
         if (saveBtn) {
           if (!requireAccount()) { e.preventDefault(); return; }
@@ -2891,6 +2978,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const [id, mode] = drawerBtn.getAttribute('data-drawer').split(':');
           if (mode === 'notes' && !requireAccount()) return;
           state.openDrawer[id] = state.openDrawer[id] === mode ? null : mode;
+          if(state.openDrawer[id]==='comments'){await loadPostComments(id);return;}
           renderFeed(); return;
         }
 
@@ -2934,7 +3022,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         }
       });
 
-      document.getElementById('feed-container').addEventListener('submit', (e) => {
+      document.getElementById('feed-container').addEventListener('submit', async (e) => {
         const form = e.target.closest('[data-comment-form]');
         if (!form) return;
         e.preventDefault();
@@ -2943,16 +3031,22 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         const inp = form.querySelector('input');
         const txt = inp.value.trim();
         if (!txt) return;
-        if (!state.user.comments[id]) state.user.comments[id] = [];
-        state.user.comments[id].push({
-          author: state.role === 'creator' ? 'ক্রিয়েটর' : 'আপনি',
-          date: new Date().toLocaleDateString('bn-BD'),
-          text: txt
-        });
-        persistUser(); renderFeed(); showToast('মতামত যুক্ত হয়েছে।');
+        if(txt.length>5000||engagementBusy)return;
+        commentDrafts.set(id,txt);
+        const key=currentAccountId+':'+id,previous=pendingCommentIds.get(key);
+        const requestId=previous?.text===txt?previous.id:crypto.randomUUID();
+        pendingCommentIds.set(key,{text:txt,id:requestId});
+        const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
+        try{
+          if(await mutateEngagement(id,dbId=>databaseClient.rpc('astha_add_comment_v1',{p_post:dbId,p_body:txt,p_id:requestId}))){
+            pendingCommentIds.delete(key);commentDrafts.delete(id);
+            await loadPostComments(id);showToast('মতামত যুক্ত হয়েছে।');
+          }
+        }finally{submit.disabled=false;}
       });
 
       document.getElementById('feed-container').addEventListener('input', (e) => {
+        const cf=e.target.closest('[data-comment-form]');if(cf&&e.target.matches('input'))commentDrafts.set(cf.dataset.commentForm,e.target.value);
         const ta = e.target.closest('[data-note-input]');
         if (ta) {
           if (!requireAccount()) { e.preventDefault(); return; }
@@ -3034,7 +3128,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           const nextId = id || null;
           const nextRole = nextId ? (role || 'user') : 'guest';
           const changed=nextId!==currentAccountId || nextRole!==currentRole;
-          if(changed){contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
+          if(changed){resetEngagement();commentRequest.clear();contentRevision++;batchTicket++;batchRows=[];batchOpen.clear();document.getElementById('batch-list').textContent='';contentReady=false;state.contents=state.contents.filter(p=>p.status==='published');}
           if (nextId !== currentAccountId) {
             closeOwnerFlow();
             closeGoalModal();
@@ -3201,6 +3295,25 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         showToast('AI Prompt কপি হয়েছে!');
       });
 
+      // Poll only while visible, refresh counts in place to avoid losing input or focus.
+      async function syncEngagement(){
+        if(document.hidden||!contentReady||engagementBusy)return;
+        if(!await loadEngagement({repaint:false,quiet:true}))return;
+        document.querySelectorAll('[data-like]').forEach(btn=>{
+          const p=state.contents.find(x=>x.id===btn.dataset.like),v=p&&engagementFor(p._dbId);if(!v)return;
+          btn.classList.toggle('active',v.liked);btn.setAttribute('aria-pressed',String(v.liked));
+          btn.querySelector('span').textContent=(v.liked?'পছন্দ করেছেন':'পছন্দ')+' ('+toBn(v.likes)+')';
+          btn.querySelector('svg').setAttribute('fill',v.liked?'currentColor':'none');
+        });
+        document.querySelectorAll('[data-drawer$=":comments"]').forEach(btn=>{
+          const id=btn.dataset.drawer.slice(0,-9),p=state.contents.find(x=>x.id===id),v=p&&engagementFor(p._dbId);
+          if(v)btn.querySelector('span').textContent='মতামত ('+toBn(v.comments)+')';
+        });
+        document.getElementById('stat-liked').textContent=toBn([...engagement.values()].filter(e=>e.liked).length);
+        if(AuthAdapter.isAdmin()&&state.ownerTab==='stats'&&!document.getElementById('owner-modal').classList.contains('hidden'))renderOwnerStats();
+      }
+      setInterval(syncEngagement,30000);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncEngagement();});
       // Mindful time tracker (only counts while tab is visible)
       setInterval(() => {
         if (!document.hidden) {
