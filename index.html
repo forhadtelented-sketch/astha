@@ -722,6 +722,61 @@
       .post-actions .action-group { gap:2px; }
       .post-actions .act-btn { min-height:38px; padding:7px 7px; font-size:12px; }
     }
+
+/* ASTHA desktop layout + navigation alignment */
+@media (min-width:640px) {
+  .container { max-width:1320px; padding-left:28px; padding-right:28px; }
+  .topbar-inner { min-height:66px; gap:24px; }
+  .brand { flex:0 0 auto; }
+  .topbar-actions { margin-left:auto; gap:9px; position:relative; align-items:center; }
+  .nav-strip {
+    min-height:48px; padding:0 0 10px; gap:8px;
+    align-items:center; justify-content:flex-start;
+    overflow:visible;
+  }
+  .nav-tab {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:38px; padding:7px 16px; font-size:14px; line-height:1.2;
+    border-radius:11px; white-space:nowrap;
+  }
+  .nav-tab svg {
+    display:block; width:18px; height:18px; flex:0 0 18px;
+    fill:none; stroke:currentColor; stroke-width:1.8;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+  .nav-tab span { display:inline-block; line-height:1.2; }
+  .account-menu { position:relative; flex:0 0 38px; width:38px; height:38px; }
+  .account-menu > summary { width:38px; height:38px; font-size:24px; }
+  .account-menu-panel { top:calc(100% + 10px); right:0; min-width:190px; }
+  .layout {
+    max-width:1320px; grid-template-columns:260px minmax(0, 820px);
+    justify-content:center; gap:28px; padding-top:26px;
+  }
+  .sidebar { top:132px; }
+  .main-col { width:100%; max-width:820px; min-width:0; }
+  .feed-list { gap:18px; }
+  .post-card { padding:22px 24px; }
+}
+@media (min-width:640px) and (max-width:900px) {
+  .container { padding-left:18px; padding-right:18px; }
+  .layout { grid-template-columns:220px minmax(0,1fr); gap:18px; }
+  .topbar-inner { gap:12px; }
+  .brand-tagline { max-width:190px; }
+  .topbar-actions { gap:6px; }
+  .nav-tab { padding:7px 12px; }
+}
+@media (max-width:639px) {
+  .topbar-inner { display:flex; align-items:center; justify-content:space-between; }
+  .topbar-actions { display:flex; align-items:center; position:relative; }
+  .account-menu { position:relative; z-index:140; }
+  .account-menu-panel { right:0; top:calc(100% + 8px); z-index:150; }
+  .nav-tab svg { display:block; flex:0 0 21px; }
+}
+.account-menu > summary { list-style:none; }
+.account-menu > summary::-webkit-details-marker { display:none; }
+.account-menu-panel { z-index:200; }
+.account-menu-item { font-family:inherit; font-size:13px; line-height:1.4; }
+
   </style>
 </head>
 <body>
@@ -3060,6 +3115,15 @@
       }
     }
     function requireLogin(){if(!session){showAuth();return false;}return true;}
+
+    const accountMenu=document.getElementById('account-menu');
+    document.addEventListener('click',e=>{
+      if(accountMenu && accountMenu.open && !accountMenu.contains(e.target)) accountMenu.open=false;
+    });
+    if(accountMenu) accountMenu.addEventListener('click',e=>{
+      if(e.target.closest('button.account-menu-item')) accountMenu.open=false;
+    });
+
     authBtn.addEventListener('click',()=>{showAuth();});
     document.getElementById('astha-auth-close').addEventListener('click',hideAuth);
     layer.addEventListener('click',e=>{if(e.target===layer)hideAuth();});
