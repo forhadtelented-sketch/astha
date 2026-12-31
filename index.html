@@ -1039,10 +1039,35 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           <button type="button" data-otab="import" class="nav-tab active">ইম্পোর্ট (HTML / JSON)</button>
           <button type="button" data-otab="manage" class="nav-tab">কনটেন্ট তালিকা</button>
           <button type="button" data-otab="batches" class="nav-tab">Content Batches</button>
+          <button type="button" data-otab="publisher" class="nav-tab">✦ Publisher</button>
           <button type="button" data-otab="editor" class="nav-tab">+ নতুন / এডিট</button>
           <button type="button" data-otab="stats" class="nav-tab">পরিসংখ্যান ও ব্যাকআপ</button>
           <button type="button" data-otab="spec" class="nav-tab">স্ট্যান্ডার্ড ফরম্যাট</button>
         </div>
+
+        <section id="otab-publisher" class="otab-pane hidden">
+          <div class="side-card pub-card"><h3>ASTHA Publisher</h3><p class="small muted">ছবি নির্বাচন করুন, ক্যাপশন বা গল্প লিখুন, তারপর প্রকাশ করুন। ছবি স্বয়ংক্রিয়ভাবে ছোট WebP/JPEG ফাইলে রূপান্তর হবে।</p>
+          <form id="pub-form" class="journal-form">
+            <div class="field-grid cols-2"><label>পোস্টের ধরন<select id="pub-type" class="field-select"><option value="image">Photo post</option><option value="story">Visual story</option><option value="carousel">Carousel</option></select></label><label>ক্যাটাগরি<select id="pub-category" class="field-select"></select></label></div>
+            <label>শিরোনাম<input id="pub-title" maxlength="500" required class="field-input"></label>
+            <label>ক্যাপশন / মূল গল্প<textarea id="pub-body" maxlength="10000" rows="4" required class="field-textarea"></textarea></label>
+            <label>ছবি নির্বাচন (সর্বোচ্চ ১০টি)<input id="pub-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple class="field-input"></label>
+            <div id="pub-previews" class="pub-previews"></div>
+            <label>ট্যাগ<input id="pub-tags" maxlength="300" class="field-input" placeholder="প্রকৃতি, জ্ঞান"></label>
+            <label>প্রকাশের ধরন<select id="pub-status" class="field-select"><option value="draft">Draft — আগে যাচাই</option><option value="published">Publish now</option></select></label>
+            <div class="journal-actions"><button id="pub-submit" type="submit" class="btn btn-primary">সংরক্ষণ / প্রকাশ</button><button id="pub-clear" type="button" class="btn btn-outline">নতুন পোস্ট</button></div>
+            <p id="pub-result" class="small muted" role="status"></p>
+          </form></div>
+          <div class="side-card pub-card"><h3>Batch Package</h3><p class="small muted">astha-content-v1 JSON ফাইল এবং তার image/slide image নামে মিল থাকা ছবিগুলো নির্বাচন করুন। নতুন ID-ই যোগ হবে; পুরোনো পোস্ট overwrite হবে না। সর্বোচ্চ ৫০ পোস্ট ও ১০০ ছবি।</p>
+          <form id="pub-batch-form" class="journal-form">
+            <label>Content JSON<input id="pub-json" type="file" accept=".json,application/json" required class="field-input"></label>
+            <label>ছবির ফাইলগুলো<input id="pub-batch-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple class="field-input"></label>
+            <label>Batch name<input id="pub-batch-name" value="ASTHA Publisher batch" maxlength="200" required class="field-input"></label>
+            <label>প্রকাশের ধরন<select id="pub-batch-status" class="field-select"><option value="draft">Draft</option><option value="published">Publish now</option></select></label>
+            <button type="submit" id="pub-batch-submit" class="btn btn-primary">Batch upload</button>
+            <p id="pub-batch-result" class="small muted" role="status"></p>
+          </form></div>
+        </section>
 
         <!-- TAB 1: IMPORT -->
         <section id="otab-import" class="otab-pane" style="display:flex;flex-direction:column;gap:14px;">
@@ -2979,6 +3004,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.querySelectorAll('#owner-tabs button').forEach((b) => b.classList.toggle('active', b.getAttribute('data-otab') === tabKey));
         document.querySelectorAll('.otab-pane').forEach((p) => p.classList.add('hidden'));
         document.getElementById('otab-' + tabKey).classList.remove('hidden');
+        if (tabKey === 'publisher') initPublisher();
         if (tabKey === 'manage') renderOwnerManage();
         if (tabKey === 'batches') loadBatches();
         if (tabKey === 'stats') renderOwnerStats();
@@ -3480,6 +3506,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
       // Owner panel is a local editor until the database migration in Phase 2/3.
       function closeOwnerFlow() {
+        resetPublisher();
         document.getElementById('owner-modal').classList.add('hidden');
         state.stagedImport = null;
         state.editingId = null;
@@ -3538,6 +3565,107 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
 
       document.querySelectorAll('#owner-tabs button').forEach((btn) => {
         btn.addEventListener('click', () => switchOwnerTab(btn.getAttribute('data-otab')));
+      });
+
+
+      // Admin-only Publisher. All media goes through the existing authenticated Storage API.
+      let publisherEpoch=0,publisherBusy=false,publisherFiles=[],publisherURLs=[];
+      const publisherEl=id=>document.getElementById(id);
+      function clearPublisherPreviews(){for(const u of publisherURLs)URL.revokeObjectURL(u);publisherURLs=[];publisherFiles=[];publisherEl('pub-previews').textContent='';}
+      function resetPublisher(){publisherEpoch++;publisherBusy=false;clearPublisherPreviews();publisherEl('pub-form').reset();publisherEl('pub-batch-form').reset();publisherEl('pub-result').textContent='';publisherEl('pub-batch-result').textContent='';publisherEl('pub-submit').disabled=false;publisherEl('pub-batch-submit').disabled=false;}
+      function initPublisher(){const el=publisherEl('pub-category');if(!el.options.length)for(const cat of CATEGORIES){const o=document.createElement('option');o.value=cat;o.textContent=cat;el.appendChild(o);}}
+      function pubSession(){if(!databaseClient||!AuthAdapter.isAdmin()||!currentAccountId||!contentReady)throw Error('Admin সংযোগ প্রস্তুত নয়');return {owner:currentAccountId,epoch:publisherEpoch};}
+      function pubCheck(t){if(t.owner!==currentAccountId||t.epoch!==publisherEpoch||!AuthAdapter.isAdmin())throw Error('Session changed');}
+      function pubValidateFile(f){if(!f||!['image/jpeg','image/png','image/webp','image/avif'].includes(f.type)||f.size<=0||f.size>20*1024*1024)throw Error('JPEG, PNG, WebP, AVIF ছবি দিন (সর্বোচ্চ ২০ MB)');}
+      async function pubCompress(file){
+        pubValidateFile(file);const bitmap=await createImageBitmap(file);
+        try{
+          if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>50000000)throw Error('ছবির resolution খুব বড়');
+          let scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');
+          for(let attempt=0;attempt<4;attempt++){
+            canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+            const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Image conversion unavailable');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+            for(const q of [.82,.72,.60,.48]){
+              const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('ছবি conversion হয়নি')),'image/webp',q));
+              const safeBlob=blob.type==='image/webp'?blob:await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('JPEG conversion হয়নি')),'image/jpeg',q));
+              if(safeBlob.size<=180000)return safeBlob;
+            }
+            scale*=.78;
+          }
+          throw Error('ছবিটি ১৮০ KB-এর মধ্যে আনা যায়নি');
+        }finally{bitmap.close();}
+      }
+      async function pubUpload(file,t,uploaded){
+        pubCheck(t);const blob=await pubCompress(file);pubCheck(t);
+        const ext=blob.type==='image/webp'?'webp':'jpg',path='publisher/'+t.owner+'/'+crypto.randomUUID()+'.'+ext;
+        const {error}=await databaseClient.storage.from('astha-assets').upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false});
+        if(error)throw error;uploaded.push(path);pubCheck(t);
+        const {data}=databaseClient.storage.from('astha-assets').getPublicUrl(path);
+        if(!data?.publicUrl||!ASTHA_SANITIZER.safeUrl(data.publicUrl))throw Error('ছবির URL পাওয়া যায়নি');
+        return data.publicUrl;
+      }
+      async function pubCleanup(paths,t){if(!paths.length||t.owner!==currentAccountId||!AuthAdapter.isAdmin())return;try{await databaseClient.storage.from('astha-assets').remove(paths);}catch(_){}}
+      publisherEl('pub-files').addEventListener('change',e=>{
+        clearPublisherPreviews();const fs=[...e.target.files];if(fs.length>10){e.target.value='';showToast('সর্বোচ্চ ১০টি ছবি');return;}
+        try{fs.forEach(pubValidateFile);}catch(err){e.target.value='';showToast(err.message);return;}
+        publisherFiles=fs;const parent=publisherEl('pub-previews');
+        fs.forEach((file,i)=>{const url=URL.createObjectURL(file);publisherURLs.push(url);
+          const box=document.createElement('div');box.className='pub-preview';const img=document.createElement('img');img.src=url;img.alt='ছবি '+(i+1);box.appendChild(img);
+          const heading=document.createElement('input');heading.className='field-input';heading.placeholder='Slide '+(i+1)+' শিরোনাম (ঐচ্ছিক)';heading.maxLength=150;heading.dataset.pubHeading=i;box.appendChild(heading);
+          const caption=document.createElement('textarea');caption.className='field-textarea';caption.rows=2;caption.placeholder='Slide '+(i+1)+' লেখা (ঐচ্ছিক)';caption.maxLength=1000;caption.dataset.pubCaption=i;box.appendChild(caption);parent.appendChild(box);
+        });
+      });
+      publisherEl('pub-clear').addEventListener('click',()=>{if(!publisherBusy)resetPublisher();});
+      function pubPlainBody(v){return String(v||'').trim().split(/\n+/).map(p=>'<p>'+ASTHA_SANITIZER.escapeHtml(p)+'</p>').join('');}
+      function pubId(){return 'ASTHA-PUB-'+crypto.randomUUID();}
+      async function pubFinish(items,name,t){
+        pubCheck(t);const result=await importCentral(items,name,false);pubCheck(t);
+        return result;
+      }
+      publisherEl('pub-form').addEventListener('submit',async e=>{
+        e.preventDefault();if(publisherBusy||contentBusy)return;let t;try{t=pubSession();}catch(err){showToast(err.message);return;}
+        const files=[...publisherFiles],type=publisherEl('pub-type').value,status=publisherEl('pub-status').value,title=publisherEl('pub-title').value.trim(),body=publisherEl('pub-body').value.trim(),category=publisherEl('pub-category').value,tags=publisherEl('pub-tags').value;
+        if(!title||!body||!files.length||(type==='image'&&files.length!==1)||(type!=='image'&&files.length<2)){showToast('Photo post-এ ১টি, Story/Carousel-এ অন্তত ২টি ছবি ও লেখা প্রয়োজন');return;}
+        const slides=files.map((f,i)=>({heading:document.querySelector('[data-pub-heading="'+i+'"]')?.value.trim()||'',text:document.querySelector('[data-pub-caption="'+i+'"]')?.value.trim()||''}));
+        const paths=[],msg=publisherEl('pub-result'),btn=publisherEl('pub-submit');let commitAttempted=false;
+        publisherBusy=true;contentBusy=true;btn.disabled=true;
+        try{
+          const urls=[];for(let i=0;i<files.length;i++){msg.textContent='ছবি '+(i+1)+' / '+files.length+' আপলোড হচ্ছে…';urls.push(await pubUpload(files[i],t,paths));}
+          const item={id:pubId(),type,category,title,body:pubPlainBody(body),tags,image:type==='image'?urls[0]:'',slides:type==='image'?[]:slides.map((v,i)=>({...v,image:urls[i]})),status,createdAt:dhakaToday()};
+          commitAttempted=true;const res=await pubFinish([item],'ASTHA Publisher',t);
+          if(Number(res.inserted)!==1)throw Error('পোস্ট সংরক্ষণ নিশ্চিত হয়নি');
+          clearPublisherPreviews();publisherEl('pub-form').reset();msg.textContent=status==='published'?'পোস্ট প্রকাশিত হয়েছে।':'Draft সংরক্ষিত হয়েছে।';await refreshCentralAfterMutation();
+        }catch(err){if(!commitAttempted)await pubCleanup(paths,t);if(t.owner===currentAccountId&&t.epoch===publisherEpoch)msg.textContent='সম্পন্ন হয়নি: '+(err.message||'সংযোগ সমস্যা')+(commitAttempted?'। পুনরায় পাঠানোর আগে তালিকা যাচাই করুন।':'');}
+        finally{contentBusy=false;if(t.epoch===publisherEpoch){publisherBusy=false;btn.disabled=false;}}
+      });
+      publisherEl('pub-batch-form').addEventListener('submit',async e=>{
+        e.preventDefault();if(publisherBusy||contentBusy)return;let t;try{t=pubSession();}catch(err){showToast(err.message);return;}
+        const msg=publisherEl('pub-batch-result'),btn=publisherEl('pub-batch-submit'),paths=[];let commitAttempted=false;
+        const jf=publisherEl('pub-json').files[0],files=[...publisherEl('pub-batch-files').files],name=publisherEl('pub-batch-name').value.trim(),status=publisherEl('pub-batch-status').value;
+        publisherBusy=true;contentBusy=true;btn.disabled=true;
+        try{
+          if(!jf||jf.size>5e6||files.length>100)throw Error('JSON সর্বোচ্চ ৫ MB এবং ১০০ ছবি');
+          const parsed=JSON.parse(await jf.text());const raws=Array.isArray(parsed)?parsed:parsed.contents||parsed.posts;
+          if(!Array.isArray(raws)||!raws.length||raws.length>50)throw Error('১–৫০ পোস্টের JSON package প্রয়োজন');
+          const byName=new Map();for(const f of files){pubValidateFile(f);if(byName.has(f.name))throw Error('একই নামে দুইটি ছবি');byName.set(f.name,f);}
+          const seen=new Set(),existing=new Set(state.contents.map(x=>x.id)),need=new Set();
+          function mediaName(v){v=String(v||'').trim();if(!v)return '';if(byName.has(v)){need.add(v);return v;}if(ASTHA_SANITIZER.safeUrl(v)&&/^https:\/\//i.test(v))return v;throw Error('ছবি পাওয়া যায়নি: '+v);}
+          const prepared=raws.map(raw=>{if(!raw||typeof raw!=='object')throw Error('ভুল পোস্ট');
+            const id=String(raw.id||raw.external_id||'');if(!/^[A-Za-z0-9_-]{1,100}$/.test(id)||seen.has(id))throw Error('Unique ID ভুল বা duplicate');seen.add(id);
+            if(existing.has(id))throw Error('ID আগে থেকেই রয়েছে: '+id);
+            if(!String(raw.title||'').trim()||!Object.hasOwn(CONTENT_TYPES,raw.type)||!CATEGORIES.includes(raw.category))throw Error('শিরোনাম, ধরন বা ক্যাটাগরি ভুল: '+id);
+            const slides=Array.isArray(raw.slides)?raw.slides.map(v=>({...v,image:mediaName(v?.image||v?.image_url)})):[];
+            const image=mediaName(raw.image||raw.image_url);
+            if(!image&&!slides.some(x=>x.image))throw Error('ছবি ছাড়া পোস্ট: '+id);
+            return {...raw,id,image,slides,status};
+          });
+          if(need.size>100)throw Error('অতিরিক্ত ছবি');const urls=new Map();let n=0;
+          for(const filename of need){msg.textContent='ছবি '+(++n)+' / '+need.size+' আপলোড হচ্ছে…';urls.set(filename,await pubUpload(byName.get(filename),t,paths));}
+          const items=prepared.map(v=>({...v,image:urls.get(v.image)||v.image,slides:v.slides.map(x=>({...x,image:urls.get(x.image)||x.image}))}));
+          commitAttempted=true;const res=await pubFinish(items,name,t);msg.textContent='নতুন '+res.inserted+' · বাদ '+res.skipped+' · '+(status==='published'?'Published':'Draft');
+          publisherEl('pub-batch-form').reset();await refreshCentralAfterMutation();
+        }catch(err){if(!commitAttempted)await pubCleanup(paths,t);if(t.owner===currentAccountId&&t.epoch===publisherEpoch)msg.textContent='সম্পন্ন হয়নি: '+(err.message||'সংযোগ সমস্যা')+(commitAttempted?'। পুনরায় পাঠানোর আগে তালিকা যাচাই করুন।':'');}
+        finally{contentBusy=false;if(t.epoch===publisherEpoch){publisherBusy=false;btn.disabled=false;}}
       });
 
       // Import actions
@@ -3888,6 +4016,7 @@ body,button,input,select,textarea,h1,h2,h3,h4,.serif,.carousel-slide h4 {
 .post-media video.portrait-video{aspect-ratio:9/16;width:auto;max-width:100%;max-height:min(65vh,560px);margin:auto;display:block;object-fit:contain}
 
 .journal-form{display:grid;gap:12px}.journal-form label{display:grid;gap:5px;font-size:13px;font-weight:600}.journal-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.journal-welcome .journal-actions{justify-content:center}.journal-item{border-top:1px solid var(--border);padding:12px 0;display:grid;gap:6px;overflow-wrap:anywhere}.journal-item p{margin:0}.journal-body-text{white-space:pre-wrap}.journal-item progress{width:100%;height:12px;accent-color:var(--primary)}.journal-preview{display:grid;gap:12px}.journal-preview .side-card{min-width:0}
+.pub-card{margin-bottom:14px;display:grid;gap:12px}.pub-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.pub-preview{display:grid;gap:6px;min-width:0}.pub-preview img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}.pub-preview .field-input,.pub-preview .field-textarea{min-width:0;width:100%}
 </style>
   <div id="account-menu-items" class="account-menu-panel" hidden aria-label="অ্যাকাউন্ট অপশন">
     <button id="astha-auth-btn" type="button" class="account-menu-item">Login</button>
