@@ -1026,7 +1026,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       <div class="modal-head">
         <div>
           <h2 id="owner-modal-title">আস্থা — ওনার কন্টেন্ট ম্যানেজার</h2>
-          <p class="small muted">HTML/JSON প্যাকেজ আপলোড, প্রিভিউ, ইম্পোর্ট ও ব্যাকআপ · কেন্দ্রীয় ডেটাবেজে সংরক্ষণ।</p>
+          <p class="small muted">ছবি ZIP + Caption JSON আপলোড, পোস্ট প্রকাশ ও কন্টেন্ট ব্যবস্থাপনা।</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <button id="owner-logout-btn" type="button" class="btn btn-outline btn-sm">লক করুন</button>
@@ -1035,17 +1035,28 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       </div>
 
       <div class="modal-body">
+        <button type="button" id="owner-quick-publish" class="btn btn-primary" style="width:100%;flex-shrink:0">ছবি ZIP + Caption JSON আপলোড করুন</button>
         <div id="owner-tabs" class="owner-tabs">
-          <button type="button" data-otab="import" class="nav-tab active">ইম্পোর্ট (HTML / JSON)</button>
+          <button type="button" data-otab="publisher" class="nav-tab active">ছবি ZIP + Caption</button>
+          <button type="button" data-otab="import" class="nav-tab">HTML / JSON Import</button>
           <button type="button" data-otab="manage" class="nav-tab">কনটেন্ট তালিকা</button>
           <button type="button" data-otab="batches" class="nav-tab">Content Batches</button>
-          <button type="button" data-otab="publisher" class="nav-tab">✦ Publisher</button>
+          
           <button type="button" data-otab="editor" class="nav-tab">+ নতুন / এডিট</button>
           <button type="button" data-otab="stats" class="nav-tab">পরিসংখ্যান ও ব্যাকআপ</button>
           <button type="button" data-otab="spec" class="nav-tab">স্ট্যান্ডার্ড ফরম্যাট</button>
         </div>
 
         <section id="otab-publisher" class="otab-pane hidden">
+          <div class="side-card pub-card"><h3>একসঙ্গে ছবি ও ক্যাপশন আপলোড</h3><p class="small muted">astha-content-v1 JSON ফাইল এবং তার image/slide image নামে মিল থাকা ছবিগুলো নির্বাচন করুন। নতুন ID-ই যোগ হবে; পুরোনো পোস্ট overwrite হবে না। সর্বোচ্চ ৫০ পোস্ট ও ১০০ ছবি।</p>
+          <form id="pub-batch-form" class="journal-form">
+            <label>Content JSON<input id="pub-json" type="file" accept=".json,application/json" required class="field-input"></label>
+            <label>ছবির ZIP অথবা আলাদা ছবিগুলো<input id="pub-batch-files" type="file" accept=".zip,application/zip,application/x-zip-compressed,image/jpeg,image/png,image/webp,image/avif" multiple class="field-input"></label><p class="small muted">একটি ZIP সরাসরি দিন (Extract প্রয়োজন নেই), অথবা সর্বোচ্চ ১০০টি ছবি নির্বাচন করুন। ZIP সর্বোচ্চ ১০০ MB।</p>
+            <label>Batch name<input id="pub-batch-name" value="ASTHA Publisher batch" maxlength="200" required class="field-input"></label>
+            <label>প্রকাশের ধরন<select id="pub-batch-status" class="field-select"><option value="draft">Draft</option><option value="published">Publish now</option></select></label>
+            <button type="button" id="pub-batch-preview" class="btn btn-outline">১. ছবি ও ক্যাপশন মিলিয়ে দেখুন</button><div id="pub-match-preview" class="pub-match-preview" aria-live="polite"></div><button type="submit" id="pub-batch-submit" class="btn btn-primary" disabled>২. নিশ্চিত করে প্রকাশ / সংরক্ষণ</button>
+            <p id="pub-batch-result" class="small muted" role="status"></p>
+          </form></div>
           <div class="side-card pub-card"><h3>ASTHA Publisher</h3><p class="small muted">ছবি নির্বাচন করুন, ক্যাপশন বা গল্প লিখুন, তারপর প্রকাশ করুন। ছবি স্বয়ংক্রিয়ভাবে ছোট WebP/JPEG ফাইলে রূপান্তর হবে।</p>
           <form id="pub-form" class="journal-form">
             <div class="field-grid cols-2"><label>পোস্টের ধরন<select id="pub-type" class="field-select"><option value="image">Photo post</option><option value="story">Visual story</option><option value="carousel">Carousel</option></select></label><label>ক্যাটাগরি<select id="pub-category" class="field-select"></select></label></div>
@@ -1057,15 +1068,6 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
             <label>প্রকাশের ধরন<select id="pub-status" class="field-select"><option value="draft">Draft — আগে যাচাই</option><option value="published">Publish now</option></select></label>
             <div class="journal-actions"><button id="pub-submit" type="submit" class="btn btn-primary">সংরক্ষণ / প্রকাশ</button><button id="pub-clear" type="button" class="btn btn-outline">নতুন পোস্ট</button></div>
             <p id="pub-result" class="small muted" role="status"></p>
-          </form></div>
-          <div class="side-card pub-card"><h3>Batch Package</h3><p class="small muted">astha-content-v1 JSON ফাইল এবং তার image/slide image নামে মিল থাকা ছবিগুলো নির্বাচন করুন। নতুন ID-ই যোগ হবে; পুরোনো পোস্ট overwrite হবে না। সর্বোচ্চ ৫০ পোস্ট ও ১০০ ছবি।</p>
-          <form id="pub-batch-form" class="journal-form">
-            <label>Content JSON<input id="pub-json" type="file" accept=".json,application/json" required class="field-input"></label>
-            <label>ছবির ZIP অথবা আলাদা ছবিগুলো<input id="pub-batch-files" type="file" accept=".zip,application/zip,application/x-zip-compressed,image/jpeg,image/png,image/webp,image/avif" multiple class="field-input"></label><p class="small muted">একটি ZIP সরাসরি দিন (Extract প্রয়োজন নেই), অথবা সর্বোচ্চ ১০০টি ছবি নির্বাচন করুন। ZIP সর্বোচ্চ ১০০ MB।</p>
-            <label>Batch name<input id="pub-batch-name" value="ASTHA Publisher batch" maxlength="200" required class="field-input"></label>
-            <label>প্রকাশের ধরন<select id="pub-batch-status" class="field-select"><option value="draft">Draft</option><option value="published">Publish now</option></select></label>
-            <button type="button" id="pub-batch-preview" class="btn btn-outline">১. ছবি ও ক্যাপশন মিলিয়ে দেখুন</button><div id="pub-match-preview" class="pub-match-preview" aria-live="polite"></div><button type="submit" id="pub-batch-submit" class="btn btn-primary" disabled>২. নিশ্চিত করে প্রকাশ / সংরক্ষণ</button>
-            <p id="pub-batch-result" class="small muted" role="status"></p>
           </form></div>
         </section>
 
@@ -2057,7 +2059,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         typeFilter: 'all',
         tagFilter: '',
         role: 'user',
-        ownerTab: 'import',
+        ownerTab: 'publisher',
         editingId: null,
         stagedImport: null,
         carouselIdx: {},
@@ -2999,12 +3001,14 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         document.getElementById('spec-code-block').textContent = AI_PACKAGE_SPEC;
       }
 
+      document.getElementById('owner-quick-publish').addEventListener('click',()=>switchOwnerTab('publisher'));
       function switchOwnerTab(tabKey) {
         state.ownerTab = tabKey;
         document.querySelectorAll('#owner-tabs button').forEach((b) => b.classList.toggle('active', b.getAttribute('data-otab') === tabKey));
         document.querySelectorAll('.otab-pane').forEach((p) => p.classList.add('hidden'));
         document.getElementById('otab-' + tabKey).classList.remove('hidden');
         if (tabKey === 'publisher') initPublisher();
+        const scroller=document.querySelector('#owner-modal .modal-body');if(scroller)scroller.scrollTop=0;
         if (tabKey === 'manage') renderOwnerManage();
         if (tabKey === 'batches') loadBatches();
         if (tabKey === 'stats') renderOwnerStats();
@@ -3521,7 +3525,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
         if(!AuthAdapter.isAdmin())return;
         populateOwnerSelects();
         document.getElementById('owner-modal').classList.remove('hidden');
-        switchOwnerTab(state.ownerTab);
+        switchOwnerTab('publisher');
       }
       window.ASTHA_UI = Object.freeze({
         attachDatabase(client){databaseClient=client;loadCentralContent();},
@@ -4102,6 +4106,8 @@ body,button,input,select,textarea,h1,h2,h3,h4,.serif,.carousel-slide h4 {
 .journal-form{display:grid;gap:12px}.journal-form label{display:grid;gap:5px;font-size:13px;font-weight:600}.journal-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.journal-welcome .journal-actions{justify-content:center}.journal-item{border-top:1px solid var(--border);padding:12px 0;display:grid;gap:6px;overflow-wrap:anywhere}.journal-item p{margin:0}.journal-body-text{white-space:pre-wrap}.journal-item progress{width:100%;height:12px;accent-color:var(--primary)}.journal-preview{display:grid;gap:12px}.journal-preview .side-card{min-width:0}
 .pub-card{margin-bottom:14px;display:grid;gap:12px}.pub-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.pub-preview{display:grid;gap:6px;min-width:0}.pub-preview img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}.pub-preview .field-input,.pub-preview .field-textarea{min-width:0;width:100%}
 .pub-match-preview{display:grid;gap:12px;max-height:65vh;overflow:auto}.pub-match-card{border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:6px;overflow-wrap:anywhere}.pub-match-card img{width:100%;max-height:240px;object-fit:contain;border-radius:8px}.pub-match-card p{margin:0}.pub-match-preview ul{color:var(--danger);padding-left:20px}
+
+#owner-modal .modal-body{min-height:0}#owner-modal .owner-tabs{flex-shrink:0}#owner-modal .otab-pane{flex-shrink:0;min-width:0}#owner-modal .modal{min-height:0;max-height:calc(100dvh - 20px)}#owner-modal .pub-card input[type=file]{width:100%;max-width:100%;min-width:0} @media(max-width:600px){#owner-modal .modal-head{padding:10px 12px;gap:8px}#owner-modal .modal-body{padding:12px;gap:12px}#owner-modal .modal-head h2{font-size:16px}#owner-modal .owner-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}#owner-modal .owner-tabs button{flex-shrink:0}#owner-modal .modal-head p{font-size:11px}}
 </style>
   <div id="account-menu-items" class="account-menu-panel" hidden aria-label="অ্যাকাউন্ট অপশন">
     <button id="astha-auth-btn" type="button" class="account-menu-item">Login</button>
