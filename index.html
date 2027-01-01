@@ -1061,7 +1061,7 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
           <div class="side-card pub-card"><h3>Batch Package</h3><p class="small muted">astha-content-v1 JSON ফাইল এবং তার image/slide image নামে মিল থাকা ছবিগুলো নির্বাচন করুন। নতুন ID-ই যোগ হবে; পুরোনো পোস্ট overwrite হবে না। সর্বোচ্চ ৫০ পোস্ট ও ১০০ ছবি।</p>
           <form id="pub-batch-form" class="journal-form">
             <label>Content JSON<input id="pub-json" type="file" accept=".json,application/json" required class="field-input"></label>
-            <label>ছবির ফাইলগুলো<input id="pub-batch-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple class="field-input"></label>
+            <label>ছবির ZIP অথবা আলাদা ছবিগুলো<input id="pub-batch-files" type="file" accept=".zip,application/zip,application/x-zip-compressed,image/jpeg,image/png,image/webp,image/avif" multiple class="field-input"></label><p class="small muted">একটি ZIP সরাসরি দিন (Extract প্রয়োজন নেই), অথবা সর্বোচ্চ ১০০টি ছবি নির্বাচন করুন। ZIP সর্বোচ্চ ১০০ MB।</p>
             <label>Batch name<input id="pub-batch-name" value="ASTHA Publisher batch" maxlength="200" required class="field-input"></label>
             <label>প্রকাশের ধরন<select id="pub-batch-status" class="field-select"><option value="draft">Draft</option><option value="published">Publish now</option></select></label>
             <button type="button" id="pub-batch-preview" class="btn btn-outline">১. ছবি ও ক্যাপশন মিলিয়ে দেখুন</button><div id="pub-match-preview" class="pub-match-preview" aria-live="polite"></div><button type="submit" id="pub-batch-submit" class="btn btn-primary" disabled>২. নিশ্চিত করে প্রকাশ / সংরক্ষণ</button>
@@ -3640,6 +3640,54 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       });
       let batchPreviewURLs=[],batchApproved=null,batchPreviewRevision=0;
       function invalidateBatchPreview(){batchPreviewRevision++;batchApproved=null;for(const u of batchPreviewURLs)URL.revokeObjectURL(u);batchPreviewURLs=[];publisherEl('pub-match-preview').textContent='';publisherEl('pub-batch-submit').disabled=true;}
+      // ZIP photo packages: parse central directory, enforce bounds and CRC, never extract to disk.
+      async function unpackPublisherZip(file){
+        const limit=20*1024*1024,totalLimit=100*1024*1024;
+        if(file.size<22||file.size>totalLimit)throw Error('ZIP সর্বোচ্চ ১০০ MB হতে হবে');
+        const bytes=new Uint8Array(await file.arrayBuffer()),v=new DataView(bytes.buffer),u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
+        let e=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){e=i;break;}}
+        if(e<0||u16(e+4)||u16(e+6)||u16(e+8)!==u16(e+10))throw Error('অবৈধ বা multi-part ZIP');
+        const count=u16(e+10),end=u32(e+16)+u32(e+12);let p=u32(e+16),total=0;const entries=[],names=new Set(),decoder=new TextDecoder('utf-8',{fatal:true});
+        if(!count||count>500||end!==e||p>=e)throw Error('ZIP directory অবৈধ');
+        for(let i=0;i<count;i++){
+          if(p+46>end||u32(p)!==0x02014b50)throw Error('ZIP directory ক্ষতিগ্রস্ত');
+          const flags=u16(p+8),method=u16(p+10),crc=u32(p+16),compressed=u32(p+20),size=u32(p+24),nl=u16(p+28),xl=u16(p+30),cl=u16(p+32),offset=u32(p+42),next=p+46+nl+xl+cl;
+          if(next>end||u16(p+34)||compressed===0xffffffff||size===0xffffffff||offset===0xffffffff)throw Error('ZIP64 বা ক্ষতিগ্রস্ত ZIP সমর্থিত নয়');
+          const path=decoder.decode(bytes.subarray(p+46,p+46+nl));p=next;
+          if(path.startsWith('/')||path.includes('\\')||path.split('/').includes('..')||/[\x00-\x1f]/.test(path))throw Error('ZIP-এ অনিরাপদ filename');
+          const name=path.split('/').pop();
+          if(!name||path.startsWith('__MACOSX/')||name.startsWith('.'))continue;
+          const ext=name.split('.').pop().toLowerCase(),mime={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',avif:'image/avif'}[ext];
+          if(!mime)throw Error('ZIP-এ ছবি ছাড়া অন্য ফাইল: '+name);
+          if(flags&1||![0,8].includes(method)||!size||size>limit||!compressed||offset+30>u32(e+16)||u32(offset)!==0x04034b50||u16(offset+8)!==method||(u16(offset+6)&1))throw Error('অসমর্থিত বা ক্ষতিগ্রস্ত ZIP entry: '+name);
+          const dataStart=offset+30+u16(offset+26)+u16(offset+28);
+          if(dataStart+compressed>u32(e+16)||names.has(name.toLowerCase()))throw Error('Duplicate বা ক্ষতিগ্রস্ত ছবি: '+name);
+          total+=size;names.add(name.toLowerCase());entries.push({name,mime,method,crc,size,compressed,dataStart});
+          if(entries.length>100||total>totalLimit)throw Error('ZIP-এ সর্বোচ্চ ১০০ ছবি এবং ১০০ MB uncompressed data');
+        }
+        if(p!==end||!entries.length)throw Error('ZIP-এ বৈধ ছবি নেই');
+        const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);return n;});
+        const files=[];
+        for(const x of entries){
+          const packed=bytes.subarray(x.dataStart,x.dataStart+x.compressed);let data;
+          if(x.method===0){if(packed.length!==x.size)throw Error('ZIP size mismatch');data=packed;}
+          else{
+            if(typeof DecompressionStream!=='function')throw Error('এই ব্রাউজারে ZIP খুলবে না। Chrome/Edge আপডেট করুন বা Extract করে ছবি দিন।');
+            let stream;try{stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));}catch(_){throw Error('এই ব্রাউজারে ZIP খুলবে না। Chrome/Edge আপডেট করুন বা Extract করে ছবি দিন।');}
+            const reader=stream.getReader();data=new Uint8Array(x.size);let pos=0;
+            try{while(true){const {value,done}=await reader.read();if(done)break;if(pos+value.length>x.size)throw Error('ZIP decompression limit');data.set(value,pos);pos+=value.length;}if(pos!==x.size)throw Error('ZIP size mismatch');}finally{await reader.cancel().catch(()=>{});}
+          }
+          let crc=0xffffffff;for(const b of data)crc=(crc>>>8)^crcTable[(crc^b)&255];
+          if(((crc^0xffffffff)>>>0)!==x.crc)throw Error('ZIP CRC mismatch: '+x.name);
+          const image=new File([data],x.name,{type:x.mime});pubValidateFile(image);files.push(image);
+        }
+        return files;
+      }
+      async function publisherBatchFiles(selected){
+        const zips=selected.filter(f=>/\.zip$/i.test(f.name));
+        if(zips.length){if(selected.length!==1)throw Error('একটি ZIP অথবা আলাদা ছবিগুলো দিন, একসাথে নয়');return unpackPublisherZip(zips[0]);}
+        return selected;
+      }
       function matchPhotoPackage(raws,files,existing,status){
         if(!Array.isArray(raws)||!raws.length||raws.length>50)throw Error('১–৫০ পোস্টের JSON প্রয়োজন');
         if(files.length>100)throw Error('সর্বোচ্চ ১০০ ছবি');
@@ -3670,8 +3718,9 @@ details.account-menu[open] > .account-menu-panel { display:grid !important; }
       async function prepareBatchPreview(){
         if(publisherBusy||contentBusy)return;invalidateBatchPreview();let t;
         const revision=batchPreviewRevision,msg=publisherEl('pub-batch-result'),box=publisherEl('pub-match-preview');
-        try{t=pubSession();const jf=publisherEl('pub-json').files[0],files=[...publisherEl('pub-batch-files').files],status=publisherEl('pub-batch-status').value,name=publisherEl('pub-batch-name').value.trim();
-          if(!jf||jf.size>5e6||!files.length)throw Error('JSON ও ছবির ফাইল নির্বাচন করুন (JSON সর্বোচ্চ ৫ MB)');
+        try{t=pubSession();const jf=publisherEl('pub-json').files[0],selected=[...publisherEl('pub-batch-files').files],status=publisherEl('pub-batch-status').value,name=publisherEl('pub-batch-name').value.trim();
+          if(!jf||jf.size>5e6||!selected.length)throw Error('JSON ও ছবির ফাইল নির্বাচন করুন (JSON সর্বোচ্চ ৫ MB)');
+          msg.textContent='ছবিগুলো যাচাই হচ্ছে…';const files=await publisherBatchFiles(selected);pubCheck(t);if(revision!==batchPreviewRevision)return;
           const parsed=JSON.parse(await jf.text());pubCheck(t);if(revision!==batchPreviewRevision)return;
           const raws=Array.isArray(parsed)?parsed:parsed?.contents||parsed?.posts;
           const result=matchPhotoPackage(raws,files,new Set(state.contents.map(x=>x.id.toLowerCase())),status);
